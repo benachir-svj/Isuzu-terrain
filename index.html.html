@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14273d">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https://tile.openstreetmap.org; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Isuzu Terrain</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#14273d;--mut:#596a7d;--red:#c7283d;--green:#006959;--line:#dee4ea}
+body{margin:0;background:#f4f6f8;color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main,.wrap{max-width:940px;margin:auto;padding-inline:22px}
+header{background:var(--ink);color:white}
+header .wrap,.row,.brand,nav,summary,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header .wrap{min-height:74px}
+.brand{font-size:20px;font-weight:650;letter-spacing:-.6px}
+.brand b{font:900 21px Arial;letter-spacing:-1px;border-right:1px solid #627082;padding-right:12px}
+button,select,input,textarea{font:inherit;color:inherit;min-width:0;min-height:44px;border:1px solid #cdd7df;border-radius:11px;padding:10px 12px;background:white}
+button,summary,select{cursor:pointer;touch-action:manipulation}
+button{font-size:14px;font-weight:650}
+button:active{transform:translateY(1px)}
+button.primary{background:var(--red);color:white;border-color:transparent}
+button.ink{background:var(--ink);color:white;border-color:transparent}
+button.soft{background:#e9f4f1;color:var(--green);border:0}
+button.clear{border:0;background:transparent;padding-inline:5px;color:#355d80}
+:focus-visible{outline:3px solid #6197d0;outline-offset:2px}
+nav button{color:#cdd9e6;background:none;border:none;display:flex;align-items:center;gap:7px}
+nav button.active{background:#ffffff1c;color:white}
+svg{width:20px;height:20px;flex:none;vertical-align:middle;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.badge,.pill{font-size:12px;font-weight:700;border-radius:8px;display:inline-block;background:#e6ebf2;color:#43566a;padding:5px 9px}
+.badge{color:#ffdfaa;background:#ffffff16}
+main{padding-bottom:60px}
+#tools{padding:9px 0;color:var(--mut);font-size:13px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,4vw,33px);letter-spacing:-1px;line-height:1.2}
+h2{font-size:18px;letter-spacing:-.35px}
+h3{font-size:17px;letter-spacing:-.25px;overflow-wrap:anywhere}
+p,small,.hint{color:var(--mut);font-size:13px}
+.intro{margin:6px 0 18px}
+.intro p{margin-top:5px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 3px #19385204}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.full{grid-column:1/-1}
+label{display:block;font-size:13px;font-weight:600;min-width:0}
+input,select,textarea{display:block;font-weight:450;font-size:16px;width:100%;margin-top:5px;max-width:100%;background:#fbfcfe}
+input[type=date]{appearance:none;min-height:46px;text-align:left}
+input::-webkit-date-and-time-value{text-align:left}
+.filters select{font-size:14px;margin:0}
+.filters{margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 22px}
+.stat{background:white;border:1px solid var(--line);padding:15px;border-radius:14px}
+.stat b{font-size:26px;display:block;line-height:1.15}
+.stat span{font-size:13px;color:var(--mut)}
+.late{color:#b32137;background:#ffebef}
+.now{color:#8a5006;background:#fff2d9}
+.visit{color:#096958;background:#dcf3ed}
+.stat:first-child b{color:var(--red)}
+.stat:last-child b{color:var(--green)}
+.section{margin:21px 0 10px}
+.list{background:white;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.item{display:flex;gap:13px;align-items:center;padding:16px 18px}
+.item+.item{border-top:1px solid var(--line)}
+.body{flex:1;min-width:0;overflow-wrap:anywhere}
+.body p{margin-top:5px}
+.body .reason{font-size:15px;color:#233e59}
+.item .actions{justify-content:flex-end;flex-wrap:wrap;gap:7px}
+.meta{font-size:12px;color:var(--mut);margin-top:4px}
+.avatar{border-radius:50%;background:#eaf0f6;font-weight:700;color:#3c5572;font-size:13px;width:38px;height:38px;display:grid;place-items:center;flex:none}
+summary{list-style:none;font-weight:650;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-size:22px;color:var(--mut)}
+details[open]>summary:after{content:"−"}
+details.card{padding-block:8px;margin-top:15px}
+details[open].card{padding-bottom:18px}
+.actions{justify-content:start;flex-wrap:wrap}
+form .actions,.spaced{margin-top:14px}
+.choices{display:flex;gap:7px;margin-top:7px}
+.choices button{flex:1;padding-inline:4px;font-size:13px}
+.selected{background:#e5f2f0;color:var(--green);border-color:var(--green)}
+[hidden]{display:none!important}
+#flash{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:6;background:var(--ink);color:white;box-shadow:0 4px 15px #0d1b2f22;border-radius:12px;padding:13px 18px;width:max-content;max-width:90%;pointer-events:none}
+#warning{background:#ffedcd;padding:10px}
+#memo{height:390px;line-height:1.55;resize:vertical;font-size:15px;background:white}
+#settings{background:#fff;padding:16px;border-radius:14px;margin-bottom:15px}
+#settings p{margin-bottom:10px}
+#foot{margin-top:28px;text-align:center}
+#foot p{margin:10px auto}
+#form{max-width:730px;margin:auto}
+#form .primary{flex:1}
+.decision{padding:13px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.decision:first-child{border-top:none}
+.decision p{margin-top:3px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:11px 4px;text-align:right;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--mut)}
+tr:last-child td{border:0}
+th:first-child,td:first-child{text-align:left;overflow-wrap:anywhere;max-width:135px}
+.lead{color:var(--green);font-weight:650}
+@media(max-width:780px){
+main,.wrap{padding-inline:15px}
+header .wrap{min-height:57px}
+nav{position:fixed;bottom:0;inset-inline:0;background:white;border-top:1px solid var(--line);z-index:5;padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:2px}
+nav button{flex:1;flex-direction:column;font-size:12px;padding:7px 1px;gap:3px;color:#53667c}
+nav button.active{background:#ffedf0;color:var(--red)}
+main{padding-bottom:calc(95px + env(safe-area-inset-bottom))}
+#flash{bottom:calc(82px + env(safe-area-inset-bottom))}
+.grid{gap:10px}.card{padding:14px}.stat{padding:12px 10px}.stat span{font-size:12px;display:block;margin-top:4px}
+.item{padding:14px;flex-wrap:wrap;gap:7px}.avatar{display:none}
+.item .actions{width:100%;justify-content:start}
+.intro .primary{display:none}
+.filters select{padding-inline:6px;font-size:16px}
+#tools{font-size:12px}
+#tools button{font-size:13px}
+#form .grid.three{grid-template-columns:1fr 1fr}
+#form .grid.three label:first-child{grid-column:1/-1}
+.stats{gap:7px}
+th,td{font-size:12px;padding:9px 3px}
+td:first-child{max-width:86px}
+}
+body{background:#f2f5f7}header .wrap{min-height:64px}button,a{touch-action:manipulation}
+nav button{padding:10px;font-size:13px}
+#tour h1{font-size:27px}#tour .intro{margin:0 0 12px}
+#territory{margin:0;width:auto;max-width:56%;font-size:15px;font-weight:650;background:#fff}
+#chips{display:flex;gap:5px;margin-bottom:11px}
+#chips button{flex:1;background:white;font-size:13px;white-space:nowrap;padding:7px 5px;border:0;box-shadow:0 1px 2px #15355217}
+#chips button[aria-pressed=true]{background:var(--ink);color:white}
+#chips button:first-child{flex:.55}
+#tourGrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+#map{aspect-ratio:360/264;position:relative;isolation:isolate;border-radius:16px;background:#eceae3;overflow:hidden}
+#map .basemap,#tiles,#map .line{position:absolute;inset:0;width:100%;height:100%;stroke:none;fill:none;pointer-events:none}
+#tiles img{position:absolute}
+#osmCredit{position:absolute;bottom:0;right:0;background:#fffe;font-size:10px;padding:3px;color:#12415a}
+#map .pin{position:absolute;transform:translate(-50%,-50%);width:46px;height:46px;display:grid;place-items:center;background:none;border:0;padding:0}
+.pin b,.bubble{background:#007969;color:white;display:grid;place-items:center;font-weight:750;font-size:14px;width:32px;height:32px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 6px #14304540}
+.pin.quote b,.bubble.quote{background:#b5520d}
+.pin.follow b,.bubble.follow{background:#2b5992}
+.pin.chosen b,.bubble.chosen{background:#152c45;outline:3px solid #fffc}
+.pin.finished b,.bubble.finished{background:#627782}
+#map .line{stroke:#1b375d;stroke-width:2.5;stroke-dasharray:6 5;fill:none}
+#mapNote{position:absolute;bottom:6px;left:7px;font-size:10px;background:#ffffffe8;padding:3px 6px;border-radius:4px}
+#mapTools{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#mapTools button{font-size:12px}#mapTools p{font-size:12px}
+#places .place,.stop{display:flex;align-items:center;gap:9px;padding:12px;border-bottom:1px solid var(--line)}
+#places .place:last-child,.stop:last-child{border:0}
+.place .bubble,.stop .bubble{flex:none}
+#places h3,.stop h3{font-size:15px}
+.place button{padding:7px 10px;font-size:13px}
+#itinerary{background:white;border-radius:16px;border:1px solid var(--line);overflow:hidden}
+.routeHead{padding:14px;display:flex;justify-content:space-between;align-items:center;gap:5px}
+.routeHead button{padding:4px;font-size:13px}
+#advance{background:var(--ink);color:#fff;padding:16px}
+#advance p{color:#c7d7e6;margin:4px 0}
+#advance .kicker{color:#8de0ca;font-size:11px;letter-spacing:1.5px;font-weight:700}
+#advance h3{font-size:20px}
+#advance .grid{gap:7px;margin-top:12px}
+#advance a{color:white;border:1px solid #ffffff52;padding:11px 4px;border-radius:9px;text-align:center;font-size:14px;font-weight:650;text-decoration:none}
+#advance button{width:100%;margin-top:9px}
+.stop button{min-width:38px;font-size:18px;padding:4px}
+.stop button:disabled{opacity:.3}
+.stop{gap:5px}
+#tour .mini{font-size:12px;color:var(--mut);padding:4px 14px 12px}
+#tour .section{margin-top:12px}
+#tour .mobile{display:none}
+#form.fast #entry>.card:first-child{display:grid;grid-template-columns:1fr 1fr}
+#form.fast #entry>.card:first-child>label:nth-child(-n+5){display:none}
+#form.fast .intro{margin-bottom:10px}
+#form.fast .card{padding:12px}
+#form.fast .grid{gap:8px}
+#form.fast h1{font-size:21px}
+#form.fast #entry>.actions{position:sticky;bottom:0;background:#f2f5f7;padding:8px 0}
+#form.fast .hint{display:none}
+#actionKeys{display:flex;gap:5px;flex-wrap:wrap}
+#actionKeys button{font-size:12px;padding:4px 8px;min-height:37px}
+#supervisor button{border:0;border-radius:0;padding:11px 2px;background:transparent;color:#224e78}
+#supervisor .on{background:#e2eff7}
+#supervisor th:first-child{width:36%}
+#supervisor td{padding-block:1px}
+#supervisor th{overflow-wrap:anywhere}
+#supervisor{padding:13px}
+#supervisor .row{margin-bottom:4px}
+@media(max-width:780px){
+header .wrap{min-height:52px}
+main{padding-inline:12px}
+nav button{font-size:12px;padding:5px 2px}
+#tools{padding:2px 0}
+#tourGrid{display:flex;flex-direction:column;gap:10px}
+#left{display:contents}#mapBox,#itinerary,#placeBox{width:100%}
+#placeBox{order:3}#itinerary{order:2}
+#tour .mobile{display:block}
+#tour h1{font-size:23px}
+#chips button{font-size:12px;padding:6px 3px}
+#form.fast #entry>.actions{bottom:calc(65px + env(safe-area-inset-bottom))}
+#map{max-width:490px;margin:auto}
+#territory{font-size:16px}
+}
+@media(max-width:370px){#tour h1{font-size:20px}#chips button{font-size:11px}.stop button{min-width:32px}.stop .bubble{width:26px;height:26px}}
+@media(max-width:780px){
+#tour .intro{margin-bottom:8px}
+#tourGrid{gap:0}
+.routeHead{padding:5px 13px}
+#advance{padding:12px 14px}
+#advance .grid{margin-top:7px}
+#advance h3{font-size:18px}
+#advance p{margin:1px 0}
+#advance .kicker{letter-spacing:1px}
+#mapTools button{min-height:39px}
+#form.fast .intro p,#form.fast #rule{display:none}
+#form.fast .intro{margin:10px 0}
+#form.fast .card{margin-bottom:8px}
+#form.fast .spaced{margin-top:8px}
+#form.fast .choices{margin-top:2px}
+#form.fast h2{font-size:15px}
+#form.fast #entry>.actions{position:static}
+#form.fast .choices button{padding:7px 2px}
+#form.fast #actionKeys{gap:4px}
+#form.fast #actionKeys button{padding-inline:5px}
+#form.fast input,#form.fast select{padding-block:7px}
+#form.fast .grid{gap:5px}
+#form.fast #entry .actions{margin-top:4px}
+#form.fast #entry .actions button{padding-inline:6px}
+#tools.compact{display:none}
+}
+</style></head>
+<body>
+<header><div class="wrap"><div class="brand"><b>ISUZU</b> Terrain</div>
+<nav aria-label="Navigation principale">
+<button data-page="tour"><svg viewBox="0 0 24 24"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg>Tournée</button><button data-page="today"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15l3 3 5-5"/></svg>Équipe</button>
+<button data-page="form"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M7 12h10m-5-5v10"/></svg>Visite</button>
+<button data-page="week"><svg viewBox="0 0 24 24"><path d="M4 20V10m8 10V4m8 16v-7"/></svg>Lundi</button>
+</nav><span class="badge">Sur cet appareil</span></div></header>
+<main>
+<div id="warning" hidden></div>
+<div class="row" id="tools"><span id="dateLabel"></span><button class="clear" id="gear" aria-expanded="false">Réglages</button></div>
+<form id="settings" hidden>
+<h2>Mon équipe</h2><p>Casablanca • Les quatre repères représentent les zones existantes. Modifiez uniquement leurs libellés. Aucun découpage géographique.</p>
+<div class="grid"><label>Heure de Casablanca<input type="text" readonly id="sim"></label><label>Alerter avant (jours)<input id="delay" required type="number" min="0" max="365" step="1"></label></div>
+<p>Les visites suivent la date de Casablanca. Le délai ajoute une liste de relances à venir.</p>
+<div id="team" class="grid"></div>
+<div class="actions"><button class="ink">Appliquer</button><button type="button" id="cancelSettings">Fermer</button></div>
+</form>
+<div id="tour">
+<div class="row intro"><div><h1>Ma tournée</h1><p id="seller"></p></div><select id="territory" aria-label="Zone de la tournée"></select></div>
+<div class="row" style="margin-bottom:12px"><button class="primary" id="addCo">+ Ajouter un compte</button><button class="clear" id="setup">Configurer l’équipe</button></div>
+<dialog id="contact" style="border:0;border-radius:20px;width:min(94vw,460px);color:var(--ink);padding:18px;max-height:90dvh">
+<form id="contactForm" autocomplete="off" class="grid">
+<h2 class="full" id="contactHead"></h2>
+<label class="full">Compte<input id="company" required maxlength="65"></label>
+<label>Type<select id="category"><option>Prospect</option><option>Client</option></select></label>
+<label>Téléphone<input type="tel" id="tel" maxlength="25"></label>
+<label class="full">Adresse complète avec ville<input id="addr" maxlength="180"></label>
+<label class="full">GPS facultatif · latitude, longitude<input id="gps" placeholder="Coller les coordonnées depuis Maps"></label>
+<label class="full">Besoin ou usage<input id="purpose" maxlength="80"></label>
+<p class="full">L’adresse suffit au guidage. Pour afficher un repère sur la carte, ajoutez les coordonnées GPS.</p>
+<p class="full" role="alert" id="contactError" style="color:#ab193a"></p>
+<button type="button" onclick="document.getElementById('contact').close()">Annuler</button><button class="primary">Enregistrer</button>
+</form></dialog><div id="chips"><button data-kind="all">Tous</button><button data-kind="visit">À visiter</button><button data-kind="follow">À relancer</button><button data-kind="quote">Devis ouvert</button></div>
+<div id="tourGrid"><div id="left"><div id="mapBox">
+<div id="map" aria-label="Carte schématique de Casablanca">
+<svg class="basemap" viewBox="0 0 360 264" aria-hidden="true">
+<defs><pattern id="city" width="27" height="19" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)"><rect width="27" height="19" fill="#edece5"/><path d="M0 0H27V19H0Z M11 0V19" stroke="#fff" stroke-width="1.4"/></pattern>
+<pattern id="blocks" width="22" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(24)"><rect width="22" height="16" fill="#e7e6df"/><path d="M0 0H22V16H0Z" stroke="#fff" stroke-width="1.7"/></pattern></defs>
+<rect width="360" height="264" fill="url(#city)"/><path d="M0 75L95 68L145 98L101 177L68 264H0Z" fill="url(#blocks)"/>
+<path d="M10 112L42 132L29 158L0 146ZM105 152L121 156L106 193L88 187ZM232 185L255 176L264 196L241 205Z" fill="#bcdcc4"/>
+<path d="M-5 84L33 74L54 62L72 63L100 45L112 53L138 58L161 67L183 57L220 51L254 32L277 25L287 8L310 3L329 -7H-6Z" fill="#b6dfea"/>
+<path d="M146 61L169 36L210 26M166 62L209 47L207 41L184 48" stroke="#edece5" stroke-width="5"/>
+<g stroke="#fff" stroke-width="4"><path d="M0 95L83 79L147 96L230 56L360 15M0 154L107 134L155 89L205 161L340 85M80 260L101 169L162 77L321 258M167 257L156 156L142 112L42 68M20 213L88 171L174 144L288 61L355 40M142 108L187 93L311 30M198 258L247 159L337 136M0 187L149 224L265 226L360 160"/></g>
+<path d="M-5 245C40 196 84 208 128 199S188 176 224 163S274 132 294 100L369 67" stroke="#fff" stroke-width="8"/>
+<path d="M-5 245C40 196 84 208 128 199S188 176 224 163S274 132 294 100L369 67" stroke="#eac395" stroke-width="4"/>
+<g fill="#5d717d" font-family="Arial,sans-serif" font-weight="bold" font-size="10">
+<text x="24" y="26" fill="#407a92" letter-spacing="2">ATLANTIQUE</text><text x="169" y="26">Port</text>
+<text x="115" y="108" font-size="14" fill="#384f60">Casablanca</text><text x="263" y="54">Aïn Sebaâ</text>
+<text x="20" y="118">Anfa</text><text x="189" y="142">Habous</text><text x="268" y="166">Hay Mohammadi</text>
+<text x="25" y="211">Hay Hassani</text><text x="166" y="237">Aïn Chock</text></g></svg>
+<div id="tiles"></div><svg class="line" viewBox="0 0 360 264" aria-hidden="true"><polyline id="trace"/></svg>
+<div id="markers"></div><span id="mapNote">Schéma indicatif · GPS renseignés</span>
+<a id="osmCredit" target="_blank" rel="noopener" hidden href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></div>
+<div id="mapTools"><p id="mapCount"></p><button class="clear" id="street">Fond de rues</button></div>
+</div>
+<div id="placeBox"><h2 class="section">Mes comptes</h2><div id="places" class="list"></div></div></div>
+<section id="itinerary"><div class="routeHead"><h2 id="routeTitle">Mes arrêts</h2><button class="clear" id="clearRoute">Vider</button></div>
+<div id="advance"></div><div id="stopsList"></div>
+<p class="mini">Ordre manuel · Le trait relie les arrêts à vol d’oiseau. En ouvrant Plans ou Google Maps, vous partagez la destination avec le service choisi.</p></section></div>
+</div><div id="today" hidden>
+<div class="row intro"><div><h1>Aujourd’hui</h1><p>Suivi des devis et des relances</p></div><button class="primary" data-page="form">+ Noter une visite</button></div>
+<div class="grid filters"><select id="rep" aria-label="Filtrer par commercial"></select><select id="zone" aria-label="Filtrer par zone"></select></div>
+<div class="card" id="supervisor"></div><div id="dashboard"></div>
+<details class="card" id="history"><summary id="historyTitle">Historique des visites</summary><div id="journal"></div></details>
+</div>
+<div id="form" hidden>
+<div class="intro"><h1 id="formTitle">Noter une visite</h1><p>Sélectionnez un compte pour reprendre son suivi.</p></div>
+<form id="entry">
+<div class="card grid three">
+<label>Commercial<select id="owner"></select></label>
+<label>Zone attribuée<input id="area" readonly></label>
+<label>Date de visite<input type="date" id="when" required></label>
+<label class="full">Dossier<select id="account"></select></label>
+<label class="full" id="newLabel">Nom du compte<input id="title" required maxlength="65" placeholder="Nom du compte" autocomplete="off"></label>
+<label class="full">Besoin du client · usage<input id="usage" list="usages" maxlength="80" required placeholder="Distribution, froid, benne…" autocomplete="off"></label>
+<datalist id="usages"><option>Distribution urbaine</option><option>Messagerie</option><option>Froid</option><option>BTP · benne</option><option>Logistique régionale</option><option>Plateau</option></datalist>
+<label>Gamme<select id="series"><option>À préciser</option><option>Série N</option><option>Série F</option></select></label>
+<label style="grid-column:span 1">Statut<select id="stage"><option>Prospect</option><option>Opportunité</option><option>Devis</option><option>Commande signée</option></select></label>
+<label class="full">Frein principal (facultatif)<input id="block" list="blocks" maxlength="100" placeholder="Ex. Leasing en attente"></label>
+<datalist id="blocks"><option>Financement</option><option>Carrossage</option><option>Prix</option><option>Décision direction</option><option>Devis sans retour</option></datalist>
+</div>
+<div class="card">
+<h2>Suite de la visite</h2>
+<div class="choices" id="modes"><button type="button" data-mode="plan">Relance</button><button type="button" data-mode="wait">À définir</button><button type="button" data-mode="stop">Pas de suite</button></div>
+<div id="plan" class="grid spaced"><label class="full">Prochaine action<input id="action" maxlength="110" list="steps" placeholder="Ex. Appeler pour valider le devis"></label>
+<div class="full" id="actionKeys"><button type="button" data-pick="Relancer le devis">Relancer le devis</button><button type="button" data-pick="Préparer une offre">Préparer une offre</button><button type="button" data-pick="Organiser un essai">Essai</button></div><datalist id="steps"><option>Relancer le devis</option><option>Organiser un essai</option><option>Visiter le prospect</option><option>Valider le financement</option><option>Confirmer le délai carrossier</option></datalist>
+<label class="full">Échéance<input id="due" type="date"></label>
+<div class="choices full"><button type="button" data-days="0">Aujourd’hui</button><button type="button" data-days="1">Demain</button><button type="button" data-days="7">+ 7 jours</button></div></div>
+<label id="stop" class="spaced" hidden>Motif obligatoire<input id="reason" maxlength="120" placeholder="Ex. Parc renouvelé cette année"></label>
+<p class="spaced" id="rule"></p>
+</div>
+<div class="actions"><button type="button" data-page="today">Annuler</button><button class="primary" id="save">Enregistrer la visite</button></div>
+</form></div>
+<div id="week" hidden>
+<div class="intro"><h1>Point du lundi</h1><p id="period"></p></div>
+<div id="summary"></div>
+<div class="card"><div class="row"><h2>Résumé d’équipe</h2><button class="ink" id="copy">Copier le résumé</button></div><textarea id="memo" readonly aria-label="Résumé à copier"></textarea><p id="copyInfo"></p></div>
+<details class="card"><summary>Règles de calcul</summary>
+<p>Visite utile = visite avec une action datée, une commande signée ou un arrêt motivé. Les simples pistes à visiter sont exclues. Une clôture ultérieure ne retire pas la visite du bilan.</p>
+<p class="spaced">Dossiers actifs au jour sélectionné, toutes dates de visite confondues. Seule la dernière visite par dossier fait foi. Les opportunités qualifiées incluent les devis avec prochaine action datée. Les devis bloqués peuvent donc aussi être qualifiés. Les commandes signées restent distinctes.</p>
+<p class="spaced">Décisions proposées par priorité sur les dossiers ouverts avec un frein ou un devis sans suite planifiée. Sans date, échéance proposée le jour du point. Les commandes et le CA ne sont jamais déduits des devis.</p></details>
+</div>
+<footer id="foot"><div class="actions" style="justify-content:center"><button id="csv">Exporter le CSV</button><button id="backup">Sauvegarder</button><button id="restoreBtn">Restaurer</button><input id="restore" type="file" accept=".json" hidden></div>
+<p id="storage"></p></footer>
+<div role="status" hidden id="flash"></div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key='isuzu-terrain-local-3.0';
+const realDate=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Casablanca'}).format(new Date());
+const add=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
+const fmt=(d,long=false)=>new Date(d+'T12:00:00Z').toLocaleDateString('fr-FR',{timeZone:'UTC',day:'numeric',month:long?'long':'short',...(long?{year:'numeric'}:{})});
+const uid=()=>Array.from(crypto.getRandomValues(new Uint32Array(4)),v=>v.toString(16).padStart(8,'0')).join('');
+function seed(){return {version:3,team:[1,2,3,4].map(n=>({name:'Commercial '+n,zone:'Zone '+n})),delay:0,visits:[],contacts:{},routes:{},selected:0}}
+let db,local=true;
+try{db=JSON.parse(localStorage.getItem(key))||seed()}catch{db=seed();local=false}
+const today=realDate;
+function persist(){
+ try{localStorage.setItem(key,JSON.stringify(db));local=true}catch{local=false}
+ $('warning').hidden=local;$('warning').textContent=local?'':'Stockage bloqué. Sauvegardez avant de quitter.';
+ $('storage').textContent=(local?'Données locales. Sauvegardez régulièrement le fichier JSON et conservez-le en lieu sûr.':'Stockage indisponible • Données temporaires perdues à la fermeture.')+' Aucune synchronisation entre téléphones.';
+}
+let timer;
+function flash(msg){$('flash').textContent=msg;$('flash').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('flash').hidden=true,3000)}
+// Un ID stable par visite. La dernière visite datée détermine la relance active.
+function latest(){
+ const map=new Map();
+ for(const r of db.visits){
+  if(r.when>today())continue;
+  const prev=map.get(r.dossier);
+  if(!prev||prev.when<=r.when)map.set(r.dossier,r);
+ }
+ return [...map.values()];
+}
+const closed=r=>!!r.closed&&r.closed<=today();
+const open=r=>r.mode!=='stop'&&!closed(r);
+const dated=r=>r.mode==='plan'&&!!r.due&&!!r.action;
+const useful=r=>!r.lead&&(dated(r)||r.stage==='Commande signée'||(r.mode==='stop'&&!!r.reason));
+const qualified=r=>open(r)&&dated(r)&&['Opportunité','Devis'].includes(r.stage);
+const blocked=r=>r.stage==='Devis'&&r.mode!=='stop'&&!!r.block;
+const order=(a,b)=>(a.due||today()).localeCompare(b.due||today())||a.when.localeCompare(b.when);
+const label=r=>r.title;
+const options=k=>db.team.map((a,i)=>'<option value="'+i+'">'+esc(a[k])+'</option>').join('');
+function filters(){
+ for(const [id,field,text] of [['rep','name','Tous les commerciaux'],['zone','zone','Toutes les zones']]){
+ const old=$(id).value;$(id).innerHTML='<option value="">'+text+'</option>'+options(field);$(id).value=old;
+ }
+}
+const filter=r=>['rep','zone'].every(s=>$(s).value===''||+$(s).value===r.owner);
+function button(type,id,text,css=''){return '<button class="'+css+'" data-do="'+type+'" data-id="'+id+'">'+text+'</button>'}
+function item(r,history=false){
+ const a=db.team[r.owner],d=today(),late=r.due&&r.due<d;
+ const status=closed(r)&&!history?'Suivi à replanifier':history?'Visite du '+fmt(r.when):r.lead?'À visiter':!r.due?'Sans action':late?'Retard · '+fmt(r.due):r.due===d?'Aujourd’hui':fmt(r.due);
+ const detail=r.mode==='stop'?'Pas de suite · '+r.reason:closed(r)?'Relance clôturée le '+fmt(r.closed)+(r.stage==='Devis'?' · Devis encore ouvert':''):[r.action,r.block||(!r.due?'Prochaine action à définir':'')].filter(Boolean).join(' · ');
+ let actions=history?button('edit',r.id,'Corriger','clear'):button('visit',r.id,'Noter une visite','ink');
+ if(!history&&!r.lead)actions+=button('edit',r.id,r.due&&!closed(r)?'Modifier':'Planifier','clear')+(r.due&&!closed(r)?button('close',r.id,'Clôturer','soft'):'');
+ return '<article class="item"><span class="avatar">0'+(r.owner+1)+'</span><div class="body"><span class="pill '+(history?'':r.lead?'visit':late?'late':'now')+'">'+esc(status)+'</span><h3>'+esc(label(r))+'</h3><div class="meta">'+esc([a.name,a.zone,r.series,r.usage,r.stage].join(' · '))+'</div><p class="reason">'+esc(detail)+'</p></div><div class="actions">'+actions+'</div></article>';
+}
+const stats=items=>'<div class="stats">'+items.map(([n,l])=>'<div class="stat"><b>'+n+'</b><span>'+l+'</span></div>').join('')+'</div>';
+
+function prepare(){
+ db.routes??={};db.contacts??={};db.selected??=0;db.coords={};
+ for(const [id,c] of Object.entries(db.contacts)){
+  if(!c.gps)continue;
+  const [lat,lon]=c.gps.split(',').map(Number);
+  const x=(1+lon/180)*WIDTH/2-cx,y=WIDTH*(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2-cy;
+  if(x>=0&&x<=360&&y>=0&&y<=264)db.coords[id]=[x,y];
+ }
+}
+function info(id){return db.contacts[id]||{}}
+let editId='';
+function editContact(id=''){
+ editId=id;
+ const r=latest().find(v=>v.dossier===id),c=info(id);
+ $('company').value=r?.title||'';$('addr').value=c.address||'';$('gps').value=c.gps||'';$('tel').value=c.phone||'';
+ $('purpose').value=r?.usage||'';$('category').value=c.category||'Prospect';
+ $('contactHead').textContent=(id?'Modifier le compte':'Ajouter un compte')+' · '+db.team[db.selected].zone;
+ $('contact').showModal();
+}
+$('addCo').onclick=()=>editContact();
+$('contactForm').onsubmit=e=>{
+ e.preventDefault();
+ const name=$('company').value.trim(),address=$('addr').value.trim(),phone=$('tel').value.trim(),usage=$('purpose').value.trim()||'À qualifier',category=$('category').value;
+ let gps=$('gps').value.trim();
+ function err(t){$('contactError').textContent=t;return false}
+ if(!name)return err('Indiquez le compte.');
+ if(db.visits.some(r=>r.owner===db.selected&&r.dossier!==editId&&r.title.toLowerCase()===name.toLowerCase()))return err('Compte déjà présent dans la zone.');
+ if(gps){
+  const pts=gps.split(/[,;\s]+/);
+  if(pts.length!==2||!pts.every(t=>/^-?\d+(\.\d+)?$/.test(t))||Math.abs(+pts[0])>90||Math.abs(+pts[1])>180)return err('Saisissez latitude, longitude avec un point décimal.');
+  gps=pts.join(',');
+ }
+ const id=editId||uid(),now=new Date().toISOString();
+ db.contacts[id]={phone,address,gps,category};
+ if(editId){
+  for(const v of db.visits.filter(v=>v.dossier===id)){v.title=name;v.updated=now}
+  latest().find(r=>r.dossier===id).usage=usage;
+ }else{
+  db.visits.push({id:uid(),dossier:id,owner:db.selected,title:name,when:today(),usage,stage:'Prospect',series:'À préciser',lead:true,action:'Visiter le compte',block:'Besoin à qualifier',reason:'',due:today(),mode:'plan',closed:'',updated:now});
+ }
+ $('contact').close();kind='all';prepare();persist();tour();flash(local?'Compte enregistré':'Stockage indisponible. Sauvegardez le fichier.');
+};
+$('contact').onclose=()=>$('contactError').textContent='';
+$('backup').onclick=()=>{
+ const url=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));
+ const link=document.createElement('a');link.href=url;link.download='Terrain_'+today()+'.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+};
+$('restore').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+ const d=JSON.parse(await file.text()),id=x=>/^[a-f0-9]{32}$/.test(x);
+ if(d.version!==3||d.team.length!==4||!Array.isArray(d.visits)||!d.visits.every(v=>id(v.id)&&id(v.dossier)&&[0,1,2,3].includes(v.owner))||!Object.values(d.routes).every(rs=>rs.every(r=>id(r.id)))||![0,1,2,3].includes(d.selected))throw Error();
+ if(!confirm('Remplacer les données locales par cette sauvegarde de '+d.visits.length+' enregistrements ?'))return;
+ const prev=db;
+ try{db=d;prepare();filters();kind='all';show('tour');persist()}catch{db=prev;prepare();filters();show('tour');throw Error()}
+ flash('Sauvegarde restaurée.');
+ }catch{flash('Sauvegarde incompatible.')}finally{e.target.value=''}
+};
+
+let kind='all',quick=null,street=false;
+const route=()=>db.routes[db.selected+'|'+today()]??=[];
+const matches=(r,k)=>k==='all'||(k==='visit'&&open(r)&&(r.lead||r.stage==='Prospect'||/visit/i.test(r.action)))||(k==='follow'&&open(r)&&!r.lead&&dated(r))||(k==='quote'&&r.stage==='Devis'&&r.mode!=='stop');
+const type=r=>matches(r,'quote')?'quote':matches(r,'visit')?'visit':'follow';
+const typeTitle=r=>info(r.dossier).category==='Client'?'Client':r.stage==='Commande signée'?'Client':r.stage==='Prospect'?'Prospect':r.stage;
+const cssTitle=r=>typeTitle(r)+' · '+r.usage;
+const WIDTH=256*2**11, cx=WIDTH*(1-7.615/180)/2-150,cy=WIDTH*(1-Math.asinh(Math.tan(33.59*Math.PI/180))/Math.PI)/2-100;
+function coord(id){const c=info(id);return encodeURIComponent(c.gps||c.address||'')}
+function streets(on){
+ street=on;
+ $('tiles').innerHTML='';$('osmCredit').hidden=!on;$('mapNote').hidden=on;$('street').textContent=on?'Revenir au schéma':'Fond de rues';
+ if(!on)return;
+ for(let x=Math.floor(cx/256);x<Math.ceil((cx+360)/256);x++)for(let y=Math.floor(cy/256);y<Math.ceil((cy+264)/256);y++){
+  const img=document.createElement('img');img.alt='';
+  img.style.cssText='width:'+25600/360+'%;height:'+25600/264+'%;left:'+(x*256-cx)*100/360+'%;top:'+(y*256-cy)*100/264+'%';
+  img.onerror=()=>{if(street){streets(false);flash('Rues indisponibles. Schéma conservé.')}};
+  img.src='https://tile.openstreetmap.org/11/'+x+'/'+y+'.png';$('tiles').appendChild(img);
+ }
+}
+$('street').onclick=()=>{
+ if(street)return streets(false);
+ if(!/^https?:$/.test(location.protocol))return flash('Fond de rues disponible via une adresse HTTP ou HTTPS.');
+ if(confirm('Charger la carte de Casablanca depuis OpenStreetMap ? Une connexion internet est nécessaire. Les comptes et les visites restent locaux.'))streets(true);
+};
+function tour(){
+ const a=db.team[db.selected],list=latest().filter(r=>r.owner===db.selected);
+ const stops=route(),display=list.filter(r=>matches(r,kind));
+ const find=id=>list.find(v=>v.dossier===id);
+ const next=stops.find(v=>!v.done&&find(v.id));
+ $('territory').innerHTML=options('zone');$('territory').value=db.selected;
+ $('seller').textContent=a.name+' · Casablanca';
+ document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===kind));
+ $('mapCount').textContent=display.length+(display.length===1?' compte · ':' comptes · ')+display.filter(r=>db.coords[r.dossier]).length+' sur la carte';
+ $('markers').innerHTML='';$('places').innerHTML='';
+ for(const r of display){
+  const id=r.dossier,[x,y]=db.coords[id]||[],idx=stops.findIndex(v=>v.id===id),done=stops[idx]?.done;
+  const cls=done?'finished':idx>=0?'chosen':type(r);
+  const mark=done?'✓':idx>=0?idx+1:String.fromCharCode(65+list.indexOf(r)%26)+(list.indexOf(r)>=26?Math.floor(list.indexOf(r)/26):'');
+  const msg=done?'Visité':idx>=0?'Retirer':'Ajouter';
+  const attr=' data-toggle="'+id+'" '+(done?'disabled':'')+' aria-label="'+msg+' '+esc(r.title)+'"';
+  if(db.coords[id])$('markers').insertAdjacentHTML('beforeend','<button class="pin '+cls+'" style="left:'+x/3.6+'%;top:'+y/2.64+'%" '+attr+'><b>'+mark+'</b></button>');
+  const reason=r.mode==='stop'?r.reason:closed(r)?'Dernière relance clôturée':r.lead?r.block:[r.action||'Sans prochaine action',r.due?fmt(r.due):'',r.block].filter(Boolean).join(' · ');
+  $('places').insertAdjacentHTML('beforeend','<div class="place"><span class="bubble '+cls+'">'+mark+'</span><div class="body"><h3>'+esc(r.title)+'</h3><p>'+esc(cssTitle(r))+'</p><p>'+esc(reason)+'</p><p>'+esc(info(id).address||'')+'</p><button class="clear" data-contact="'+id+'">Fiche</button>'+(info(id).phone?'<a href="tel:'+String(info(id).phone).replace(/[^+0-9]/g,'')+'">Appeler</a>':'')+'</div><button '+attr+' class="'+(idx>=0?'soft':'')+'">'+msg+'</button></div>');
+ }
+ 
+ if(!display.length)$('places').innerHTML='<p style="padding:14px">Aucun compte pour ce filtre.</p>';
+ $('trace').setAttribute('points',kind==='all'&&stops.every(v=>db.coords[v.id])?stops.map(v=>db.coords[v.id].join(',')).join(' '):'');
+ $('clearRoute').hidden=!stops.length;
+ $('routeTitle').textContent='Mes arrêts · '+stops.filter(s=>s.done).length+'/'+stops.length;
+ if(next){
+  const r=find(next.id),pos=coord(next.id);
+  $('advance').innerHTML='<div class="kicker">PROCHAIN ARRÊT · '+(stops.indexOf(next)+1)+'</div><h3>'+esc(label(r))+'</h3><p>'+esc(cssTitle(r))+'</p><div class="grid"><a target="_blank" rel="noopener noreferrer" href="https://maps.apple.com/?daddr='+pos+'&amp;dirflg=d">Plans ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&amp;destination='+pos+'&amp;travelmode=driving">Google Maps ↗</a></div><button class="primary" id="noteStop">Noter cette visite</button>';
+  if(!pos)$('advance').querySelector('.grid').innerHTML='<button class="full" data-contact="'+r.dossier+'">Ajouter une adresse pour le guidage</button>';
+ else $('advance').querySelector('.grid').insertAdjacentHTML('beforebegin','<p>'+esc(info(r.dossier).address||info(r.dossier).gps)+'</p>');
+ $('noteStop').onclick=()=>{quick=next.id;show('form',r)};
+ }else $('advance').innerHTML=stops.length?'<h3>Tournée terminée</h3><p>Les visites figurent dans le suivi d’équipe.</p><button data-page="week">Voir le point du lundi</button>':'<h3>Choisissez vos arrêts</h3><p>Touchez une lettre sur la carte ou ajoutez un compte dans la liste. Utilisez les flèches pour régler l’ordre.</p>';
+ if(!list.length)$('advance').innerHTML='<h3>Préparez votre première tournée</h3><p>Vérifiez votre zone, puis ajoutez un prospect ou un client. La première visite créera son suivi.</p>';
+ $('stopsList').innerHTML=stops.map((s,i)=>'<div class="stop"><b class="bubble '+(s.done?'finished':'chosen')+'">'+(s.done?'✓':i+1)+'</b><div class="body"><h3>'+esc(find(s.id)?.title)+'</h3><p>'+(s.done?'Visite enregistrée':esc(find(s.id)?.usage))+'</p></div>'+(s.done?'':[-1,1,0].map((dir,j)=>'<button aria-label="'+['Monter','Descendre','Retirer'][j]+' arrêt '+(i+1)+'" data-move="'+i+'" data-dir="'+dir+'" '+(dir&&(!stops[i+dir]||stops[i+dir].done)?'disabled':'')+'>'+['↑','↓','×'][j]+'</button>').join(''))+'</div>').join('');
+}
+$('territory').onchange=()=>{db.selected=+$('territory').value;kind='all';persist();tour()};
+$('clearRoute').onclick=()=>{if(confirm('Effacer la liste d’arrêts de cette zone pour aujourd’hui ? Les visites restent dans le suivi.')){route().length=0;persist();tour()}};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const a=b.dataset;
+ if(a.contact)editContact(a.contact);
+ if(a.kind){kind=a.kind;tour()}
+ if(a.toggle){
+ const stops=route(),i=stops.findIndex(v=>v.id===a.toggle);
+ if(i<0)stops.push({id:a.toggle,done:false});else if(!stops[i].done)stops.splice(i,1);
+ persist();tour();flash(i<0?'Arrêt ajouté · '+stops.length:'Arrêt retiré');
+ }
+ if(a.move!==undefined){
+ const stops=route(),i=+a.move,j=i+Number(a.dir);
+ if(i===j)stops.splice(i,1);else [stops[i],stops[j]]=[stops[j],stops[i]];
+ persist();tour();
+ }
+ if(a.pick)$('action').value=a.pick;
+ if(a.team!==undefined){$('rep').value=a.team;$('zone').value='';dashboard()}
+});
+function supervisor(all){
+ const rows=db.team.map((a,i)=>{
+  const pool=all.filter(r=>r.owner===i);
+  const numbers=[pool.filter(r=>open(r)&&!r.lead&&dated(r)&&r.due<today()).length,pool.filter(r=>r.stage==='Devis'&&r.mode!=='stop'&&(!dated(r)||closed(r))).length,pool.filter(stuck).length];
+  return '<tr class="'+(filter({owner:i})?'on':'')+'"><td><button data-team="'+i+'">'+esc(a.name)+'</button></td>'+numbers.map(n=>'<td>'+n+'</td>').join('')+'</tr>';
+ });
+ $('supervisor').innerHTML='<div class="row"><h2>Alertes par commercial</h2><button data-team="">Tous</button></div><table><thead><tr><th>Équipe</th><th>En retard</th><th>Devis sans action</th><th>À débloquer</th></tr></thead><tbody>'+rows.join('')+'</tbody></table><p>Choisissez un commercial pour filtrer les dossiers. Une même affaire peut cumuler plusieurs alertes.</p>';
+}
+const stuck=r=>!r.lead&&r.mode!=='stop'&&!!r.block&&(open(r)||r.stage==='Devis');
+
+function dashboard(){
+ supervisor(latest());
+ const selected=latest().filter(filter),issues=selected.filter(stuck).sort(order);
+ const d=today(),all=latest().filter(filter).filter(open).sort(order);
+ const tasks=all.filter(r=>!r.lead&&dated(r));
+ const late=tasks.filter(r=>r.due<d),now=tasks.filter(r=>r.due===d),no=selected.filter(r=>r.stage==='Devis'&&r.mode!=='stop'&&(!dated(r)||closed(r))),leads=all.filter(r=>r.lead&&r.due<=d);
+ const next=tasks.filter(r=>r.due>d&&r.due<=add(d,db.delay)),future=tasks.filter(r=>r.due>add(d,db.delay));
+ const other=all.filter(r=>!r.lead&&!dated(r)&&r.stage!=='Devis');
+ const groups=[['Relances en retard',late],['Devis sans prochaine action',no],['Dossiers à débloquer',issues],['Relances du jour',now],['Prospects à visiter',leads],['À venir sous '+db.delay+' j',next],['Suivis à préciser',other]];
+ $('dashboard').innerHTML=stats([[late.length,'En retard'],[no.length,'Devis sans action'],[leads.length,'À visiter']])+groups.map(([t,rs])=>rs.length?'<h2 class="section">'+t+' · '+rs.length+'</h2><div class="list">'+rs.map(r=>item(r)).join('')+'</div>':'').join('')+(!groups.some(g=>g[1].length)?'<div class="card">Aucune priorité pour cette sélection.</div>':'')+(future.length?'<details class="card"><summary>Relances ultérieures · '+future.length+'</summary>'+future.map(r=>item(r)).join('')+'</details>':'');
+ const journal=db.visits.filter(r=>!r.lead&&r.when<=d&&filter(r)).reverse().sort((a,b)=>b.when.localeCompare(a.when));
+ $('historyTitle').textContent='Historique des visites · '+journal.length;
+ $('journal').innerHTML=journal.map(r=>item(r,true)).join('')||'<p>Aucune visite enregistrée.</p>';
+}
+
+let page='today',editing='',mode='plan';
+function dateText(){
+ $('dateLabel').textContent=fmt(today(),true);
+}
+function show(p,record=null,edit=false){
+ page=p;
+ if(p!=='form'||!record||edit)quick=null;
+ $('form').classList.toggle('fast',!!quick);$('tools').classList.toggle('compact',!!quick);
+ if(p==='tour')tour();
+ $('settings').hidden=true;$('gear').setAttribute('aria-expanded','false');
+ for(const id of ['tour','today','form','week'])$(id).hidden=id!==p;
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));
+ dateText();
+ if(p==='today')dashboard();
+ if(p==='form')initForm(record,edit);
+ if(p==='week')weekly();
+ window.scrollTo(0,0);
+}
+function setMode(value){
+ mode=value;
+ document.querySelectorAll('[data-mode]').forEach(b=>{b.classList.toggle('selected',b.dataset.mode===mode);b.setAttribute('aria-pressed',b.dataset.mode===mode)});
+ $('plan').hidden=mode!=='plan';$('stop').hidden=mode!=='stop';
+ for(const k of ['due','action','reason']){
+ const on=k==='reason'?mode==='stop':mode==='plan';$(k).disabled=!on;$(k).required=on;
+ }
+ $('rule').textContent=mode==='plan'?'Seuls les statuts Opportunité et Devis avec action datée sont qualifiés.':mode==='stop'?'Le dossier sort des priorités. Son motif reste dans l’historique.':'Aucune relance créée. Le dossier reste à préciser et ne sera pas qualifié.';
+}
+function accounts(id=''){
+ $('area').value=db.team[+$('owner').value].zone;
+ $('account').innerHTML='<option value="">Nouveau compte</option>'+latest().filter(r=>r.owner===+$('owner').value).map(r=>'<option value="'+r.dossier+'">'+esc(label(r))+'</option>').join('');
+ $('account').value=id;
+ if(!editing)prefill();
+}
+function prefill(){
+ const r=latest().find(x=>x.dossier===$('account').value);
+ $('newLabel').hidden=!!r;$('title').required=!r;
+ for(const k of ['title','usage','series','stage','block'])$(k).value=r?r[k]:k==='stage'?'Prospect':k==='series'?'À préciser':'';
+ $('action').value=$('due').value=$('reason').value='';setMode('plan');
+}
+function initForm(r,edit){
+ $('entry').reset();editing=edit?r.id:'';
+ $('owner').innerHTML=options('name');
+ $('owner').value=r?String(r.owner):$('rep').value||$('zone').value||String(db.selected);
+ $('when').max=today();$('when').value=edit?r.when:today();
+ $('formTitle').textContent=edit?'Corriger une visite':'Noter une visite';
+ $('save').textContent=edit?'Enregistrer la correction':'Enregistrer la visite';
+ $('owner').disabled=edit;$('account').parentElement.hidden=edit;
+ accounts(r?r.dossier:'');
+ if(edit){
+  $('newLabel').hidden=false;$('title').required=true;
+  for(const k of ['title','usage','series','stage','block','action','due','reason'])$(k).value=r[k];
+  setMode(r.mode);
+  if(closed(r)&&r.stage==='Devis'){ $('due').value='';$('action').value='';$('rule').textContent='Relance terminée. Fixez une nouvelle étape ou indiquez le motif de fin.'; }
+ }
+ if(quick){
+ $('formTitle').textContent=label(r);
+ $('save').textContent='Enregistrer et continuer';
+ if(r.lead)$('block').value='';
+ 
+ }
+ $('due').min=$('when').value;
+}
+$('owner').onchange=()=>accounts();$('account').onchange=prefill;
+$('when').onchange=()=>{$('due').min=$('when').value};
+$('entry').onsubmit=e=>{
+ e.preventDefault();
+ const old=db.visits.find(r=>r.id===editing);
+ const data={};
+ for(const k of ['title','usage','series','stage','block','action','due','reason','when'])data[k]=$(k).disabled?'':$(k).value.trim();
+ if(!data.title||!data.usage||(mode==='plan'&&!data.action)||(mode==='stop'&&!data.reason))return flash('Complétez les champs obligatoires.');
+ const owner=+$('owner').value;
+ const dossier=old?.dossier||$('account').value||uid();
+ if(db.visits.some(v=>v.owner===owner&&v.dossier!==dossier&&v.title.toLowerCase()===data.title.toLowerCase()))return flash('Compte déjà présent. Sélectionnez le dossier existant.');
+ 
+ const closedAt=old&&old.stage!=='Devis'&&old.action===data.action&&old.due===data.due&&old.when===data.when?old.closed:'';
+ const now=new Date().toISOString();
+ const r={...data,owner,dossier,id:old?.id||uid(),mode,lead:false,closed:closedAt,updated:now};
+ if(old){
+ for(const v of db.visits)if(v.dossier===dossier&&v.title!==data.title){v.title=data.title;v.updated=now}
+ Object.assign(old,r)
+ }else db.visits.push(r);
+ prepare();
+ if(!old&&r.when===today()){
+ const s=db.routes[owner+'|'+today()]?.find(v=>v.id===dossier);
+ if(s)s.done=true;
+ }
+ persist();$('rep').value=$('zone').value='';
+ const live=latest().some(v=>v.id===r.id);
+ show(quick?'tour':'today');flash(!live?'Historique corrigé · une visite plus récente reste active.':closedAt?'Correction enregistrée · relance déjà clôturée.':dated(r)?'Relance fixée au '+fmt(r.due,true):'Visite enregistrée sans relance.');
+};
+function decision(r){
+ const block=r.block||'Devis sans prochaine action';
+ const what=/leas|financ/i.test(block)?'Choisir la solution de financement':/carross|montage/i.test(block)?'Valider le délai du carrossier':/prix|remise/i.test(block)?'Arbitrer la remise ou maintenir le prix':!dated(r)?'Fixer la prochaine relance':'Décider comment lever le frein';
+ return what+' — '+label(r)+' · '+block+' · '+db.team[r.owner].name+' · '+(r.due&&!closed(r)?fmt(r.due,true)+(r.due<today()?' (en retard)':''):'échéance proposée le '+fmt(today(),true));
+}
+function weekly(){
+ const end=today(),start=add(end,-6);
+ const active=latest().filter(r=>!r.lead);
+ const visits=db.visits.filter(r=>r.when>=start&&r.when<=end&&useful(r));
+ const count=(fn,rs=active)=>rs.filter(fn).length;
+ const rows=db.team.map((a,i)=>[a.name,count(r=>r.owner===i,visits),count(r=>r.owner===i&&qualified(r)),count(r=>r.owner===i&&blocked(r))]);
+ const decisions=active.filter(r=>r.mode!=='stop'&&r.stage!=='Commande signée'&&((open(r)&&r.block)||(r.stage==='Devis'&&(!dated(r)||closed(r))))).sort(order).slice(0,3).map(decision);
+ const period='Équipe entière · du '+fmt(start,true)+' au '+fmt(end,true);
+ $('period').textContent=period;
+ const deals=count(r=>r.stage==='Devis'&&r.mode!=='stop'),signed=count(r=>r.stage==='Commande signée');
+ const info=deals+' devis '+(deals===1?'ouvert':'ouverts')+' · '+signed+(signed===1?' commande signée':' commandes signées')+' · CA réalisé non renseigné';
+ const dossiers=active.filter(qualified).sort(order).map(r=>label(r)+' · '+db.team[r.owner].name+' · '+r.action+' · '+fmt(r.due,true));
+ const otherTasks=active.filter(r=>open(r)&&dated(r)&&!qualified(r)).sort(order).map(r=>label(r)+' · '+r.stage+' · '+db.team[r.owner].name+' · '+r.action+' · '+fmt(r.due,true));
+ const blockedList=active.filter(blocked).map(r=>label(r)+' · '+db.team[r.owner].name+' · '+r.block);
+ const lines=rs=>rs.length?rs.map(t=>'• '+t).join('\n'):'Aucun';
+ const choices=decisions.map((t,i)=>(i+1)+'. '+t);
+ $('memo').value=['ISUZU TERRAIN — POINT DU LUNDI',period,'','Visites utiles sur 7 jours · dossiers actifs à la date du point',...rows.map(([a,v,q,b])=>a+' — visites utiles '+v+' · opportunités datées '+q+' · devis bloqués '+b),'',info,'','Opportunités avec prochaine action ('+dossiers.length+')',lines(dossiers),'','Autres relances datées hors opportunités',lines(otherTasks),'','Devis bloqués ('+blockedList.length+')',lines(blockedList),'','Décisions prioritaires ('+decisions.length+'/3)',choices.join('\n')||'Aucune décision en attente.'].join('\n');
+ $('summary').innerHTML=stats([[visits.length,'Visites utiles'],[dossiers.length,'Opportunités datées'],[blockedList.length,'Devis bloqués']])+
+ '<div class="card"><h2>Activité par commercial</h2><table><thead><tr><th>Équipe</th><th>Visites<br>utiles</th><th>Opp.<br>datées</th><th>Devis<br>bloqués</th></tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table><p class="spaced">'+info+'</p></div><div class="card"><h2>Décisions prioritaires · '+decisions.length+'/3</h2><div>'+ (choices.map(t=>'<div class="decision">'+esc(t)+'</div>').join('')||'<p>Aucun arbitrage en attente.</p>')+'</div></div>';
+ $('copyInfo').textContent='';
+}
+$('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('memo').value);flash('Résumé copié.')}
+ catch{$('memo').focus();$('memo').select();$('memo').setSelectionRange(0,$('memo').value.length);$('copyInfo').textContent='Texte sélectionné. Choisissez Copier dans le menu de sélection.'}
+};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const a=b.dataset;
+ if(a.page)show(quick&&b.textContent==='Annuler'?'tour':a.page);
+ if(a.mode)setMode(a.mode);
+ if(a.days!==undefined)$('due').value=add(today(),+a.days);
+ if(a.do){
+ const r=db.visits.find(x=>x.id===a.id);if(!r)return;
+ if(a.do==='close'){
+ r.closed=today();r.updated=new Date().toISOString();persist();dashboard();flash('Relance clôturée · visite conservée.');
+ }else show('form',r,a.do==='edit');
+ }
+});
+for(const id of ['rep','zone'])$(id).onchange=()=>{if($(id).value!=='')$(id==='rep'?'zone':'rep').value='';dashboard()};
+$('gear').onclick=()=>{
+ $('settings').hidden=!$('settings').hidden;
+ $('gear').setAttribute('aria-expanded',String(!$('settings').hidden));
+ $('sim').value=fmt(today(),true);$('delay').value=db.delay;
+ $('team').innerHTML=db.team.map((a,i)=>'<label>Commercial '+(i+1)+'<input required maxlength="32" id="n'+i+'" value="'+esc(a.name)+'"></label><label>Zone attribuée '+(i+1)+'<input required maxlength="32" id="z'+i+'" value="'+esc(a.zone)+'"></label>').join('');
+};
+
+$('cancelSettings').onclick=()=>$('gear').click();
+$('settings').onsubmit=e=>{
+ e.preventDefault();
+ const team=db.team.map((_,i)=>({name:$('n'+i).value.trim(),zone:$('z'+i).value.trim()}));
+ if(team.some(a=>!a.name||!a.zone)||['name','zone'].some(k=>new Set(team.map(a=>a[k].toLowerCase())).size<4))return flash('Utilisez quatre noms et quatre zones distincts.');
+ if(page==='form'&&!confirm('Appliquer ces réglages et quitter la visite non enregistrée ?'))return;
+ db.team=team;db.delay=+$('delay').value;persist();filters();show(page==='form'?'today':page);flash('Réglages appliqués.');
+};
+$('setup').onclick=()=>{$('gear').click();window.scrollTo(0,0)};
+$('restoreBtn').onclick=()=>$('restore').click();
+$('csv').onclick=()=>{
+ const latestIds=new Set(latest().map(v=>v.id));
+ const data=[['Source','Arrêté au','ID visite','ID dossier','ID commercial','Commercial','Zone','Revue','Compte','Usage','Gamme','État','Frein principal','Prochaine action','Échéance','Suite','Motif','Clôturée le','Dernière visite','Visite utile','Qualifié actif','Devis bloqué actif','Alerte','Modifié UTC']];
+ for(const v of db.visits.filter(v=>!v.lead&&v.when<=today())){
+ const a=db.team[v.owner],live=latestIds.has(v.id);
+ data.push(['Terrain',today(),v.id,v.dossier,v.owner+1,a.name,a.zone,v.when,label(v),v.usage,v.series,v.stage,v.block,v.action,v.due,{stop:'Pas de suite',wait:'À définir',plan:'Relance'}[v.mode],v.reason,closed(v)?v.closed:'',+live,+useful(v),+(live&&qualified(v)),+(live&&blocked(v)),!live||!open(v)?'':!v.due?'À définir':v.due<today()?'En retard':v.due===today()?'Aujourd’hui':'À venir',v.updated]);
+ }
+ const cell=t=>'"'+String(t).replace(/^([\s]*[=+@-])/,"'$1").replace(/"/g,'""')+'"';
+ const blob=new Blob(['\uFEFF'+data.map(r=>r.map(cell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+ const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='Isuzu_Terrain_'+today()+'.csv';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+};
+let last=today();
+function rollover(){
+ if(last!==today()&&page!=='form'&&$('settings').hidden){last=today();dateText();dashboard();weekly();tour()}
+}
+window.addEventListener('focus',rollover);setInterval(rollover,60000);
+prepare();persist();filters();show('tour');
+</script></body></html>
+
+
