@@ -1,9 +1,12 @@
-Field Prospecting 2.6.0
+Field Prospecting 2.6.1
 
-Mise à jour depuis la 2.5.1
+Mise à jour depuis la 2.5.1 ou la 2.6.0. Conserve les autres fichiers du dépôt.
 1. Fais une sauvegarde chiffrée et garde-la hors du dépôt.
 2. Remplace 3 fichiers à la racine du dépôt : index.html, sw.js, README.txt. Ne vide pas les données du site.
-3. Ferme puis rouvre l’application (au besoin deux fois). Vérifie le numéro 2.6.0.
+3. Ferme puis rouvre l’application (au besoin deux fois). Vérifie le numéro 2.6.1.
+
+Les probabilités existantes, y compris 0 %, sont conservées. Pour activer le calcul automatique, vide le champ de probabilité et enregistre.
+Enregistre tes modifications avant de lancer un appel ou WhatsApp. Confirme la note uniquement si le contact a eu lieu.
 
 Nouveautés
 - Appeler et WhatsApp depuis la fiche, puis note d’appel préparée.

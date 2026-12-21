@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Field Prospecting">
-<title>Field Prospecting 2.6.0</title>
+<title>Field Prospecting 2.6.1</title>
 <link rel="icon" href="icon-192.png">
 <style>
 :root{
@@ -585,7 +585,7 @@ body.fpTyping #importFP .hint{display:none}
       <h1 id="pageTitle">Accueil</h1>
     </div>
     <div class="tbRight"><button class="menuButton" id="drawerBtn" type="button" aria-label="Ouvrir le menu" aria-expanded="false">Menu</button>
-      <span class="badge" id="versionBadge">2.6.0</span>
+      <span class="badge" id="versionBadge">2.6.1</span>
       <span class="badge" id="offlineBadge" hidden>Hors ligne</span>
     </div>
   </div>
@@ -957,6 +957,7 @@ body.fpTyping #importFP .hint{display:none}
       <label>Type<select id="vfType">
         <option value="visite">Visite</option>
         <option value="appel">Appel</option>
+        <option value="whatsapp">WhatsApp</option>
         <option value="email">E-mail</option>
         <option value="rdv">Rendez-vous</option>
       </select></label>
@@ -1084,16 +1085,16 @@ body.fpTyping #importFP .hint{display:none}
 <script>
 'use strict';
 
-window.ISUZU_APP_VERSION = '2.6.0';
+window.ISUZU_APP_VERSION = '2.6.1';
 window.ISUZU_EXPECTED_LEAFLET_LOADER = '2.0.0';
-window.ISUZU_EXPECTED_SW_CACHE = 'isuzu-terrain-v2.6.0';
+window.ISUZU_EXPECTED_SW_CACHE = 'isuzu-terrain-v2.6.1';
 
 const $ = id => document.getElementById(id);
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY_OLD = 'isuzu-terrain-local-3.0';
 const KEY = 'isuzu-terrain-local-v7';
 const SCHEMA = 6;
-const VERSION = '2.6.0';
+const VERSION = '2.6.1';
 
 const realDate = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Africa/Casablanca' }).format(new Date());
 const today = realDate;
@@ -1353,6 +1354,7 @@ function withRollback(mutator) {
   return true;
 }
 
+const STAGE_PROB = { 1: 5, 2: 10, 3: 20, 4: 35, 5: 50, 6: 70, 7: 85, 8: 100, 9: 100, 10: 0 };
 let db, local = true, dbReady = true, migrationNotice = '';
 try {
   const rawV7 = localStorage.getItem(KEY);
@@ -1646,7 +1648,7 @@ function renderCrm() {
   }).join('');
 }
 
-const STAGE_PROB = { 1: 5, 2: 10, 3: 20, 4: 35, 5: 50, 6: 70, 7: 85, 8: 100, 9: 100, 10: 0 };
+
 const STAGE_LABELS = { 1: 'Prospect identifié', 2: 'Contact établi', 3: 'Rendez-vous obtenu', 4: 'Besoin qualifié', 5: 'Offre transmise', 6: 'Négociation', 7: 'Financement', 8: 'Commande', 9: 'Livraison', 10: 'Perdu' };
 
 let agendaTab = 'today';
@@ -1764,6 +1766,8 @@ $('fileRestore').onchange = async e => {
 let editingCompanyId = null;
 let companyGoogleId = '';
 const DISCOVERY=[['dcCurrent','current'],['dcPain','pain'],['dcSize','size'],['dcBudget','budget'],['dcPayment','payment'],['dcDecider','decider'],['dcRenewal','renewal']];
+let initialCompanyFields, companySession=0;
+function companyFields(){return JSON.stringify(Array.from($('companyForm').querySelectorAll('input,textarea,select'),field=>[field.value,field.checked]));}
 function openCompanyDialog(id) {
   if(id&&!findCompany(id)){flash('Compte introuvable.');return;}
   $('fpImportHint').hidden=true;
@@ -1786,6 +1790,7 @@ function openCompanyDialog(id) {
   $('cfContact').value=c?.contactPerson||''; $('cfRole').value=c?.contactRole||''; $('cfContactPhone').value=c?.contactPhone||'';
   renderCompanyHistory(c);
   $('companyError').textContent = '';
+  companySession++; initialCompanyFields=companyFields();
   $('dlgCompany').showModal();
   $('companyForm').scrollTop=0;
   setTimeout(() => (id?$('companyClose'):$('cfName')).focus({preventScroll:!!id}), 50);
@@ -2360,7 +2365,7 @@ $('pwForm').onsubmit = e => {
 };
 $('dlgBackup').addEventListener('cancel', () => { if (pwResolve) { pwResolve(null); pwResolve = null; } });
 
-// Modules personnels — Field Prospecting 2.6.0. Google Places en mode démonstration.
+// Modules personnels — Field Prospecting 2.6.1. Google Places en mode démonstration.
 function validCoords(lat,lon){return Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180;}
 function parseGPS(value){const parts=String(value||'').split(','); if(parts.length!==2||parts.some(v=>!v.trim()))return null;const [lat,lon]=parts.map(Number);return validCoords(lat,lon)?{lat,lon}:null;}
 function normalizeDb(d){
@@ -2385,10 +2390,11 @@ function normalizeDb(d){
   for(const v of d.visits){for(const k of ['when','due','closed','action','type','mode','notes','objectif','besoin','nextAction','resultat','interlocutor'])v[k]=String(v[k]??'');}
   for(const o of d.opportunities){
     for(const k of ['title','serie','dateCommandePrevue','dateCommandeReelle','dateLivraisonPrevue','prochaineDate','prochaineAction','concurrent','objections','modele','carrosserie','financement','quoteRef','lossReason','createdAt','updatedAt'])o[k]=String(o[k]??'');
+    if(o.probAuto===undefined)o.probAuto=o.probabilite==null||o.probabilite==='';
     for(const k of ['quantite','prixUnitaire','montantHT','remise','probabilite'])o[k]=Math.max(0,num(o[k]));
     o.remise=Math.min(100,o.remise);o.probabilite=Math.min(100,o.probabilite);
     // Anciennes affaires ouvertes sans probabilité saisie.
-    if(o.probAuto===undefined&&o.probabilite===0&&o.stage<=7){o.probAuto=true;o.probabilite=STAGE_PROB[o.stage]||0;}
+    if(o.probAuto===true)o.probabilite=STAGE_PROB[o.stage]||0;
     o.stageHistory=Array.isArray(o.stageHistory)?o.stageHistory.filter(h=>h&&typeof h.date==='string'):[];
   }
   return d;
@@ -2516,7 +2522,11 @@ function contactLinks(c){
 $('companyQuickActions').addEventListener('click',e=>{
  const link=e.target.closest('[data-contact]');if(!link)return;
  const id=editingCompanyId,channel=link.dataset.contact;
- setTimeout(()=>{$('dlgCompany').close();openVisitDialog(null,id);$('vfType').value='appel';$('vfNotes').value=channel==='WhatsApp'?'Message WhatsApp':'';},700);
+ if(companyFields()!==initialCompanyFields){e.preventDefault();alert('Enregistre tes modifications avant de contacter cette personne.');return;}
+ const session=companySession;
+ setTimeout(()=>{
+ if(session!==companySession||!$('dlgCompany').open||editingCompanyId!==id||companyFields()!==initialCompanyFields)return;
+ $('dlgCompany').close();openVisitDialog(null,id);$('vfType').value=channel==='WhatsApp'?'whatsapp':'appel';$('vfNotes').value=channel==='WhatsApp'?'Message WhatsApp':'';},700);
 });
 function renderCompanyHistory(c){
  const next=c&&agendaItems().find(item=>item.companyId===c.id);
@@ -3154,4 +3164,4 @@ function selectFieldPlace(place){const box=$('fieldSelection');box.innerHTML='<h
   showPage('home');
 })();
 </script></body></html>
-<!-- FIN index.html 2.6.0 -->
+<!-- FIN index.html 2.6.1 -->
