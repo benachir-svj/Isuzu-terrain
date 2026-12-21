@@ -1,8 +1,17 @@
-Field Prospecting 2.5.1 — mise à jour de la 8.2.6
+Field Prospecting 2.6.0
 
-1. Fais une sauvegarde chiffrée dans l’application et garde-la hors du dépôt.
-2. Décompresse le ZIP. Envoie les 13 fichiers ensemble à la racine du dépôt existant. Garde la même adresse et le même raccourci. Ne vide pas les données du site.
-3. Une fois le site publié, ferme puis rouvre l’application. Vérifie le numéro 2.5.1.
+Mise à jour depuis la 2.5.1
+1. Fais une sauvegarde chiffrée et garde-la hors du dépôt.
+2. Remplace 3 fichiers à la racine du dépôt : index.html, sw.js, README.txt. Ne vide pas les données du site.
+3. Ferme puis rouvre l’application (au besoin deux fois). Vérifie le numéro 2.6.0.
+
+Nouveautés
+- Appeler et WhatsApp depuis la fiche, puis note d’appel préparée.
+- Relance rapide : demain, 7 jours, 30 jours.
+- Découverte du besoin, avec rappel 30 jours avant la date d’achat ou de renouvellement.
+- Probabilité automatique selon l’étape.
+- Alerte si aucune sauvegarde depuis plus de 7 jours.
+- Comparateur de coût total (Menu > Outils commerciaux).
 
 Prospects > Importer un prospect
 - Copie un lien ou un texte, puis « Coller et analyser ». Si le collage est refusé, appui long dans la zone de texte puis Coller, et « Analyser et préremplir ».

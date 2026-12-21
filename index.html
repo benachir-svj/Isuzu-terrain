@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Field Prospecting">
-<title>Field Prospecting 2.5.1</title>
+<title>Field Prospecting 2.6.0</title>
 <link rel="icon" href="icon-192.png">
 <style>
 :root{
@@ -557,6 +557,13 @@ dialog .dlgBody{min-height:0;min-width:0;flex:1 1 auto}
 body.fpTyping #importFP .hint{display:none}
 #directoryText{width:100%;resize:vertical}
 #fpImportHint{font-size:13px;color:var(--mut);margin-top:0}
+.contactRow{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.contactRow a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:10px;font-weight:700;text-decoration:none;background:#b7202d;color:#fff}
+.contactRow a.wa{background:#1f6b45}
+.dueChips{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.dueChips span{font-size:12px;color:var(--mut);font-weight:600}
+.dueChips button{flex:1;min-height:40px;font-size:13px}
+.dueChips button[aria-pressed=true]{background:#b7202d;color:#fff;border-color:#b7202d}
 </style></head>
 <body class="auto-dark">
 <div id="app">
@@ -578,7 +585,7 @@ body.fpTyping #importFP .hint{display:none}
       <h1 id="pageTitle">Accueil</h1>
     </div>
     <div class="tbRight"><button class="menuButton" id="drawerBtn" type="button" aria-label="Ouvrir le menu" aria-expanded="false">Menu</button>
-      <span class="badge" id="versionBadge">2.5.1</span>
+      <span class="badge" id="versionBadge">2.6.0</span>
       <span class="badge" id="offlineBadge" hidden>Hors ligne</span>
     </div>
   </div>
@@ -633,7 +640,7 @@ body.fpTyping #importFP .hint{display:none}
 <div id="readStatus" role="status"></div>
 <p class="hint">Un lien fournit seulement les éléments présents dans son adresse. Utilise une capture ou du texte que tu peux réutiliser.</p>
 </details><div id="mapsFP">
-      <label>Entreprise ou secteur<input id="searchMap" type="search" placeholder="Ex. transporteurs, BTP…" autocomplete="off" enterkeyhint="search"></label>
+      <label>Entreprise ou secteur<input id="searchMap" type="search" placeholder="Ex. grossiste, clinique, BTP…" autocomplete="off" enterkeyhint="search"></label>
       <label>Ville ou quartier<input id="googleArea" type="text" placeholder="Ex. Aïn Sebaâ, Casablanca" value="Casablanca" autocomplete="off"></label>
 
       <div class="searchActions"><button type="button" id="searchMapBtn" class="primary">Rechercher</button>
@@ -725,13 +732,11 @@ body.fpTyping #importFP .hint{display:none}
   </section>
 
 <section id="page-tools" data-page-content="tools" hidden>
-  <div class="card" hidden style="display:none">
-    <h2>Comparateur TCO</h2>
+  <div class="card">
+    <h2>Comparateur de coût total</h2>
     <p class="hint">Montants en MAD sur une même base HT ou TTC. Saisis tes hypothèses, y compris les valeurs nulles ; aucune donnée tarifaire n'est préremplie.</p>
     <div class="grid three">
       <label>Durée (années)<input id="tYears" type="number" min="1" max="30" value="5"></label>
-      <label>Km / an<input id="tKm" type="number" min="1" step="any" placeholder="À renseigner"></label>
-      <label>Gazole (MAD/L)<input id="tFuel" type="number" min="0" step="any" placeholder="À renseigner"></label>
     </div>
     <div id="tcoInputs"></div>
     <div id="toolResults"></div>
@@ -795,6 +800,12 @@ body.fpTyping #importFP .hint{display:none}
       <div class="actions"><button class="primary" type="button" id="googleSaveKey">Enregistrer la clé</button><button type="button" id="googleRemoveKey">Retirer la clé</button></div>
       <p id="googleKeyStatus" class="hint" aria-live="polite"></p>
       <p class="hint">La limite officielle de la clé de démonstration est de 100 appels par API et par jour. Les périodes et limites sont définies par Google. Réservé aux prototypes, pas à l'exploitation professionnelle définitive.</p>
+    </div>
+    <div class="card">
+      <h2>Message WhatsApp</h2>
+      <label>Texte prérempli<textarea id="setWaMessage" rows="3" maxlength="500"></textarea></label>
+      <p class="hint">{contact} et {entreprise} sont remplacés par les informations de la fiche.</p>
+      <button type="button" class="primary" id="saveWaMessage">Enregistrer le message</button>
     </div>
     <div class="card">
       <h2>Apparence</h2>
@@ -918,6 +929,15 @@ body.fpTyping #importFP .hint{display:none}
         <option value="B">B — intermédiaire</option>
         <option value="C">C — faible</option>
       </select></label><label>Zone<select id="cfZone"></select></label><label>ICE<input id="cfIce" maxlength="20"></label><input type="hidden" id="cfOsmId"></div></details>
+<details class="fold companyExtra" id="companyDiscovery"><summary>Découverte du besoin</summary><div class="grid">
+<label class="full">Solution ou fournisseur actuel<input id="dcCurrent" maxlength="150"></label>
+<label class="full">Problème à résoudre<textarea id="dcPain" rows="2" maxlength="400"></textarea></label>
+<label>Volume ou quantité<input id="dcSize" maxlength="80"></label>
+<label>Budget<input id="dcBudget" maxlength="80"></label>
+<label>Mode de paiement<input id="dcPayment" maxlength="80"></label>
+<label>Qui décide ?<input id="dcDecider" maxlength="100"></label>
+<label class="full">Date prévue d’achat ou de renouvellement<input id="dcRenewal" type="date"></label>
+<p class="hint full">Un rappel apparaît dans l’agenda 30 jours avant cette date.</p></div></details>
 <div id="companyHistory"></div>
     <p id="companyError" style="color:var(--red);font-size:13px;margin-top:8px" role="alert"></p>
   </form>
@@ -946,6 +966,7 @@ body.fpTyping #importFP .hint{display:none}
         <option value="negatif">Négatif</option>
         <option value="a_suivre">À suivre</option>
       </select></label>
+<div class="dueChips" data-due="vfDue"><span>Relancer :</span><button type="button" data-days="1">Demain</button><button type="button" data-days="7">7 jours</button><button type="button" data-days="30">30 jours</button></div>
       <label>Prochaine action<input id="vfNext" maxlength="120"></label>
       <label>Échéance<input id="vfDue" type="date"></label>
       <label class="full">Notes<textarea id="vfNotes" rows="3" maxlength="500"></textarea></label>
@@ -991,12 +1012,13 @@ body.fpTyping #importFP .hint{display:none}
       
       
       
+<div class="dueChips" data-due="ofNextDate"><span>Relancer :</span><button type="button" data-days="1">Demain</button><button type="button" data-days="7">7 jours</button><button type="button" data-days="30">30 jours</button></div>
       <label>Prochaine action (date)<input id="ofNextDate" type="date"></label>
       
       <label class="full">Prochaine action (description)<input id="ofNext" maxlength="120"></label>
       
     </div>
-    <details class="fold companyExtra" id="oppExtra"><summary>Détails du devis et financement</summary><div class="grid"><label>Montant HT brut (facultatif)<input id="ofAmount" type="number" min="0" step="any" placeholder="Quantité × prix"></label><label>Produit ou service<input id="ofModel" maxlength="100"></label><label>Financement<select id="ofFinance"><option value="">À qualifier</option><option>Cash</option><option>Leasing</option><option>Crédit-bail</option><option>Crédit</option></select></label><label>Référence devis<input id="ofQuote" maxlength="100"></label><label>Remise (%)<input id="ofDiscount" type="number" min="0" max="100" step="any"></label><label>Probabilité (%)<input id="ofProb" type="number" min="0" max="100" step="any"></label><label>Date prévisionnelle commande<input id="ofDate" type="date"></label><label>Livraison prévue<input id="ofDelivery" type="date"></label><label>Concurrent<input id="ofCompetitor" maxlength="80"></label><label class="full">Objections / risques<textarea id="ofObjections" rows="2" maxlength="400"></textarea></label></div></details>
+    <details class="fold companyExtra" id="oppExtra"><summary>Détails du devis et financement</summary><div class="grid"><label>Montant HT brut (facultatif)<input id="ofAmount" type="number" min="0" step="any" placeholder="Quantité × prix"></label><label>Produit ou service<input id="ofModel" maxlength="100"></label><label>Financement<select id="ofFinance"><option value="">À qualifier</option><option>Cash</option><option>Leasing</option><option>Crédit-bail</option><option>Crédit</option></select></label><label>Référence devis<input id="ofQuote" maxlength="100"></label><label>Remise (%)<input id="ofDiscount" type="number" min="0" max="100" step="any"></label><p class="hint full" id="discountHint" hidden>Remise : demande une contrepartie (volume, signature rapide, acompte ou contrat).</p><label>Probabilité (%) — vide = selon l’étape<input id="ofProb" type="number" min="0" max="100" step="any"></label><label>Date prévisionnelle commande<input id="ofDate" type="date"></label><label>Livraison prévue<input id="ofDelivery" type="date"></label><label>Concurrent<input id="ofCompetitor" maxlength="80"></label><label class="full">Objections / risques<textarea id="ofObjections" rows="2" maxlength="400"></textarea></label></div></details>
     <p id="oppError" style="color:var(--red);font-size:13px;margin-top:8px" role="alert"></p>
   </form>
   <div class="dlgFoot">
@@ -1062,16 +1084,16 @@ body.fpTyping #importFP .hint{display:none}
 <script>
 'use strict';
 
-window.ISUZU_APP_VERSION = '2.5.1';
+window.ISUZU_APP_VERSION = '2.6.0';
 window.ISUZU_EXPECTED_LEAFLET_LOADER = '2.0.0';
-window.ISUZU_EXPECTED_SW_CACHE = 'isuzu-terrain-v2.5.1';
+window.ISUZU_EXPECTED_SW_CACHE = 'isuzu-terrain-v2.6.0';
 
 const $ = id => document.getElementById(id);
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY_OLD = 'isuzu-terrain-local-3.0';
 const KEY = 'isuzu-terrain-local-v7';
 const SCHEMA = 6;
-const VERSION = '2.5.1';
+const VERSION = '2.6.0';
 
 const realDate = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Africa/Casablanca' }).format(new Date());
 const today = realDate;
@@ -1480,6 +1502,8 @@ function renderHome() {
   if (lateCount) alerts.push('<div class="decision"><b>' + lateCount + ' relance(s) en retard</b> — <button class="clear" data-page="agenda">Voir</button></div>');
   const lv=st.deliveryLate;if(lv)alerts.push('<div class="decision"><b>'+lv+' livraison(s) en retard</b> — <button class="clear" data-page="opps">Voir</button></div>');
   if (devisNoAction) alerts.push('<div class="decision"><b>' + devisNoAction + ' devis sans prochaine action</b> — <button class="clear" data-page="opps">Voir</button></div>');
+  const age=backupAge();
+  if(Object.keys(db.companies).length&&(age===null||age>7))alerts.unshift('<div class="decision"><b>'+(age===null?'Aucune sauvegarde enregistrée':'Dernière sauvegarde : il y a '+age+' jours')+'</b> — <button class="clear" data-page="backup">Sauvegarder</button></div>');
   $('homeAlert').hidden=!alerts.length;
   $('homeAlert').innerHTML = alerts.length ? '<h2>⚠️ Alertes</h2>' + alerts.join('') : '<p class="hint">Aucune alerte.</p>';
   const prio = computePriorities();
@@ -1622,13 +1646,16 @@ function renderCrm() {
   }).join('');
 }
 
+const STAGE_PROB = { 1: 5, 2: 10, 3: 20, 4: 35, 5: 50, 6: 70, 7: 85, 8: 100, 9: 100, 10: 0 };
 const STAGE_LABELS = { 1: 'Prospect identifié', 2: 'Contact établi', 3: 'Rendez-vous obtenu', 4: 'Besoin qualifié', 5: 'Offre transmise', 6: 'Négociation', 7: 'Financement', 8: 'Commande', 9: 'Livraison', 10: 'Perdu' };
 
 let agendaTab = 'today';
 // Pipeline, agenda et dashboard définis dans les modules ci-dessous.
 
 // CORRECTIF #4 : validation systématique avant remplacement
+$('saveWaMessage').onclick=()=>{if(withRollback(()=>{db.settings.waMessage=$('setWaMessage').value.trim();}))flash('Message enregistré.');};
 function renderSettings() {
+  $('setWaMessage').value=db.settings.waMessage||WA_DEFAULT;
   renderGoogleKeySettings();
   $('setTheme').value = db.settings.theme || 'auto';
   $('zonesList').innerHTML = db.profile.zones.map((z, i) =>
@@ -1673,11 +1700,15 @@ $('btnSaveObjectives').onclick = () => {
  const obj={};for(const [key,id] of Object.entries(map)){const value=$(id).value;if(value===''){obj[key]=null;continue;}const n=Number(value);if(!Number.isFinite(n)||n<0||(!key.startsWith('ca')&&!Number.isInteger(n))){flash('Objectif invalide.');return;}obj[key]=n;}
  if(withRollback(()=>Object.assign(db.objectives,obj)))flash('Objectifs enregistrés.');
 };
+const LAST_BACKUP='fieldprospecting-last-backup';
+function backupAge(){try{const d=localStorage.getItem(LAST_BACKUP);return d?Math.round((Date.parse(today())-Date.parse(d))/86400000):null;}catch(e){return null;}}
+function markBackup(){try{localStorage.setItem(LAST_BACKUP,today());}catch(e){}}
 $('btnBackupJson').onclick = () => {
   const url = URL.createObjectURL(new Blob([JSON.stringify(db)], { type: 'application/json' }));
   const a = document.createElement('a'); a.href = url; a.download = 'FieldProspecting_' + today() + '.json';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
+  markBackup();
   flash('Sauvegarde JSON créée (non chiffrée).');
 };
 $('btnBackupEnc').onclick = async () => {
@@ -1692,6 +1723,7 @@ $('btnBackupEnc').onclick = async () => {
     const a = document.createElement('a'); a.href = url; a.download = 'FieldProspecting_' + today() + '.json.enc';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
+    markBackup();
     flash('Sauvegarde chiffrée créée.');
   } catch (err) { flash('Chiffrement impossible : ' + String(err.message || err)); }
 };
@@ -1731,6 +1763,7 @@ $('fileRestore').onchange = async e => {
 
 let editingCompanyId = null;
 let companyGoogleId = '';
+const DISCOVERY=[['dcCurrent','current'],['dcPain','pain'],['dcSize','size'],['dcBudget','budget'],['dcPayment','payment'],['dcDecider','decider'],['dcRenewal','renewal']];
 function openCompanyDialog(id) {
   if(id&&!findCompany(id)){flash('Compte introuvable.');return;}
   $('fpImportHint').hidden=true;
@@ -1739,7 +1772,8 @@ function openCompanyDialog(id) {
   companyGoogleId = validGoogleId(c?.googlePlaceId) ? c.googlePlaceId : '';
   renderCompanyGoogleHint();
   $('companyTitle').textContent = id ? (c?.name||'Fiche client') : 'Nouvelle fiche';
-  $('companyExtra').open=false;$('companyAdvanced').open=false;
+  $('companyExtra').open=false;$('companyAdvanced').open=false;$('companyDiscovery').open=false;
+  for(const [field,key] of DISCOVERY)$(field).value=c?.discovery?.[key]||'';
   $('cfName').value = c?.name || ''; $('cfCategory').value = c?.category || 'Prospect';
   $('cfStatus').value = c?.status || 'non_qualifie'; $('cfType').value = c?.type || ''; $('cfPriority').value = c?.priority || '';
   $('cfZone').innerHTML = '<option value="">—</option>' + currentZoneNames().map(z => '<option value="' + esc(z) + '">' + esc(z) + '</option>').join('');
@@ -1780,6 +1814,7 @@ $('companyForm').onsubmit = e => {
   if(data.osmId && !c) data.source='overpass';
   if(!c && data.osmId && Object.values(db.companies).some(x=>x.osmId===data.osmId)){ $('companyError').textContent='Ce prospect OSM existe déjà.';return;}
   data.contactPerson=$('cfContact').value.trim(); data.contactRole=$('cfRole').value.trim(); data.contactPhone=$('cfContactPhone').value.trim();
+  data.discovery={...data.discovery};for(const [field,key] of DISCOVERY)data.discovery[key]=$(field).value.trim();
   if (saveCompany(data)) {
     if(!$('fpImportHint').hidden){$('directoryText').value='';directoryDrafts[sourceIndex]='';importNote('');}
     $('dlgCompany').close(); flash('Compte enregistré.');
@@ -1804,7 +1839,7 @@ function openVisitDialog(id, presetCompanyId) {
   $('vfResult').value = v?.resultat || 'neutre'; $('vfNext').value = v?.nextAction || v?.action || '';
   $('vfDue').value = v?.due || ''; $('vfNotes').value = v?.notes || '';
   $('visitError').textContent = '';
-  $('visitExtra').open=false;
+  $('visitExtra').open=false;syncDueChips();
   $('dlgVisit').showModal();
 }
 $('visitClose').onclick = () => $('dlgVisit').close();
@@ -1837,12 +1872,12 @@ function openOppDialog(id, presetCompanyId) {
   $('ofTitle').value = o?.title || '';
   $('ofStage').value = o?.stage || 1; $('ofQty').value = o?.quantite || '';
   $('ofPrice').value = o?.prixUnitaire || (o?.montantHT && o?.quantite ? num(o.montantHT)/num(o.quantite) : ''); $('ofAmount').value=o?.montantHT && (!o.quantite || Math.abs(num(o.montantHT)-num(o.quantite)*num(o.prixUnitaire))>0.01) ? o.montantHT : ''; $('ofModel').value=o?.modele||''; $('ofFinance').value=o?.financement||''; $('ofQuote').value=o?.quoteRef||''; $('ofOrder').value=o?.dateCommandeReelle||''; $('ofDelivery').value=o?.dateLivraisonPrevue||''; $('ofLoss').value=o?.lossReason||''; $('ofDiscount').value = o?.remise || '';
-  $('ofProb').value = o?.probabilite || ''; $('ofDate').value = o?.dateCommandePrevue || '';
+  $('ofProb').value = !o || o.probAuto ? '' : o.probabilite; $('ofDate').value = o?.dateCommandePrevue || '';
   $('ofNextDate').value = o?.prochaineDate || '';
   $('ofCompetitor').value = o?.concurrent || ''; $('ofNext').value = o?.prochaineAction || '';
   $('ofObjections').value = o?.objections || '';
   $('oppError').textContent = '';
-  $('oppExtra').open=false; updateOppFields();
+  $('oppExtra').open=false; updateOppFields(); syncDueChips(); updateDiscountHint();
   $('dlgOpp').showModal();
 }
 $('oppClose').onclick = () => $('dlgOpp').close();
@@ -1861,7 +1896,7 @@ $('oppForm').onsubmit = e => {
   if (!oppEditingId || oldStage !== o.stage) { if (!Array.isArray(o.stageHistory)) o.stageHistory = []; o.stageHistory.push({ stage: o.stage, date: now }); }
   o.quantite = +$('ofQty').value || 0; o.prixUnitaire = +$('ofPrice').value || 0;
   o.montantHT = $('ofAmount').value!=='' ? +$('ofAmount').value : o.quantite * o.prixUnitaire; o.remise = +$('ofDiscount').value || 0;
-  o.probabilite = +$('ofProb').value || 0; o.dateCommandePrevue = $('ofDate').value;
+  o.probAuto = $('ofProb').value===''; o.probabilite = o.probAuto ? (STAGE_PROB[o.stage]||0) : +$('ofProb').value; o.dateCommandePrevue = $('ofDate').value;
   o.prochaineDate = $('ofNextDate').value;
   o.concurrent = $('ofCompetitor').value.trim(); o.prochaineAction = $('ofNext').value.trim();
   o.objections = $('ofObjections').value.trim(); o.updatedAt = now; o.modele=$('ofModel').value.trim(); o.financement=$('ofFinance').value; o.quoteRef=$('ofQuote').value.trim(); o.dateCommandeReelle=$('ofOrder').value; o.dateLivraisonPrevue=$('ofDelivery').value; o.lossReason=$('ofLoss').value.trim();
@@ -2303,9 +2338,15 @@ function updateOppFields(){
  $('lossReasonField').hidden=!(stage===10||$('ofLoss').value);
 }
 $('ofStage').onchange=updateOppFields;
+function updateDiscountHint(){$('discountHint').hidden=!(Number($('ofDiscount').value)>0);}
+$('ofDiscount').addEventListener('input',updateDiscountHint);
 $('reloadApp').onclick=()=>location.reload();
 for(const formId of ['companyForm','visitForm','oppForm'])$(formId).addEventListener('invalid',e=>{const panel=e.target.closest('details');if(panel)panel.open=true;},true);
 
+
+function syncDueChips(){for(const row of document.querySelectorAll('[data-due]'))for(const b of row.querySelectorAll('button'))b.setAttribute('aria-pressed',String($(row.dataset.due).value===addDays(today(),+b.dataset.days)));}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-due] [data-days]');if(!b)return;const input=$(b.closest('[data-due]').dataset.due);input.value=addDays(today(),+b.dataset.days);syncDueChips();});
+for(const id of ['vfDue','ofNextDate'])$(id).addEventListener('input',syncDueChips);
 
 $('pwClose').onclick = () => { $('dlgBackup').close(); if (pwResolve) { pwResolve(null); pwResolve = null; } };
 $('pwCancel').onclick = () => { $('dlgBackup').close(); if (pwResolve) { pwResolve(null); pwResolve = null; } };
@@ -2319,7 +2360,7 @@ $('pwForm').onsubmit = e => {
 };
 $('dlgBackup').addEventListener('cancel', () => { if (pwResolve) { pwResolve(null); pwResolve = null; } });
 
-// Modules personnels — Field Prospecting 2.5.1. Google Places en mode démonstration.
+// Modules personnels — Field Prospecting 2.6.0. Google Places en mode démonstration.
 function validCoords(lat,lon){return Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180;}
 function parseGPS(value){const parts=String(value||'').split(','); if(parts.length!==2||parts.some(v=>!v.trim()))return null;const [lat,lon]=parts.map(Number);return validCoords(lat,lon)?{lat,lon}:null;}
 function normalizeDb(d){
@@ -2338,12 +2379,16 @@ function normalizeDb(d){
     c.fleet=c.fleet&&typeof c.fleet==='object'?c.fleet:{};
     c.commercial=c.commercial&&typeof c.commercial==='object'?c.commercial:{};
     if(!parseGPS(c.gps))c.gps='';
+    const dc=c.discovery&&typeof c.discovery==='object'?c.discovery:{};c.discovery={};
+    for(const k of ['current','pain','size','budget','payment','decider','renewal','renewalDone'])c.discovery[k]=String(dc[k]??'');
   }
   for(const v of d.visits){for(const k of ['when','due','closed','action','type','mode','notes','objectif','besoin','nextAction','resultat','interlocutor'])v[k]=String(v[k]??'');}
   for(const o of d.opportunities){
     for(const k of ['title','serie','dateCommandePrevue','dateCommandeReelle','dateLivraisonPrevue','prochaineDate','prochaineAction','concurrent','objections','modele','carrosserie','financement','quoteRef','lossReason','createdAt','updatedAt'])o[k]=String(o[k]??'');
     for(const k of ['quantite','prixUnitaire','montantHT','remise','probabilite'])o[k]=Math.max(0,num(o[k]));
     o.remise=Math.min(100,o.remise);o.probabilite=Math.min(100,o.probabilite);
+    // Anciennes affaires ouvertes sans probabilité saisie.
+    if(o.probAuto===undefined&&o.probabilite===0&&o.stage<=7){o.probAuto=true;o.probabilite=STAGE_PROB[o.stage]||0;}
     o.stageHistory=Array.isArray(o.stageHistory)?o.stageHistory.filter(h=>h&&typeof h.date==='string'):[];
   }
   return d;
@@ -2427,6 +2472,7 @@ function agendaItems(){
    if(v.due&&!v.closed)out.push({kind:'follow',id:v.id,companyId:v.companyId,date:v.due,description:v.nextAction||v.action||'Relance'});
  }
  for(const o of db.opportunities)if(isOpen(o)&&o.prochaineDate)out.push({kind:'opp',id:o.id,companyId:o.companyId,date:o.prochaineDate,description:o.prochaineAction||o.title});
+ for(const c of Object.values(db.companies)){const r=c.discovery?.renewal;if(r&&/^\d{4}-\d{2}-\d{2}$/.test(r)&&c.discovery.renewalDone!==r)out.push({kind:'renew',id:c.id,companyId:c.id,date:addDays(r,-30),description:'Achat ou renouvellement prévu le '+r.split('-').reverse().join('/')});}
  return out.sort((a,b)=>a.date.localeCompare(b.date));
 }
 function computePriorities(){return agendaItems().filter(a=>a.date<=today()).slice(0,20).map(a=>({kind:a.date<today()?'retard':'aujourdhui',label:companyLabel(a.companyId)+' · '+a.description,due:a.date,companyId:a.companyId,urg:a.date<today()?1:2}));}
@@ -2437,7 +2483,7 @@ function renderAgenda(){
   $('agendaList').innerHTML=rows.length?rows.map(v=>'<div class="item"><div class="body"><h3>'+esc(companyLabel(v.companyId))+'</h3><div class="meta">'+esc(v.when)+' · '+esc(v.type)+' · '+(v.mode==='plan'?'Planifiée':'Historique')+'</div><div class="reason">'+esc(v.notes||v.besoin||v.objectif||v.action||'')+'</div></div><button data-edit-visit="'+v.id+'">Modifier</button></div>').join(''):'<p class="hint" style="padding:14px">Aucune interaction enregistrée.</p>';return;
  }
  let rows=agendaItems().filter(a=>agendaTab==='today'?a.date===d:agendaTab==='tomorrow'?a.date===addDays(d,1):agendaTab==='week'?a.date>=d&&a.date<=addDays(d,7):a.date<d);
- $('agendaList').innerHTML=rows.length?rows.map(a=>'<div class="item"><div class="body"><span class="pill '+(a.date<d?'late':'now')+'">'+esc(a.date)+'</span><h3>'+esc(companyLabel(a.companyId))+'</h3><div class="reason">'+esc(a.description)+'</div><div class="meta">'+({visit:'Interaction',follow:'Relance',opp:'Opportunité'}[a.kind])+'</div></div><div><button '+(a.kind==='opp'?'data-open-opp':'data-edit-visit')+'="'+a.id+'">Ouvrir</button> <button class="clear" data-complete-kind="'+a.kind+'" data-complete-id="'+a.id+'">✓</button></div></div>').join(''):'<p class="hint" style="padding:14px">Aucune action pour cette période.</p>';
+ $('agendaList').innerHTML=rows.length?rows.map(a=>'<div class="item"><div class="body"><span class="pill '+(a.date<d?'late':'now')+'">'+esc(a.date)+'</span><h3>'+esc(companyLabel(a.companyId))+'</h3><div class="reason">'+esc(a.description)+'</div><div class="meta">'+({visit:'Interaction',follow:'Relance',opp:'Opportunité',renew:'Renouvellement'}[a.kind])+'</div></div><div><button '+(a.kind==='opp'?'data-open-opp':a.kind==='renew'?'data-open-company':'data-edit-visit')+'="'+a.id+'">Ouvrir</button> <button class="clear" data-complete-kind="'+a.kind+'" data-complete-id="'+a.id+'">✓</button></div></div>').join(''):'<p class="hint" style="padding:14px">Aucune action pour cette période.</p>';
 }
 let boardMode=false;
 function renderOpps(){
@@ -2458,12 +2504,26 @@ function renderDashboard(){
  const rows=Object.entries(STAGE_LABELS).map(([k,label])=>{const arr=db.opportunities.filter(o=>o.stage===+k);return '<tr><td>'+esc(label)+'</td><td class="num">'+arr.length+'</td><td class="num">'+fmtMAD(arr.reduce((s,o)=>s+netAmount(o),0))+'</td></tr>';}).join('');
  $('dashContent').innerHTML='<div class="card"><h2>Résultats — '+esc(month)+'</h2><div class="stats">'+stat(st.unitsMonth,'Unités commandées')+stat(st.conversion===null?'—':Math.round(st.conversion*100)+' %','Transformation commandes/pertes')+'</div><p class="hint">Date réelle de commande exigée. '+st.undated+' commande(s) sans date réelle, exclue(s) du calcul. Le CA commandé n’est pas le CA facturé.</p><div class="grid">'+progress('Unités mois',st.unitsMonth,obj.unitsMonth)+progress('Unités cumul année',st.unitsYear,obj.unitsYear)+'</div></div><div class="card"><h2>Activité et alertes</h2><div class="stats">'+stat(st.visitsDoneMonth,'Visites / RDV réalisés')+stat(st.visitsPlannedMonth,'Interactions planifiées')+stat(st.newProspectsMonth,'Nouveaux prospects')+stat(st.late,'Actions en retard')+stat(st.noFollow,'Opp. qualifiées sans relance')+stat(st.deliveryLate,'Livraisons prévues en retard')+'</div><div class="grid">'+progress('Visites mois',st.visitsDoneMonth,obj.visitsMonth)+progress('Prospects mois',st.newProspectsMonth,obj.prospectsMonth)+'</div></div><div class="card"><h2>Pipeline actuel</h2><div class="stats">'+stat(fmtMAD(st.pipelineTotal),'Qualifié ouvert')+stat(fmtMAD(st.pipelineWeighted),'Pondéré ouvert')+stat(fmtMAD(st.forecasts),'Prévision pondérée du mois')+'</div><div class="tableWrap"><table><thead><tr><th>Étape</th><th>Nombre</th><th>Montant HT net</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
 }
+const WA_DEFAULT='Bonjour {contact}, je me permets de vous contacter. Auriez-vous quelques minutes pour échanger sur vos besoins ?';
+function dialNumber(c){return String(c.contactPhone||c.phone||'').split(/[\/;,|]/)[0].replace(/[^\d+]/g,'');}
+function waNumber(n){if(n.startsWith('+'))return n.slice(1);if(n.startsWith('00'))return n.slice(2);if(n.startsWith('0'))return '212'+n.slice(1);return n;}
+function waText(c){return (db.settings.waMessage||WA_DEFAULT).replaceAll('{contact}',c.contactPerson||'').replaceAll('{entreprise}',c.name||'').replace(/ +([,.])/g,'$1').replace(/ {2,}/g,' ').trim();}
+function contactLinks(c){
+ const n=dialNumber(c);if(n.replace(/\D/g,'').length<8)return '';
+ return '<div class="contactRow"><a data-contact="Appel" href="tel:'+esc(n)+'">Appeler</a><a data-contact="WhatsApp" class="wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+esc(waNumber(n))+'?text='+esc(encodeURIComponent(waText(c)))+'">WhatsApp</a></div>';
+}
+// Après un appel ou un message, la note est prête au retour dans l'application.
+$('companyQuickActions').addEventListener('click',e=>{
+ const link=e.target.closest('[data-contact]');if(!link)return;
+ const id=editingCompanyId,channel=link.dataset.contact;
+ setTimeout(()=>{$('dlgCompany').close();openVisitDialog(null,id);$('vfType').value='appel';$('vfNotes').value=channel==='WhatsApp'?'Message WhatsApp':'';},700);
+});
 function renderCompanyHistory(c){
  const next=c&&agendaItems().find(item=>item.companyId===c.id);
  $('fpNext').hidden=!next;
  $('fpNext').textContent=next?(next.date<today()?'En retard · ':'À faire · ')+next.date.split('-').reverse().join('/')+' — '+next.description:'';
  const actions=$('companyQuickActions');actions.hidden=!c;
- actions.innerHTML=c?'<button type="button" class="primary" data-company-action="visit">+ Visite / relance</button><button type="button" data-company-action="google">Google Maps ↗</button>':'';
+ actions.innerHTML=c?contactLinks(c)+'<button type="button" class="primary" data-company-action="visit">+ Visite / relance</button><button type="button" data-company-action="google">Google Maps ↗</button>':'';
  if(!c){$('companyHistory').innerHTML='';return;}
  const opps=db.opportunities.filter(o=>o.companyId===c.id),visits=db.visits.filter(v=>v.companyId===c.id).sort((a,b)=>(b.when||'').localeCompare(a.when||''));
  $('companyHistory').innerHTML='<details class="fold companyExtra" '+(opps.length?'':'hidden')+'><summary>Opportunités ('+opps.length+')</summary>'+(opps.map(o=>'<div class="item"><div class="body">'+esc(o.title)+' · '+esc(STAGE_LABELS[o.stage])+'<div class="meta">'+fmtMAD(netAmount(o))+'</div></div><button type="button" data-related-opp="'+o.id+'">Ouvrir</button></div>').join('')||'<p class="hint">Aucune opportunité.</p>')+'</details><details class="fold companyExtra" '+(visits.length?'':'hidden')+'><summary>Historique ('+visits.length+')</summary>'+(visits.map(v=>'<div class="item"><div class="body">'+esc(v.when)+' · '+esc(v.objectif||v.type)+'<div class="meta">'+esc(v.notes||v.action||'')+'</div></div><button type="button" data-related-visit="'+v.id+'">Ouvrir</button></div>').join('')||'<p class="hint">Aucune interaction.</p>')+'</details><details class="fold companyExtra"><summary>Autres actions</summary><div class="actions"><button type="button" data-company-action="opp">+ Opportunité</button><button type="button" data-company-action="route">Ajouter à la tournée</button></div><button type="button" class="clear dangerText" data-company-action="delete">Supprimer cette fiche</button></details>';
@@ -2509,6 +2569,7 @@ document.addEventListener('click',e=>{
  const a=e.target.closest('[data-complete-kind]');if(!a)return;const id=a.dataset.completeId, kind=a.dataset.completeKind;
  if(kind==='visit'){const v=db.visits.find(v=>v.id===id);if(v){openVisitDialog(id);$('vfMode').value='done';}return;}
  if(!confirm('Clôturer cette relance ?'))return;
+ if(kind==='renew'){if(withRollback(()=>{const c=findCompany(id);if(c)c.discovery.renewalDone=c.discovery.renewal;}))renderAgenda();return;}
  if(withRollback(()=>{if(kind==='follow'){const v=db.visits.find(v=>v.id===id);if(v)v.closed=today();}else{const o=db.opportunities.find(o=>o.id===id);if(o){o.prochaineDate='';o.prochaineAction='';}}}))renderAgenda();
 });
 // CSV avec cellules multilignes et protection contre les formules à l'ouverture Excel.
@@ -2559,23 +2620,24 @@ $('importFile').onchange=async e=>{
  }catch(err){flash('Import : '+err.message);}finally{e.target.value='';}
 };
 // Comparateur TCO et catalogue privé. Calculs sans appel réseau.
-const TCO_FIELDS=[['name','Nom véhicule','text'],['buy','Prix d’achat (MAD)','number'],['cons','Consommation (L/100 km)','number'],['service','Entretien annuel (MAD)','number'],['insurance','Assurance annuelle (MAD)','number'],['tyres','Pneus annuels (MAD)','number'],['days','Jours d’immobilisation / an','number'],['down','Coût par jour d’arrêt (MAD)','number'],['other','Autres frais annuels (MAD)','number'],['resale','Revente (% du prix)','number']];
+const TCO_FIELDS=[['name','Nom de l’offre','text'],['buy','Prix d’achat (MAD)','number'],['run','Coût d’utilisation annuel (MAD)','number'],['service','Entretien annuel (MAD)','number'],['days','Jours d’arrêt / an','number'],['down','Coût par jour d’arrêt (MAD)','number'],['other','Autres frais annuels (MAD)','number'],['resale','Revente (% du prix)','number']];
 $('tcoInputs').innerHTML='<div class="grid">'+[0,1].map(i=>'<div><h3>'+ (i===0?'Mon produit':'Concurrent')+'</h3>'+TCO_FIELDS.map(([k,l,t])=>'<label>'+l+'<input id="t_'+k+i+'" type="'+t+'" '+(t==='number'?'min="0" step="any" '+(k==='resale'?'max="100"':k==='days'?'max="366"':''):'maxlength="80"')+' value="'+(k==='name'?(i===0?'Mon produit':'Concurrent'):'')+'"></label>').join('')+'</div>').join('')+'</div>';
-const TCO_IDS=['tYears','tKm','tFuel',...TCO_FIELDS.flatMap(([k])=>['t_'+k+'0','t_'+k+'1'])];
+const TCO_IDS=['tYears',...TCO_FIELDS.flatMap(([k])=>['t_'+k+'0','t_'+k+'1'])];
 function tcoValues(){return Object.fromEntries(TCO_IDS.map(id=>[id,$(id).value]));}
 function tcoCalc(v,i){
- const get=k=>v['t_'+k+i];const keys=['tYears','tKm','tFuel'];
- if(keys.some(k=>v[k]===''||!Number.isFinite(+v[k])||+v[k]<0)||+v.tYears<1||+v.tYears>30||+v.tKm<=0)return null;
+ const get=k=>v['t_'+k+i];
+ if(v.tYears===''||!(+v.tYears>=1&&+v.tYears<=30))return null;
  for(const [k,,t] of TCO_FIELDS)if(t==='number'&&(get(k)===''||!Number.isFinite(+get(k))||+get(k)<0))return null;
- if(+get('buy')<=0||+get('cons')<=0||+get('resale')>100||+get('days')>366)return null;
- const years=+v.tYears,km=years*+v.tKm,gas=km*+get('cons')/100*+v.tFuel,maintenance=years*(+get('service')+ +get('insurance')+ +get('tyres')+ +get('other')),down=years*+get('days')*+get('down'),resale=+get('buy')*+get('resale')/100,total=+get('buy')+gas+maintenance+down-resale;
- return {total,km,rate:total/km,year:total/years,day:total/(years*365)};
+ if(+get('buy')<=0||+get('resale')>100||+get('days')>366)return null;
+ const years=+v.tYears,yearly=+get('run')+ +get('service')+ +get('other')+ +get('days')*+get('down');
+ const total=+get('buy')+years*yearly-+get('buy')*+get('resale')/100;
+ return {total,year:total/years,month:total/(years*12)};
 }
 function renderTCO(){
  const v=tcoValues(),a=tcoCalc(v,0),b=tcoCalc(v,1);
- if(!a||!b){$('toolResults').innerHTML='<p class="hint">Complète tous les champs numériques des deux véhicules (0 si non applicable).</p>';return;}
+ if(!a||!b){$('toolResults').innerHTML='<p class="hint">Complète tous les champs numériques des deux offres (0 si non applicable).</p>';return;}
  const diff=b.total-a.total;
- $('toolResults').innerHTML='<div class="stats"><div class="stat"><b>'+fmtMAD(a.total)+'</b><span>'+esc(v.t_name0||'Mon produit')+' · TCO total</span></div><div class="stat"><b>'+fmtMAD(b.total)+'</b><span>'+esc(v.t_name1||'Concurrent')+' · TCO total</span></div><div class="stat green"><b>'+fmtMAD(Math.abs(diff))+'</b><span>'+ (diff===0?'Écart nul':'Avantage '+esc(diff>0?v.t_name0:v.t_name1))+'</span></div></div><div class="tableWrap"><table><thead><tr><th>Indicateur</th><th>'+esc(v.t_name0)+'</th><th>'+esc(v.t_name1)+'</th></tr></thead><tbody>'+[['Coût / km',a.rate.toFixed(2)+' MAD',b.rate.toFixed(2)+' MAD'],['Coût / an',fmtMAD(a.year),fmtMAD(b.year)],['Coût / jour calendaire',fmtMAD(a.day),fmtMAD(b.day)]].map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><p class="hint">TCO = achat + carburant + coûts courants + immobilisation − revente. Hors coût du financement et actualisation.</p>';
+ $('toolResults').innerHTML='<div class="stats"><div class="stat"><b>'+fmtMAD(a.total)+'</b><span>'+esc(v.t_name0||'Mon produit')+' · TCO total</span></div><div class="stat"><b>'+fmtMAD(b.total)+'</b><span>'+esc(v.t_name1||'Concurrent')+' · TCO total</span></div><div class="stat green"><b>'+fmtMAD(Math.abs(diff))+'</b><span>'+ (diff===0?'Écart nul':'Avantage '+esc(diff>0?v.t_name0:v.t_name1))+'</span></div></div><div class="tableWrap"><table><thead><tr><th>Indicateur</th><th>'+esc(v.t_name0)+'</th><th>'+esc(v.t_name1)+'</th></tr></thead><tbody>'+[['Coût / an',fmtMAD(a.year),fmtMAD(b.year)],['Coût / mois',fmtMAD(a.month),fmtMAD(b.month)]].map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><p class="hint">Coût total = achat + utilisation + entretien + jours d’arrêt + autres frais − revente. Calcul sur tes hypothèses.</p>';
 }
 TCO_IDS.forEach(id=>$(id).oninput=renderTCO);
 function financeCalc(price,down,annual,months){if(![price,down,annual,months].every(Number.isFinite)||price<=0||down<0||down>price||annual<0||months<1||months>120||!Number.isInteger(months))return null;const principal=price-down,r=annual/1200;const payment=r===0?principal/months:principal*r/(-Math.expm1(-months*Math.log1p(r)));return {payment,total:payment*months+down,interest:payment*months-principal};}
@@ -3092,4 +3154,4 @@ function selectFieldPlace(place){const box=$('fieldSelection');box.innerHTML='<h
   showPage('home');
 })();
 </script></body></html>
-<!-- FIN index.html 2.5.1 -->
+<!-- FIN index.html 2.6.0 -->
