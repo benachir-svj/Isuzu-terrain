@@ -1,5 +1,18 @@
-ISUZU TERRAIN — 8.1.1 — TEST GOOGLE PLACES
-Cette version conserve Google Places (New) et ajoute un cockpit commercial individuel :
+ISUZU TERRAIN — 8.2.0 — TEST GOOGLE PLACES
+Cette version simplifie l’interface sans modifier le portefeuille ni Google Places.
+- Palette rouge, anthracite, blanc cassé ; vert pour les indicateurs positifs.
+- Quatre onglets : Accueil, Prospects, Clients, Agenda.
+- Accueil : accès rapide à la prospection Google Maps, aux fiches, aux actions et aux résultats.
+- Prospects : Google Places toujours par défaut, secteurs rapides, recherche de proximité,
+  coordonnées à la demande et références réutilisables. Clé Google existante conservée
+  sur le même navigateur. Les outils OSM restent repliés en complément.
+- Clients : recherche simple, filtres repliés, actions principales au début de la fiche,
+  informations avancées et historique repliés ; accès au pipeline par Mes ventes.
+- Agenda : tournée du jour et choix des clients à visiter.
+- Menu : résultats, ventes, TCO/financement, import/export, réglages et sauvegarde.
+- Nouveau signal de mise à jour : actualisation volontaire, pas de rechargement imposé.
+- Aucune modification de la structure de la base ni du stockage de la clé Google.
+Le cockpit individuel est conservé :
 - CA global HT commandé, avec jauges circulaires mois et cumul annuel, pourcentage
   de réalisation par rapport aux objectifs définis dans Réglages.
 - Classement décroissant des clients par CA, part de chaque client dans le total,
@@ -17,11 +30,11 @@ INSTALLATION (GITHUB PAGES)
    et garde le fichier et son mot de passe hors de GitHub.
 2. Décompresse l'archive. Dans ton dépôt, remplace les six fichiers à la racine :
    index.html, sw.js, leaflet-loader.js, manifest.webmanifest, icon-192.png,
-   icon-512.png. Les quatre derniers sont inchangés depuis 8.0.1 ; pour une
-   installation existante complète, index.html et sw.js suffisent.
-3. Mets index.html et sw.js à jour dans le même commit, puis attends le
+   icon-512.png. Tous les fichiers doivent être remplacés, car cette version
+   modifie également les couleurs de la carte, les icônes et le manifeste.
+3. Mets les six fichiers à jour dans le même commit, puis attends le
    déploiement GitHub Pages. Ne publie pas le ZIP, la clé ou les sauvegardes.
-4. Ouvre ton lien GitHub Pages habituel. Vérifie que 8.1.1 apparaît dans l'en-tête.
+4. Ouvre ton lien GitHub Pages habituel. Vérifie que 8.2.0 apparaît dans l'en-tête.
    Si nécessaire, ferme puis rouvre le raccourci. Ne supprime pas les données du site.
 5. Réglages > Google Places – mode test : colle ta Maps Demo Key et enregistre.
    Ne partage pas la clé. Elle est stockée séparément de la base CRM sur l'appareil,
@@ -65,4 +78,4 @@ VÉRIFICATIONS
 Syntaxe et tests simulés : démarrage, navigation, création CRM, opportunités,
 visites, export, import CSV, tournée, migration, chiffrement, Google Places
 (résultats simulés, clé hors sauvegarde, identifiant seul, anti-doublons).
-Les calculs du CA et les classements, les filtres et l’export CSV ont été testés sur des données simulées. Google Places réel et Safari iPhone restent à valider avec ta clé de test.
+Les calculs du CA et les classements, les filtres et l’export CSV ont été testés sur des données simulées. La navigation simplifiée et la conservation de tous les champs ont aussi été vérifiées. Le rendu sur iPhone et l’appel Google réel restent à tester après publication.

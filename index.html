@@ -2,31 +2,31 @@
 <html lang="fr"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#14273d">
+<meta name="theme-color" content="#272421">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://tile.openstreetmap.org https://maps.gstatic.com https://maps.googleapis.com https://*.googleusercontent.com data: blob:; script-src 'self' 'unsafe-inline' https://unpkg.com https://maps.googleapis.com https://maps.gstatic.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; connect-src https://nominatim.openstreetmap.org https://router.project-osrm.org https://overpass-api.de https://overpass.kumi.systems https://*.googleapis.com https://*.gstatic.com https://*.google.com; font-src https://fonts.gstatic.com; manifest-src 'self' blob:; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Isuzu Terrain">
-<title>Isuzu Terrain 8.1.1</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314273d'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Arial' font-weight='900' font-size='30' fill='white'%3EI%3C/text%3E%3C/svg%3E">
+<title>Isuzu Terrain 8.2.0</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b7202d'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Arial' font-weight='900' font-size='30' fill='white'%3EI%3C/text%3E%3C/svg%3E">
 <style>
 :root{
-  --ink:#14273d;--mut:#596a7d;--red:#c7283d;--green:#006959;--line:#dee4ea;
-  --bg:#f4f6f8;--card:#ffffff;--input-bg:#fbfcfe;--orange:#e67e22;--blue:#0074d9;
-  --yellow:#c9a227;--violet:#7c4dff;--gray:#627782;
-  --shadow:0 2px 3px #19385204;--shadow-lg:0 8px 24px #14273d22;
+  --ink:#292521;--mut:#596a7d;--red:#c7283d;--green:#006959;--line:#e7e0d9;
+  --bg:#f6f3ef;--card:#ffffff;--input-bg:#fbf9f6;--orange:#e67e22;--blue:#a52530;
+  --yellow:#c9a227;--violet:#8e6d60;--gray:#857a70;
+  --shadow:0 2px 3px #19385204;--shadow-lg:0 8px 24px #29252122;
 }
 @media (prefers-color-scheme: dark){body.auto-dark{
-  --ink:#e8eef5;--mut:#93a4b8;--red:#e8435c;--green:#0d9b73;--line:#2c3d55;
-  --bg:#0f1a29;--card:#16243a;--input-bg:#1e2f47;--orange:#f39c44;--blue:#4da3f0;
-  --yellow:#e5c04f;--violet:#a082ff;--gray:#8fa3b8;--shadow:0 2px 3px #00000030;--shadow-lg:0 8px 24px #00000060;
+  --ink:#f1ede8;--mut:#bfb2a6;--red:#e8435c;--green:#0d9b73;--line:#484039;
+  --bg:#221f1d;--card:#302b28;--input-bg:#403a35;--orange:#f39c44;--blue:#ed7880;
+  --yellow:#e5c04f;--violet:#c49c91;--gray:#bfb2a6;--shadow:0 2px 3px #00000030;--shadow-lg:0 8px 24px #00000060;
 }}
 body.dark{
-  --ink:#e8eef5;--mut:#93a4b8;--red:#e8435c;--green:#0d9b73;--line:#2c3d55;
-  --bg:#0f1a29;--card:#16243a;--input-bg:#1e2f47;--orange:#f39c44;--blue:#4da3f0;
-  --yellow:#e5c04f;--violet:#a082ff;--gray:#8fa3b8;--shadow:0 2px 3px #00000030;--shadow-lg:0 8px 24px #00000060;
+  --ink:#f1ede8;--mut:#bfb2a6;--red:#e8435c;--green:#0d9b73;--line:#484039;
+  --bg:#221f1d;--card:#302b28;--input-bg:#403a35;--orange:#f39c44;--blue:#ed7880;
+  --yellow:#e5c04f;--violet:#c49c91;--gray:#bfb2a6;--shadow:0 2px 3px #00000030;--shadow-lg:0 8px 24px #00000060;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;height:100%;min-height:100dvh}
@@ -36,13 +36,13 @@ body{background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMac
 #sidebar .brand{font-size:18px;font-weight:700;letter-spacing:-.5px;padding:18px 16px;border-bottom:1px solid #ffffff20}
 #sidebar .brand b{font-weight:900;margin-right:4px}
 #sidebar nav{display:flex;flex-direction:column;gap:2px;padding:12px 8px}
-#sidebar nav button{display:flex;align-items:center;gap:10px;padding:11px 14px;border:0;background:transparent;color:#cdd9e6;border-radius:10px;font-size:14px;font-weight:600;text-align:left;cursor:pointer;width:100%;min-height:44px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#sidebar nav button{display:flex;align-items:center;gap:10px;padding:11px 14px;border:0;background:transparent;color:#d3c9bf;border-radius:10px;font-size:14px;font-weight:600;text-align:left;cursor:pointer;width:100%;min-height:44px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #sidebar nav button svg{width:18px;height:18px;flex:none;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
 #sidebar nav button:hover{background:#ffffff10}
 #sidebar nav button.active{background:#ffffff20;color:#fff}
-#sidebar .secTitle{font-size:10px;font-weight:700;color:#8da3b8;letter-spacing:1px;padding:14px 14px 6px;text-transform:uppercase}
+#sidebar .secTitle{font-size:10px;font-weight:700;color:#bdb0a4;letter-spacing:1px;padding:14px 14px 6px;text-transform:uppercase}
 #sidebar .secMenu{padding:0 8px 12px}
-#sidebar .secMenu button{width:100%;text-align:left;padding:9px 14px;background:transparent;border:0;color:#cdd9e6;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;min-height:40px;touch-action:manipulation}
+#sidebar .secMenu button{width:100%;text-align:left;padding:9px 14px;background:transparent;border:0;color:#d3c9bf;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;min-height:40px;touch-action:manipulation}
 #sidebar .secMenu button:hover{background:#ffffff10}
 #sidebar .secMenu button.active{background:#ffffff20;color:#fff}
 #main{flex:1;min-width:0;display:flex;flex-direction:column}
@@ -50,8 +50,8 @@ body{background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMac
 #topbar .tbLeft{display:flex;align-items:center;gap:10px}
 #topbar .tbRight{display:flex;align-items:center;gap:8px}
 #topbar h1{font-size:19px;font-weight:700;letter-spacing:-.4px}
-#topbar .badge{font-size:11px;padding:4px 8px;background:#e6ebf2;color:#43566a;border-radius:6px;font-weight:600}
-body.dark #topbar .badge,body.auto-dark #topbar .badge{background:#1e2f47;color:#8da3b8}
+#topbar .badge{font-size:11px;padding:4px 8px;background:#f0ebe6;color:#72665c;border-radius:6px;font-weight:600}
+body.dark #topbar .badge,body.auto-dark #topbar .badge{background:#403a35;color:#bdb0a4}
 #content{flex:1;padding:18px 22px;max-width:1280px;width:100%;margin:0 auto}
 #bottomNav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);z-index:30;padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:2px;justify-content:space-around}
 #bottomNav button{flex:1;flex-direction:column;font-size:11px;padding:7px 2px;gap:3px;color:var(--mut);background:none;border:0;border-radius:10px;display:flex;align-items:center;min-height:52px;font-weight:600;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -63,8 +63,8 @@ body.mobile #fab{display:flex}
 #fab:active{transform:scale(.95)}
 #fabMenu{position:fixed;bottom:calc(145px + env(safe-area-inset-bottom));right:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-lg);z-index:41;padding:6px;min-width:220px}
 #fabMenu button{width:100%;text-align:left;padding:11px 14px;border:0;background:transparent;color:var(--ink);border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px;touch-action:manipulation}
-#fabMenu button:hover{background:#f4f6f8}
-body.dark #fabMenu button:hover,body.auto-dark #fabMenu button:hover{background:#1e2f47}
+#fabMenu button:hover{background:#f6f3ef}
+body.dark #fabMenu button:hover,body.auto-dark #fabMenu button:hover{background:#403a35}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
 .card h2{font-size:17px;font-weight:700;letter-spacing:-.3px;margin:0 0 10px}
 .card h3{font-size:15px;font-weight:700;margin:0 0 8px}
@@ -77,19 +77,19 @@ button{font-size:14px;font-weight:650;cursor:pointer;touch-action:manipulation;-
 button:active{transform:translateY(1px)}
 button.primary{background:var(--red);color:#fff;border-color:transparent}
 button.ink{background:var(--ink);color:#fff;border-color:transparent;border:0}
-body.dark button.ink,body.auto-dark button.ink{background:#2c3d55;color:#e8eef5}
+body.dark button.ink,body.auto-dark button.ink{background:#484039;color:#f1ede8}
 button.soft{background:#e9f4f1;color:var(--green);border:0}
 body.dark button.soft,body.auto-dark button.soft{background:#0d3d2c;color:#0d9b73}
-button.clear{background:transparent;border:0;padding-inline:6px;color:#355d80}
-body.dark button.clear,body.auto-dark button.clear{color:#8da3b8}
+button.clear{background:transparent;border:0;padding-inline:6px;color:#a52530}
+body.dark button.clear,body.auto-dark button.clear{color:#bdb0a4}
 label{display:block;font-size:12px;font-weight:600;color:var(--mut);min-width:0;margin-bottom:4px}
 input,select,textarea{display:block;font-weight:450;font-size:15px;width:100%;max-width:100%;background:var(--input-bg);margin:0}
 textarea{resize:vertical;line-height:1.4}
 input[type=date]{min-height:44px}
 input[type=checkbox],input[type=radio]{min-height:auto;width:18px;height:18px;padding:0;margin:0;accent-color:var(--green)}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.badge,.pill{font-size:11px;font-weight:700;border-radius:7px;display:inline-block;background:#e6ebf2;color:#43566a;padding:4px 8px}
-body.dark .badge,body.auto-dark .badge,body.dark .pill,body.auto-dark .pill{background:#1e2f47;color:#8da3b8}
+.badge,.pill{font-size:11px;font-weight:700;border-radius:7px;display:inline-block;background:#f0ebe6;color:#72665c;padding:4px 8px}
+body.dark .badge,body.auto-dark .badge,body.dark .pill,body.auto-dark .pill{background:#403a35;color:#bdb0a4}
 .pill.visite{background:#dcf3ed;color:#096958}
 .pill.late{background:#ffebef;color:#b32137}
 .pill.now{background:#fff2d9;color:#8a5006}
@@ -115,8 +115,8 @@ table{width:100%;border-collapse:collapse;font-size:13px;min-width:600px}
 th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
 th{font-size:11px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.3px;position:sticky;top:0;background:var(--card);z-index:1}
 tr:last-child td{border-bottom:0}
-tr:hover td{background:#f4f6f8}
-body.dark tr:hover td,body.auto-dark tr:hover td{background:#1e2f47}
+tr:hover td{background:#f6f3ef}
+body.dark tr:hover td,body.auto-dark tr:hover td{background:#403a35}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 dialog{border:0;border-radius:20px;color:var(--ink);padding:0;max-height:92vh;max-height:92dvh;overflow:hidden;box-shadow:var(--shadow-lg);background:var(--card);width:min(96vw,640px)}
 dialog[open]{display:flex;flex-direction:column}
@@ -131,17 +131,17 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 #drawer .panel{width:min(320px,80vw);height:100%;background:var(--card);border-left:1px solid var(--line);padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #drawer .panel h3{font-size:11px;font-weight:700;color:var(--mut);letter-spacing:1px;text-transform:uppercase;padding:12px 8px 6px;margin:0}
 #drawer .panel button{width:100%;text-align:left;padding:12px 14px;border:0;background:transparent;color:var(--ink);border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:2px;min-height:44px;touch-action:manipulation}
-#drawer .panel button:hover{background:#f4f6f8}
-body.dark #drawer .panel button:hover,body.auto-dark #drawer .panel button:hover{background:#1e2f47}
+#drawer .panel button:hover{background:#f6f3ef}
+body.dark #drawer .panel button:hover,body.auto-dark #drawer .panel button:hover{background:#403a35}
 #flash{position:fixed;bottom:calc(80px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:200;background:var(--ink);color:#fff;box-shadow:var(--shadow-lg);border-radius:11px;padding:12px 18px;width:max-content;max-width:90%;pointer-events:none;font-size:14px;font-weight:600}
-body.dark #flash,body.auto-dark #flash{background:#2c3d55;color:#e8eef5}
+body.dark #flash,body.auto-dark #flash{background:#484039;color:#f1ede8}
 [hidden]{display:none!important}
 .hint{color:var(--mut);font-size:12px;line-height:1.4}
 .section{margin:22px 0 12px;font-size:16px;font-weight:700;letter-spacing:-.3px}
 #warning{background:#ffedcd;padding:10px;font-size:13px;color:#8a5006;border-bottom:1px solid #f2cfa0}
 body.dark #warning,body.auto-dark #warning{background:#4a3818;color:#e5c04f;border-color:#6b5018}
-#migNotice{margin-top:8px;background:#e3f0fa;border:1px solid #b9d6ef;padding:10px;border-radius:10px;font-size:13px;color:#164265}
-body.dark #migNotice,body.auto-dark #migNotice{background:#1a3d5c;color:#8da3b8;border-color:#2c3d55}
+#migNotice{margin-top:8px;background:#f9eee9;border:1px solid #b9d6ef;padding:10px;border-radius:10px;font-size:13px;color:#164265}
+body.dark #migNotice,body.auto-dark #migNotice{background:#453b35;color:#bdb0a4;border-color:#484039}
 #map{aspect-ratio:360/264;position:relative;border-radius:14px;background:#eceae3;overflow:hidden;height:360px}
 #mapTools{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:6px}
 #mapTools button{font-size:12px}
@@ -162,10 +162,10 @@ body.dark .pdItem.dup,body.auto-dark .pdItem.dup{background:#4a3818;border-color
 .pdItem .pdi-name{font-size:14px;font-weight:700;line-height:1.3;word-break:break-word}
 .pdItem .pdi-meta{font-size:11px;color:var(--mut);margin-top:3px}
 .pdItem .pdi-badges{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
-.pdItem .pdi-badge{font-size:10px;font-weight:700;padding:2px 6px;border-radius:5px;background:#e6ebf2;color:#43566a}
-body.dark .pdItem .pdi-badge,body.auto-dark .pdItem .pdi-badge{background:#1e2f47;color:#8da3b8}
+.pdItem .pdi-badge{font-size:10px;font-weight:700;padding:2px 6px;border-radius:5px;background:#f0ebe6;color:#72665c}
+body.dark .pdItem .pdi-badge,body.auto-dark .pdItem .pdi-badge{background:#403a35;color:#bdb0a4}
 .pdItem .pdi-badge.dup-badge{background:#fff3d9;color:#8a5006}
-.pdItem .pdi-badge.osm-badge{background:#e6f0fa;color:#1a5a8a}
+.pdItem .pdi-badge.osm-badge{background:#f9eee9;color:#1a5a8a}
 .pdItem .pdi-badge.saved-badge{background:#dcf3ed;color:#096958}
 body.dark .pdItem .pdi-badge.saved-badge,body.auto-dark .pdItem .pdi-badge.saved-badge{background:#0d3d2c;color:#0d9b73}
 .pdItem .pdi-detail{display:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}
@@ -180,7 +180,7 @@ body.dark .pdItem .pdi-badge.saved-badge,body.auto-dark .pdItem .pdi-badge.saved
 .segmentBtns{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px}
 .segmentBtns button{font-size:12px;padding:7px 11px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;min-height:34px}
 .segmentBtns button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-body.dark .segmentBtns button.on,body.auto-dark .segmentBtns button.on{background:#2c3d55;color:#e8eef5}
+body.dark .segmentBtns button.on,body.auto-dark .segmentBtns button.on{background:#484039;color:#f1ede8}
 label.chk{display:flex;align-items:center;gap:8px;padding:9px 11px;background:var(--input-bg);border:1px solid var(--line);border-radius:9px;font-weight:500;font-size:13px;cursor:pointer;margin:0}
 label.chk.on{background:#e5f2f0;border-color:var(--green);color:var(--green);font-weight:650}
 body.dark label.chk.on,body.auto-dark label.chk.on{background:#0d3d2c;color:#0d9b73}
@@ -218,7 +218,7 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:auto;appearance:au
 @media print{#sidebar,#bottomNav,#fab,#fabMenu,#topbar,#warning,.actions,#drawer,#flash{display:none!important}#content{padding:0;max-width:none}body{background:white;color:black}.card,.stat{box-shadow:none;break-inside:avoid;background:white;color:black}table{min-width:0}.tableWrap{overflow:visible}}
 
 /* Mobile terrain : actions utiles en premier, formulaires courts, menus secondaires repliés. */
-:root{--bg:#f5f6f8;--line:#e3e6eb;--red:#c51f32;--shadow:0 2px 6px #14273d08}
+:root{--bg:#f6f3ef;--line:#e7e0d9;--red:#c51f32;--shadow:0 2px 6px #29252108}
 .homeIntro{display:flex;justify-content:space-between;align-items:center;margin:0 0 14px;gap:10px}
 .homeIntro h2{font-size:24px;line-height:1.2;letter-spacing:-.7px;margin:4px 0 0}
 .homeIntro .hint{text-transform:capitalize}
@@ -304,58 +304,187 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:auto;appearance:au
 #dashRank .card{margin-top:12px}
 @media(max-width:540px){.caPanel{grid-template-columns:1fr}.caTile{padding:12px 10px}.caRing{width:150px;height:150px}.caMoney{font-size:23px}.caRankRow{gap:7px;grid-template-columns:22px minmax(0,1fr) auto}.caRankValue{font-size:12px}.caRankName button{font-size:13px}}
 @media print{.caRing{print-color-adjust:exact;-webkit-print-color-adjust:exact}.caRankTrack span{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+/* 8.2 — interface terrain : graphite, rouge et ivoire. */
+:root{
+ --ink:#272421;--mut:#706963;--red:#b7202d;--green:#39704d;--line:#e7e0d9;
+ --bg:#f6f3ef;--card:#fff;--input-bg:#fbf9f6;--orange:#a15120;--blue:#a52530;
+ --yellow:#a47b34;--violet:#7b5b52;--gray:#726e69;
+ --shadow:0 1px 3px #30251b09;--shadow-lg:0 8px 24px #32251b14;
+}
+body.dark{--ink:#f1ede8;--mut:#bbb0a7;--red:#eb5762;--green:#89bd8a;--line:#46403b;--bg:#221f1d;--card:#302b28;--input-bg:#292522;--blue:#ed7880;--gray:#ab9c90;--orange:#e0a26f;--yellow:#dcbc7f;--violet:#c49c91}
+@media(prefers-color-scheme:dark){body.auto-dark{--ink:#f1ede8;--mut:#bbb0a7;--red:#eb5762;--green:#89bd8a;--line:#46403b;--bg:#221f1d;--card:#302b28;--input-bg:#292522;--blue:#ed7880;--gray:#ab9c90;--orange:#e0a26f;--yellow:#dcbc7f;--violet:#c49c91}}
+body{font-size:15px;background:var(--bg);color:var(--ink)}
+#sidebar{width:208px;background:#292521;color:#faf7f3;border-right:1px solid #403932}
+#sidebar .brand{display:flex;align-items:baseline;gap:8px;padding:24px 16px;border-color:#ffffff16;font-size:17px}
+#sidebar .brand b{display:inline-block;color:#fff;font-size:20px;letter-spacing:-1.1px;font-weight:900}
+#sidebar .brand span{font-weight:500;color:#d2c9c0}
+#sidebar nav{padding:16px 10px;gap:6px}
+#sidebar nav button{font-size:15px;color:#d8d0c8;padding:13px 14px}
+#sidebar nav button.active{background:#b7202d;color:white}
+.sideBottom{margin-top:auto;padding:12px}
+#sidebar .sideMenuBtn{background:transparent;color:#e0d7d0;border-color:#ffffff30;width:100%}
+#topbar{padding:11px 22px;background:var(--card);border-color:var(--line)}
+#topbar h1{font-size:20px;letter-spacing:-.55px}
+#topbar .badge{color:var(--mut);background:var(--input-bg);font-size:10px;white-space:nowrap}
+.menuButton{min-height:40px;border-radius:10px;padding:8px 12px;color:var(--ink);font-size:13px}
+.mobileBrand{display:none}
+#content{max-width:1000px;padding:22px 28px}
+.card{border-radius:14px;border:1px solid var(--line);box-shadow:var(--shadow);margin-bottom:12px;padding:18px}
+.card h2{letter-spacing:-.5px;font-size:18px}
+.section{font-size:17px;letter-spacing:-.35px;margin:20px 0 10px}
+button.primary{background:#b7202d;color:#fff;border-color:#b7202d}
+button.primary:hover{background:#981925}
+button.ink{background:#302925;color:#fff;border-color:#302925}
+button.clear,.textButton{color:var(--red)}
+button.textButton{padding:0 3px;background:none;border:none;min-height:44px;font-size:12px;white-space:nowrap}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.badge,.pill{background:var(--input-bg);color:var(--mut)}
+.stat b{color:var(--ink)}
+.stat.green b,.caDifference.done{color:var(--green)}
+.stat.orange b{color:var(--orange)}
+.stat.red b{color:var(--red)}
+.homeIntro{margin:0 0 15px}
+.homeIntro h2{font-size:28px;font-weight:750}
+.homeTiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 22px}
+.homeTile{position:relative;padding:20px 32px 19px 16px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;min-height:105px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;white-space:normal}
+.homeTile.mainTile{background:#b7202d;border-color:#b7202d;color:#fff}
+.tileTitle{font-size:18px;line-height:1.2;font-weight:750;letter-spacing:-.3px}
+.tileSub{font-size:12px;line-height:1.35;color:var(--mut);font-weight:500}
+.mainTile .tileSub{color:#ffe8e8}
+.tileArrow{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:19px;color:var(--red);font-weight:500}
+.mainTile .tileArrow{color:white}
+.homeTile:not(.mainTile):hover{border-color:var(--red)}
+#homeCA .caPanel{margin:0}
+#homeCA .caTile{padding:12px;border:0;background:transparent}
+#homeCA .caRing:before{background:var(--card)}
+#homeCA .caRing{width:132px;height:132px;margin:10px auto}
+#homeCA .caRing strong{font-size:29px}
+#homeStats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.prospectCard{padding:18px}
+.prospectCard h2{font-size:21px;letter-spacing:-.6px;margin-bottom:12px}
+.prospectCard label{font-size:13px;color:var(--ink);font-weight:650}
+.prospectCard input{min-height:48px;border-radius:10px;background:var(--input-bg);font-size:16px}
+.quickSectors{margin:10px 0 15px;gap:6px}
+.quickSectors button{border:1px solid var(--line);color:var(--mut);background:var(--input-bg);font-size:12px;border-radius:9px;padding:7px 10px;font-weight:550}
+.quickSectors button:focus,.quickSectors button:hover{color:var(--red);border-color:var(--red)}
+.searchActions,.clientActions,.companyQuickActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.searchActions{grid-template-columns:1.4fr 1fr}
+.searchActions button{min-height:48px;font-size:14px}
+.keyPrompt{margin-top:10px}
+.searchOptions{margin-top:15px;border-top:1px solid var(--line);padding-top:10px}
+.searchOptions summary{font-size:12px;color:var(--mut)}
+#googleStatus:empty{display:none}
+#googleResultsBox{margin-top:12px;border:0;background:transparent;padding:0}
+.gPlace{background:var(--card);padding:13px;border-radius:11px;margin:8px 0}
+.gPlace .actions{display:flex;gap:6px;flex-wrap:wrap}
+.gPlace .actions button{flex:1 1 auto;font-size:12px;padding:8px}
+.clientSearchCard input{font-size:16px;margin-bottom:10px}
+.clientActions{margin-bottom:12px}
+.clientListLabel{color:var(--mut);font-size:13px;font-weight:600;margin:10px 2px}
+.clientRow{width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--card);text-align:left;white-space:normal}
+.clientRow:last-child{border-bottom:0}
+.clientRow .body{flex:1;min-width:0}.clientName{display:block;font-size:15px;font-weight:700;overflow-wrap:anywhere}.clientRow .meta{display:block}
+.clientRow .meta{font-weight:450;line-height:1.5}
+dialog .dlgHead h2{min-width:0;overflow-wrap:anywhere}
+.clientChevron{font-size:22px;color:var(--mut);font-weight:400;margin-left:2px}
+.companyQuickActions{padding:10px;background:var(--input-bg);border:1px solid var(--line);border-radius:12px;margin-bottom:16px}
+.companyQuickActions button{font-size:12px;white-space:normal;min-height:44px}
+.companyExtra{border-radius:12px;margin-top:12px}
+.companyExtra summary{color:var(--ink)}
+#companyHistory{margin-top:0}
+.dangerText{color:var(--red)!important}
+#drawer .panel{background:var(--card);width:min(350px,90vw);padding:18px}
+#drawer .panel h3{color:var(--mut);font-size:12px;text-transform:none;letter-spacing:0}
+#drawer .panel button{color:var(--ink)}
+#drawer .panel .dlgHead button{width:auto;margin:0}
+#drawer .panel .dlgHead{display:flex;justify-content:space-between;align-items:center;gap:20px}
+#drawer .panel .dlgHead h2{margin:0;font-size:20px}
+.updateNotice{padding:9px 18px;background:var(--card);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px}
+.updateNotice button{min-height:38px;color:var(--red)}
+#dashExtra #dashContent>.card{border:0;padding:10px 0;box-shadow:none;margin:0;border-bottom:1px solid var(--line)}
+#dashExtra #dashContent>.card:last-child{border:0}
+#bottomNav{background:var(--card);border-color:var(--line);box-shadow:0 -3px 14px #30251b0a}
+#bottomNav button{min-height:48px;font-size:12px;font-weight:650;position:relative;border-radius:9px;color:var(--mut)}
+#bottomNav button.active{background:#faedef;color:#b7202d}
+#bottomNav button.active:before{position:absolute;content:"";height:3px;width:22px;background:#b7202d;border-radius:4px;top:1px;left:calc(50% - 11px)}
+body.dark #bottomNav button.active,body.auto-dark #bottomNav button.active{background:#faedef;color:#b7202d}
+body.dark .badge,body.auto-dark .badge,body.dark .pill,body.auto-dark .pill{background:var(--input-bg);color:var(--mut)}
+body.dark button.clear,body.auto-dark button.clear{color:var(--red)}
+body.dark button.ink,body.auto-dark button.ink{background:#453b35;color:#fff}
+body.dark #drawer .panel button:hover,body.auto-dark #drawer .panel button:hover{background:var(--input-bg)}
+@media(max-width:780px){
+ #content{padding:15px 13px calc(86px + env(safe-area-inset-bottom))}
+ #topbar{padding:10px 13px;gap:5px}
+ .mobileBrand{display:inline;color:var(--red);font-weight:900;font-size:13px;letter-spacing:-.6px}
+ #topbar .tbLeft{gap:7px;min-width:0}
+ #topbar h1{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+ #topbar .tbRight{gap:5px}
+ #topbar .menuButton{font-size:12px;padding:7px 9px;min-height:38px}
+ #topbar .badge{font-size:10px;padding:4px 5px}
+ .homeIntro h2{font-size:23px}
+ .homeTiles{gap:8px;margin-bottom:18px}
+ .homeTile{min-height:102px;padding:14px 25px 14px 12px}
+ .tileTitle{font-size:16px}
+ .tileSub{font-size:11px}
+ .tileArrow{right:9px;font-size:16px}
+ .card{padding:14px;border-radius:12px}
+ .prospectCard h2{font-size:20px}
+ .prospectCard .searchActions{gap:7px}
+ .companyQuickActions{gap:6px;padding:7px}
+ .companyQuickActions button{padding:8px 6px}
+ #bottomNav{padding:5px 5px calc(7px + env(safe-area-inset-bottom))}
+}
+@media(max-width:350px){.mobileBrand{display:none}.homeTile{padding:12px 22px 12px 11px}.tileTitle{font-size:15px}.tileSub{font-size:11px}}
+@media print{#dashExtra{display:block}.menuButton,.sideBottom,.updateNotice{display:none!important}}
+
 </style></head>
 <body class="auto-dark">
 <div id="app">
 <aside id="sidebar">
-  <div class="brand"><b>ISUZU</b> Terrain</div>
+  <div class="brand"><b>ISUZU</b><span>Terrain</span></div>
   <nav aria-label="Navigation principale">
     <button data-page="home">Accueil</button>
     <button data-page="map">Prospects</button>
-    <button data-page="crm">Comptes</button>
-    <button data-page="opps">Opportunités</button>
+    <button data-page="crm">Mes clients</button>
     <button data-page="agenda">Agenda</button>
   </nav>
-  <div class="secTitle">Modules</div>
-  <div class="secMenu">
-    <button data-page="dashboard">Tableau de bord</button>
-    <button data-page="tools">TCO & financement</button>
-    <button data-page="import">Import / Export</button>
-    <button data-page="settings">Réglages</button>
-    <button data-page="backup">Sauvegarde</button>
-  </div>
+  <div class="sideBottom"><button type="button" class="sideMenuBtn" id="desktopMenuBtn">Menu et outils</button></div>
 </aside>
 <div id="main">
   <div id="topbar">
     <div class="tbLeft">
-      <button class="clear" id="drawerBtn" style="display:none;font-size:20px" aria-label="Menu">☰</button>
+      <span class="mobileBrand" aria-hidden="true">ISUZU</span>
       <h1 id="pageTitle">Accueil</h1>
     </div>
-    <div class="tbRight">
-      <span class="badge" id="versionBadge">8.1.1</span>
+    <div class="tbRight"><button class="menuButton" id="drawerBtn" type="button" aria-label="Ouvrir le menu" aria-expanded="false">Menu</button>
+      <span class="badge" id="versionBadge">8.2.0</span>
       <span class="badge" id="offlineBadge" hidden>Hors ligne</span>
     </div>
   </div>
-  <div id="warning" hidden></div>
+  <div id="warning" hidden></div><div id="updateNotice" class="updateNotice" hidden><span>Une mise à jour est disponible.</span><button type="button" id="reloadApp">Actualiser</button></div>
   <div id="content">
 
   <section id="page-home" data-page-content="home">
-    <div class="homeIntro"><div><span id="homeDate" class="hint"></span><h2>Ma journée terrain</h2></div><button type="button" data-page="dashboard">KPI</button></div>
-    <div class="homeActions"><button class="primary" type="button" data-page="map">Chercher un prospect</button><button id="homeNew" type="button">+ Nouveau compte</button></div>
+    <div class="homeIntro"><div><span id="homeDate" class="hint"></span><h2>Ma journée terrain</h2></div><button id="homeNew" type="button" class="textButton">+ Nouveau client</button></div>
+    <div class="homeTiles">
+      <button class="homeTile mainTile" type="button" data-page="map"><span class="tileTitle">Prospecter</span><span class="tileSub">Rechercher avec Google Maps</span><span class="tileArrow" aria-hidden="true">→</span></button>
+      <button class="homeTile" type="button" data-page="crm"><span class="tileTitle">Mes clients</span><span class="tileSub">Fiches et opportunités</span><span class="tileArrow" aria-hidden="true">→</span></button>
+      <button class="homeTile" type="button" data-page="agenda"><span class="tileTitle">Mes actions</span><span class="tileSub">Visites, relances, tournée</span><span class="tileArrow" aria-hidden="true">→</span></button>
+      <button class="homeTile" type="button" data-page="dashboard"><span class="tileTitle">Mes résultats</span><span class="tileSub">CA, objectifs, classement</span><span class="tileArrow" aria-hidden="true">→</span></button>
+    </div>
     <div id="homeAlert" class="card" hidden></div>
-    <h2 class="section">Priorités du jour</h2>
+    <h2 class="section">À faire aujourd’hui</h2>
     <div id="homePriorities" class="list"></div>
-    <h2 class="section">Ma performance</h2>
+    <h2 class="section">Mes résultats du mois</h2>
     <div class="card" id="homeCA"></div>
     <div class="stats" id="homeStats"></div>
-    <div class="card"><div class="caRankHeader"><h2>Mes meilleurs clients</h2><button type="button" class="clear" data-page="dashboard">Classement complet</button></div><div id="homeClientRank"></div></div>
+    <details class="card fold"><summary>Mes meilleurs clients</summary><div id="homeClientRank"></div><button type="button" class="clear" data-page="dashboard">Classement complet →</button></details>
     <details id="homeGoalDetails" class="card fold"><summary>Mes objectifs</summary><div id="homeGoals"></div></details>
   </section>
 
   <section id="page-map" data-page-content="map" hidden>
     <div class="card prospectCard">
-      <h2>Rechercher sur Google Maps</h2>
-      <p class="hint">Recherche les entreprises directement dans Isuzu Terrain.</p>
+      <h2>Recherche Google Maps</h2>
       <label>Entreprise ou secteur<input id="searchMap" type="search" placeholder="Ex. transporteurs, BTP…" autocomplete="off" enterkeyhint="search"></label>
       <label>Ville ou quartier<input id="googleArea" type="text" placeholder="Ex. Aïn Sebaâ, Casablanca" value="Casablanca" autocomplete="off"></label>
       <div class="quickSectors" id="googleSectors" aria-label="Secteurs rapides">
@@ -366,33 +495,23 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:auto;appearance:au
         <button type="button" data-google-sector="Transport frigorifique">Transport froid</button>
         <button type="button" data-google-sector="Carrossiers industriels">Carrossiers</button>
       </div>
-      <button type="button" id="searchMapBtn" class="primary wide">Rechercher</button>
-      <button type="button" id="btnGoogleSearch" class="wide secondaryNear">Rechercher près de moi</button>
-      <p class="hint privacyNote">Mode test Google Places : seuls les termes de recherche et, si demandé, ta position sont transmis à Google.</p>
-      <div class="actions"><button type="button" id="googleSetup">Configurer la clé de test</button><button type="button" id="googleExternal">Ouvrir dans Google Maps ↗</button></div>
+      <div class="searchActions"><button type="button" id="searchMapBtn" class="primary">Rechercher</button>
+      <button type="button" id="btnGoogleSearch">Près de moi</button></div>
+      <div id="googleKeyPrompt" class="keyPrompt" hidden><button type="button" id="googleSetup" class="primary wide">Configurer la clé Google</button></div>
       <p id="googleStatus" role="status" aria-live="polite"></p>
       <div id="googleResultsBox" class="gResults" hidden>
         <header><b id="googleResultCount">Résultats</b><span class="gAttribution">Google Maps</span></header>
         <div id="googleResultsList"></div>
       </div>
+      <details class="searchOptions fold"><summary>Options de recherche</summary><button type="button" id="googleExternal" class="wide">Ouvrir dans Google Maps ↗</button><p class="hint privacyNote">Clé de démonstration. La recherche et, si demandé, ta position sont transmises à Google. Les coordonnées issues de Google sont consultées en ligne.</p></details>
     </div>
-    <details class="card fold" id="googleSavedPanel"><summary>Prospects Google retenus <span id="googleSavedCount"></span></summary>
-      <p class="hint">Références enregistrées. Les coordonnées sont consultées en ligne ; les fiches CRM contiennent uniquement tes propres données.</p>
+    <details class="card fold" id="googleSavedPanel"><summary>Prospects retenus <span id="googleSavedCount"></span></summary>
+      <p class="hint">Retrouve les entreprises retenues et consulte leurs coordonnées.</p>
       <div id="googleSavedList"></div>
     </details>
-    <button class="wide primary" id="btnNewCompany">+ Ajouter un prospect au CRM</button>
-    <div class="card routeCard">
-      <h2>Tournée du jour</h2>
-      <div id="routeList"></div>
-      <button class="wide" id="routeGoogle">Ouvrir la tournée dans Google Maps ↗</button>
-      <details class="fold routeOptions"><summary>Options de tournée</summary>
-        <button class="wide" id="btnOptimizeRoute">Optimiser (OSRM)</button>
-        <button class="wide clear" id="btnClearRoute">Vider la tournée</button>
-      </details>
-    </div>
-    <details class="card fold"><summary>Mes comptes pour préparer la tournée</summary><div id="mapAccounts" class="list"></div></details>
+    <div class="clientActions"><button id="btnNewCompany">+ Saisie manuelle</button><button id="goRoute" type="button">Ma tournée</button></div>
     <details id="osmTools" class="card fold">
-      <summary>Outils complémentaires OpenStreetMap</summary>
+      <summary>Recherche et carte complémentaires (OSM)</summary>
       <p class="hint">Facultatif : seule cette source permet encore l'import automatique gratuit.</p>
       <div class="actions">
         <button id="btnProspectAround">Importer des prospects OSM</button>
@@ -409,17 +528,16 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:auto;appearance:au
   </section>
 
   <section id="page-crm" data-page-content="crm" hidden>
-    <div class="filterBar">
-      <input id="crmSearch" type="search" placeholder="Rechercher…">
-      <select id="crmFilterStatus"><option value="">Tous statuts</option></select>
-      <select id="crmFilterType"><option value="">Tous types</option></select>
-      <select id="crmFilterPriority"><option value="">Toutes priorités</option></select>
-      <select id="crmFilterZone"><option value="">Toutes zones</option></select>
-    </div>
-    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
-      <button class="primary" id="btnNewCompany2">+ Nouveau compte</button>
-      <span id="crmCount" class="badge" style="align-self:center"></span>
-    </div>
+    <div class="card clientSearchCard">
+      <input id="crmSearch" type="search" placeholder="Rechercher un client ou prospect" aria-label="Rechercher un client ou prospect">
+      <div class="clientActions"><button class="primary" id="btnNewCompany2">+ Nouvelle fiche</button><button type="button" data-page="opps">Mes ventes</button></div>
+      <details class="fold" id="crmFilters"><summary>Filtres <span id="crmFilterCount"></span></summary><div class="grid">
+        <select id="crmFilterStatus" aria-label="Statut"><option value="">Tous statuts</option></select>
+        <select id="crmFilterType" aria-label="Type"><option value="">Tous types</option></select>
+        <select id="crmFilterPriority" aria-label="Priorité"><option value="">Toutes priorités</option></select>
+        <select id="crmFilterZone" aria-label="Zone"><option value="">Toutes zones</option></select>
+      </div><button type="button" id="clearCrmFilters" class="clear">Effacer les filtres</button></details>
+    </div><div class="clientListLabel" id="crmCount"></div>
     <div id="crmList" class="list"></div>
   </section>
 
@@ -433,7 +551,7 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:auto;appearance:au
   </section>
 
   <section id="page-agenda" data-page-content="agenda" hidden>
-    <div class="actions"><button id="btnNewVisit" class="primary">+ Visite / action</button></div>
+    <div class="actions"><button id="btnNewVisit" class="primary wide">+ Visite ou relance</button></div>
     <div class="segmentBtns" id="agendaTabs">
       <button data-tab="today" class="on">Aujourd'hui</button>
       <button data-tab="tomorrow">Demain</button>
@@ -441,6 +559,15 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:auto;appearance:au
       <button data-tab="late">En retard</button><button data-tab="history">Historique</button>
     </div>
     <div id="agendaList" class="list"></div>
+    <details class="card fold routeCard" id="agendaRoute"><summary>Tournée du jour <span id="agendaRouteCount"></span></summary>
+      <div id="routeList"></div>
+      <button class="wide" id="routeGoogle">Ouvrir la tournée dans Google Maps ↗</button>
+      <details class="fold routeOptions"><summary>Options de tournée</summary>
+        <button class="wide" id="btnOptimizeRoute">Optimiser (OSRM)</button>
+        <button class="wide clear" id="btnClearRoute">Vider la tournée</button>
+      </details>
+    </details>
+    <details class="card fold"><summary>Choisir les clients de ma tournée</summary><div id="mapAccounts" class="list"></div></details>
   </section>
 
   <section id="page-dashboard" data-page-content="dashboard" hidden>
@@ -452,7 +579,7 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:auto;appearance:au
     <div class="card"><div class="caRankHeader"><h2>Classement de mes clients par CA</h2><label>Période<select id="dashRankPeriod"><option value="month">Mois sélectionné</option><option value="year">Cumul annuel</option></select></label></div>
       <div id="dashRank"></div><button type="button" id="dashRankExport">Exporter le classement CSV</button>
     </div>
-    <div id="dashContent"></div>
+    <details class="card fold" id="dashExtra"><summary>Autres indicateurs et pipeline</summary><div id="dashContent"></div></details>
   </section>
 
 <section id="page-tools" data-page-content="tools" hidden>
@@ -585,8 +712,7 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:auto;appearance:au
 <nav id="bottomNav" aria-label="Navigation mobile">
   <button data-page="home">Accueil</button>
   <button data-page="map">Prospects</button>
-  <button data-page="crm">Comptes</button>
-  <button data-page="opps">Ventes</button>
+  <button data-page="crm">Clients</button>
   <button data-page="agenda">Agenda</button>
 </nav>
 
@@ -600,8 +726,10 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:auto;appearance:au
 <div id="drawer">
   <div class="panel">
     <div class="dlgHead"><h2>Menu</h2><button class="clear" id="drawerClose">✕</button></div>
-    <h3>Modules</h3>
-    <button data-page="dashboard">Tableau de bord</button>
+    <h3>Mon activité</h3>
+    <button data-page="dashboard">Mes résultats</button>
+    <button data-page="opps">Mes ventes</button>
+    <h3>Outils</h3>
     <button data-page="tools">TCO & financement</button>
     <button data-page="import">Import / Export</button>
     <button data-page="settings">Réglages</button>
@@ -613,7 +741,8 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:auto;appearance:au
   <div class="dlgHead"><h2 id="companyTitle">Nouveau compte</h2><button class="clear" id="companyClose">✕</button></div>
   <form id="companyForm" class="dlgBody" autocomplete="off">
     <p id="googleLinkedHint" class="hint" hidden></p>
-    <div class="grid">
+    <div id="companyQuickActions" class="companyQuickActions" hidden></div>
+    <div class="grid quickFields">
       <label class="full">Raison sociale<input id="cfName" required maxlength="120"></label>
       <label>Type<select id="cfCategory"><option value="Prospect">Prospect</option><option value="Client">Client</option></select></label>
       <label>Statut<select id="cfStatus">
@@ -625,14 +754,14 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:auto;appearance:au
         <option value="client_inactif">Client inactif</option>
         <option value="a_reactiver">À réactiver</option>
       </select></label>
-      <label>Activité<input id="cfActivity" maxlength="80"></label>
       <label>Téléphone<input id="cfPhone" type="tel" maxlength="30"></label>
       <label>Interlocuteur<input id="cfContact" maxlength="100"></label>
       <label class="full">Adresse<input id="cfAddress" maxlength="200"></label>
-      <label>Ville<input id="cfCity" maxlength="60"></label>
       <label class="full">Notes<textarea id="cfNotes" rows="3" maxlength="500"></textarea></label>
     </div>
-    <details class="fold companyExtra" id="companyExtra"><summary>Informations complémentaires</summary><div class="grid">
+    <details class="fold companyExtra" id="companyExtra"><summary>Plus d’informations</summary><div class="grid">
+      <label>Activité<input id="cfActivity" maxlength="80"></label>
+      <label>Ville<input id="cfCity" maxlength="60"></label>
       <label>Type d'entreprise<select id="cfType">
         <option value="">Non renseigné</option>
         <option value="grand_compte">Grand compte</option>
@@ -677,7 +806,7 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:auto;appearance:au
   <form id="visitForm" class="dlgBody" autocomplete="off">
     <div class="grid">
       <label class="full">Entreprise<select id="vfCompany" required></select></label>
-      <label>Statut<select id="vfMode"><option value="done">Interaction réalisée</option><option value="plan">Interaction planifiée</option></select></label><label>Interlocuteur<input id="vfInterlocutor" maxlength="100"></label>
+      <label>Statut<select id="vfMode"><option value="done">Interaction réalisée</option><option value="plan">Interaction planifiée</option></select></label>
       <label>Date<input id="vfWhen" type="date" required></label>
       <label>Type<select id="vfType">
         <option value="visite">Visite</option>
@@ -685,8 +814,6 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:auto;appearance:au
         <option value="email">E-mail</option>
         <option value="rdv">Rendez-vous</option>
       </select></label>
-      <label class="full">Objectif<input id="vfObjective" maxlength="120"></label>
-      <label class="full">Besoin<input id="vfNeed" maxlength="200"></label>
       <label>Résultat<select id="vfResult">
         <option value="positif">Positif</option>
         <option value="neutre">Neutre</option>
@@ -697,6 +824,9 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:auto;appearance:au
       <label>Échéance<input id="vfDue" type="date"></label>
       <label class="full">Notes<textarea id="vfNotes" rows="3" maxlength="500"></textarea></label>
     </div>
+    <details class="fold companyExtra" id="visitExtra"><summary>Autres informations</summary><div class="grid"><label>Interlocuteur<input id="vfInterlocutor" maxlength="100"></label>      <label class="full">Objectif<input id="vfObjective" maxlength="120"></label>
+      <label class="full">Besoin<input id="vfNeed" maxlength="200"></label>
+</div></details>
     <p id="visitError" style="color:var(--red);font-size:13px;margin-top:8px" role="alert"></p>
   </form>
   <div class="dlgFoot">
@@ -713,33 +843,34 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:auto;appearance:au
       <label class="full">Titre<input id="ofTitle" required maxlength="120"></label>
       <label>Série<select id="ofSerie"><option value="N">Série N</option><option value="F">Série F</option></select></label>
       <label>Étape<select id="ofStage">
-        <option value="1">1. Prospect identifié</option>
-        <option value="2">2. Contact établi</option>
-        <option value="3">3. Rendez-vous obtenu</option>
-        <option value="4">4. Besoin qualifié</option>
-        <option value="5">5. Offre transmise</option>
-        <option value="6">6. Négociation</option>
-        <option value="7">7. Financement</option>
-        <option value="8">8. Commande</option>
-        <option value="9">9. Livraison</option>
-        <option value="10">10. Perdu</option>
+        <option value="1">Prospect identifié</option>
+        <option value="2">Contact établi</option>
+        <option value="3">Rendez-vous obtenu</option>
+        <option value="4">Besoin qualifié</option>
+        <option value="5">Offre transmise</option>
+        <option value="6">Négociation</option>
+        <option value="7">Financement</option>
+        <option value="8">Commande</option>
+        <option value="9">Livraison</option>
+        <option value="10">Perdu</option>
       </select></label>
       <label>Quantité<input id="ofQty" type="number" min="1" step="1"></label>
       <label>Prix unitaire HT<input id="ofPrice" type="number" min="0" step="any"></label>
-      <label>Montant HT brut (facultatif)<input id="ofAmount" type="number" min="0" step="any" placeholder="Quantité × prix"></label>
-      <label>Modèle<input id="ofModel" maxlength="100"></label><label>Carrosserie<input id="ofBody" maxlength="100"></label>
-      <label>Financement<select id="ofFinance"><option value="">À qualifier</option><option>Cash</option><option>Leasing</option><option>Crédit-bail</option><option>Crédit</option></select></label>
-      <label>Référence devis<input id="ofQuote" maxlength="100"></label>
-      <label>Date réelle commande<input id="ofOrder" type="date"></label><label>Livraison prévue<input id="ofDelivery" type="date"></label>
-      <label class="full">Motif si perdu<input id="ofLoss" maxlength="240"></label>
-      <label>Remise (%)<input id="ofDiscount" type="number" min="0" max="100" step="any"></label>
-      <label>Probabilité (%)<input id="ofProb" type="number" min="0" max="100" step="any"></label>
-      <label>Date prévisionnelle commande<input id="ofDate" type="date"></label>
+      
+      
+      
+      
+      <label class="full" id="orderDateField">Date réelle commande<input id="ofOrder" type="date"></label>
+      <label class="full" id="lossReasonField">Motif si perdu<input id="ofLoss" maxlength="240"></label>
+      
+      
+      
       <label>Prochaine action (date)<input id="ofNextDate" type="date"></label>
-      <label>Concurrent<input id="ofCompetitor" maxlength="80"></label>
+      
       <label class="full">Prochaine action (description)<input id="ofNext" maxlength="120"></label>
-      <label class="full">Objections / risques<textarea id="ofObjections" rows="2" maxlength="400"></textarea></label>
+      
     </div>
+    <details class="fold companyExtra" id="oppExtra"><summary>Détails du devis et financement</summary><div class="grid"><label>Montant HT brut (facultatif)<input id="ofAmount" type="number" min="0" step="any" placeholder="Quantité × prix"></label><label>Modèle<input id="ofModel" maxlength="100"></label><label>Carrosserie<input id="ofBody" maxlength="100"></label><label>Financement<select id="ofFinance"><option value="">À qualifier</option><option>Cash</option><option>Leasing</option><option>Crédit-bail</option><option>Crédit</option></select></label><label>Référence devis<input id="ofQuote" maxlength="100"></label><label>Remise (%)<input id="ofDiscount" type="number" min="0" max="100" step="any"></label><label>Probabilité (%)<input id="ofProb" type="number" min="0" max="100" step="any"></label><label>Date prévisionnelle commande<input id="ofDate" type="date"></label><label>Livraison prévue<input id="ofDelivery" type="date"></label><label>Concurrent<input id="ofCompetitor" maxlength="80"></label><label class="full">Objections / risques<textarea id="ofObjections" rows="2" maxlength="400"></textarea></label></div></details>
     <p id="oppError" style="color:var(--red);font-size:13px;margin-top:8px" role="alert"></p>
   </form>
   <div class="dlgFoot">
@@ -805,16 +936,16 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:auto;appearance:au
 <script>
 'use strict';
 
-window.ISUZU_APP_VERSION = '8.1.1';
+window.ISUZU_APP_VERSION = '8.2.0';
 window.ISUZU_EXPECTED_LEAFLET_LOADER = '2.0.0';
-window.ISUZU_EXPECTED_SW_CACHE = 'isuzu-terrain-v8.1.1';
+window.ISUZU_EXPECTED_SW_CACHE = 'isuzu-terrain-v8.2.0';
 
 const $ = id => document.getElementById(id);
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY_OLD = 'isuzu-terrain-local-3.0';
 const KEY = 'isuzu-terrain-local-v7';
 const SCHEMA = 6;
-const VERSION = '8.1.1';
+const VERSION = '8.2.0';
 
 const realDate = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Africa/Casablanca' }).format(new Date());
 const today = realDate;
@@ -1177,25 +1308,26 @@ function applyTheme() {
   if (t === 'dark') document.body.classList.add('dark');
   else if (t === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches) document.body.classList.add('dark');
   const meta = document.querySelector('meta[name=theme-color]');
-  if (meta) meta.content = (t === 'dark' || (t === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches)) ? '#0f1a29' : '#14273d';
+  if (meta) meta.content = (t === 'dark' || (t === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches)) ? '#221f1d' : '#292521';
 }
 
 let currentPage = 'home';
-const PAGE_TITLES = { home: 'Accueil', map: 'Prospection', crm: 'Mes comptes', opps: 'Opportunités', agenda: 'Agenda', dashboard: 'Tableau de bord', import: 'Import / Export', settings: 'Réglages', backup: 'Sauvegarde', tools:'TCO & financement' };
+const PAGE_TITLES = { home: 'Accueil', map: 'Prospects', crm: 'Mes clients', opps: 'Mes ventes', agenda: 'Agenda', dashboard: 'Mes résultats', import: 'Import / Export', settings: 'Réglages', backup: 'Sauvegarde', tools:'TCO & financement' };
 
 function showPage(p) {
   if (!PAGE_TITLES[p]) return;
   if(currentPage==='map'&&p!=='map')clearGoogleTransient();
   currentPage = p;
   $('pageTitle').textContent = PAGE_TITLES[p];
+  closeSimpleMenu();
   document.querySelectorAll('[data-page-content]').forEach(el => el.hidden = el.dataset.pageContent !== p);
-  document.querySelectorAll('#sidebar nav button, #bottomNav button').forEach(b => b.classList.toggle('active', b.dataset.page === p));
+  document.querySelectorAll('#sidebar nav button, #bottomNav button').forEach(b => b.classList.toggle('active', b.dataset.page === (p==='opps'?'crm':p==='dashboard'?'home':p)));
   document.querySelectorAll('#sidebar .secMenu button').forEach(b => b.classList.toggle('active', b.dataset.page === p));
   if (p === 'home') renderHome();
   else if (p === 'map') renderMap();
   else if (p === 'crm') renderCrm();
   else if (p === 'opps') renderOpps();
-  else if (p === 'agenda') renderAgenda();
+  else if (p === 'agenda') {renderAgenda();renderRoute();renderMapAccounts();}
   else if (p === 'dashboard') renderDashboard();
   else if (p === 'settings') renderSettings();
   else if (p === 'backup') updateStorageUI();
@@ -1237,15 +1369,15 @@ function renderHome() {
 }
 
 function companyColor(c) {
-  if (!c) return '#2b5992';
+  if (!c) return '#766b62';
   const s = c.status || '';
   if (s === 'client_actif') return '#006959';
   if (s === 'prospect_chaud') return '#c7283d';
   if (s === 'prospect_tiede') return '#c9a227';
   if (s === 'prospect_froid') return '#e67e22';
-  if (s === 'a_reactiver') return '#7c4dff';
-  if (s === 'client_inactif') return '#627782';
-  return '#627782';
+  if (s === 'a_reactiver') return '#8e6d60';
+  if (s === 'client_inactif') return '#857a70';
+  return '#857a70';
 }
 
 function renderMap() {
@@ -1278,7 +1410,7 @@ function refreshMap() {
       sub: [p.activity, p.distance.toFixed(1) + ' km'].filter(Boolean).join(' · '),
       address: p.address, phone: p.phone, website: p.website,
       activity: p.activity, distance: p.distance.toFixed(1) + ' km',
-      color: p.dup ? '#627782' : '#e67e22',
+      color: p.dup ? '#857a70' : '#e67e22',
       osmId: p.osmId, dup: p.dup
     }));
     window.refreshOverpassMarkers(ops, osmId => openOsmPopup(osmId), osmId => quickSaveOsmProspect(osmId));
@@ -1289,7 +1421,7 @@ function refreshMap() {
 
 function renderMapAccounts() {
   const list = Object.values(db.companies).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-  if (!list.length) { $('mapAccounts').innerHTML = '<div class="item"><div class="body"><p class="hint">Aucun compte.</p></div></div>'; return; }
+  if (!list.length) { $('mapAccounts').innerHTML = '<div class="item"><div class="body"><p class="hint">Aucune fiche trouvée.</p></div></div>'; return; }
   $('mapAccounts').innerHTML = list.slice(0, 50).map(c => {
     const inRoute = routeForDate(today()).some(s => s.companyId === c.id);
     return '<div class="item"><div class="body"><h3>' + esc(c.name) + '</h3><div class="meta">' + esc([c.activity, c.phone, c.zone].filter(Boolean).join(' · ')) + '</div></div><div><button class="clear" data-open-company="' + c.id + '">Fiche</button>' + (inRoute ? '<button class="soft" disabled>Dans tournée</button>' : '<button class="ink" data-add-route="' + c.id + '">Tournée</button>') + '</div></div>';
@@ -1297,6 +1429,7 @@ function renderMapAccounts() {
 }
 
 function renderRoute() {
+  $('agendaRouteCount').textContent='('+routeForDate(today()).length+')';
   const arr = routeForDate(today());
   if (!arr.length) { $('routeList').innerHTML = '<p class="hint">Aucun arrêt.</p>'; $('btnClearRoute').hidden = true; return; }
   $('btnClearRoute').hidden = false;
@@ -1336,6 +1469,7 @@ function renderCrm() {
   $('crmFilterPriority').value = prevPriority;
   $('crmFilterZone').value = prevZone;
   $('crmSearch').value = prevSearch;
+  $('crmFilterCount').textContent=[prevStatus,prevType,prevPriority,prevZone].filter(Boolean).length?'('+[prevStatus,prevType,prevPriority,prevZone].filter(Boolean).length+')':'';
   const q = prevSearch.trim().toLowerCase();
   let list = Object.values(db.companies);
   if (q) list = list.filter(c => [c.name, c.activity, c.address, c.phone, c.email].filter(Boolean).join(' ').toLowerCase().includes(q));
@@ -1344,17 +1478,17 @@ function renderCrm() {
   if (prevPriority) list = list.filter(c => c.priority === prevPriority);
   if (prevZone) list = list.filter(c => c.zone === prevZone);
   list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-  $('crmCount').textContent = list.length + ' compte' + (list.length > 1 ? 's' : '');
+  $('crmCount').textContent = list.length + ' fiche' + (list.length > 1 ? 's' : '');
   if (!list.length) { $('crmList').innerHTML = '<div class="item"><div class="body"><p class="hint">Aucun compte.</p></div></div>'; return; }
   $('crmList').innerHTML = list.map(c => {
     const dot = '<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + companyColor(c) + ';margin-right:6px"></span>';
-    return '<div class="item" data-open-company="' + c.id + '" style="cursor:pointer">'
-      + '<div class="body"><h3>' + dot + esc(c.name) + '</h3>'
-      + '<div class="meta">' + esc([STATUS_LABELS[c.status] || '', c.activity, c.zone].filter(Boolean).join(' · ')) + '</div>'
-      + (c.phone ? '<div class="meta">📞 ' + esc(c.phone) + '</div>' : '')
-      + '</div>'
+    return '<button type="button" class="item clientRow" data-open-company="' + c.id + '">'
+      + '<span class="body"><span class="clientName">' + dot + esc(c.name) + '</span>'
+      + '<span class="meta">' + esc([STATUS_LABELS[c.status] || '', c.activity, c.zone].filter(Boolean).join(' · ')) + '</span>'
+      + (c.phone ? '<span class="meta">Téléphone : ' + esc(c.phone) + '</span>' : '')
+      + '</span>'
       + (c.priority ? '<span class="badge">' + c.priority + '</span>' : '')
-      + '</div>';
+      + '<span class="clientChevron" aria-hidden="true">›</span></button>';
   }).join('');
 }
 
@@ -1473,7 +1607,7 @@ function openCompanyDialog(id) {
   const c = id ? findCompany(id) : null;
   companyGoogleId = validGoogleId(c?.googlePlaceId) ? c.googlePlaceId : '';
   renderCompanyGoogleHint();
-  $('companyTitle').textContent = id ? 'Modifier le compte' : 'Nouveau compte';
+  $('companyTitle').textContent = id ? (c?.name||'Fiche client') : 'Nouvelle fiche';
   $('companyExtra').open=false;
   $('cfName').value = c?.name || ''; $('cfCategory').value = c?.category || 'Prospect';
   $('cfStatus').value = c?.status || 'non_qualifie'; $('cfType').value = c?.type || ''; $('cfPriority').value = c?.priority || '';
@@ -1490,7 +1624,7 @@ function openCompanyDialog(id) {
   renderCompanyHistory(c);
   $('companyError').textContent = '';
   $('dlgCompany').showModal();
-  setTimeout(() => $('cfName').focus(), 50);
+  setTimeout(() => (id?$('companyClose'):$('cfName')).focus({preventScroll:!!id}), 50);
 }
 $('companyClose').onclick = () => $('dlgCompany').close();
 $('companyCancel').onclick = () => $('dlgCompany').close();
@@ -1541,6 +1675,7 @@ function openVisitDialog(id, presetCompanyId) {
   $('vfResult').value = v?.resultat || 'neutre'; $('vfNext').value = v?.nextAction || v?.action || '';
   $('vfDue').value = v?.due || ''; $('vfNotes').value = v?.notes || '';
   $('visitError').textContent = '';
+  $('visitExtra').open=false;
   $('dlgVisit').showModal();
 }
 $('visitClose').onclick = () => $('dlgVisit').close();
@@ -1578,6 +1713,7 @@ function openOppDialog(id, presetCompanyId) {
   $('ofCompetitor').value = o?.concurrent || ''; $('ofNext').value = o?.prochaineAction || '';
   $('ofObjections').value = o?.objections || '';
   $('oppError').textContent = '';
+  $('oppExtra').open=false; updateOppFields();
   $('dlgOpp').showModal();
 }
 $('oppClose').onclick = () => $('dlgOpp').close();
@@ -1767,7 +1903,7 @@ async function searchOverpass() {
           sub: [p.activity, p.distance.toFixed(1) + ' km'].filter(Boolean).join(' · '),
           address: p.address, phone: p.phone, website: p.website, activity: p.activity,
           distance: p.distance.toFixed(1) + ' km',
-          color: p.dup ? '#627782' : '#e67e22',
+          color: p.dup ? '#857a70' : '#e67e22',
           osmId: p.osmId, dup: p.dup
         }));
         window.refreshOverpassMarkers(ops, osmId => openOsmPopup(osmId), osmId => quickSaveOsmProspect(osmId));
@@ -2026,9 +2162,24 @@ $('agendaTabs').onclick = e => { const b = e.target.closest('button[data-tab]');
 
 $('fab').onclick = () => { $('fabMenu').hidden = !$('fabMenu').hidden; };
 $('fabMenu').onclick = e => { const b = e.target.closest('[data-action]'); if (!b) return; $('fabMenu').hidden = true; const a = b.dataset.action; if (a === 'new-company') openCompanyDialog(null); else if (a === 'new-visit') openVisitDialog(null, null); else if (a === 'new-opp') openOppDialog(null, null); };
-$('drawerBtn').onclick = () => $('drawer').classList.add('open');
-$('drawerClose').onclick = () => $('drawer').classList.remove('open');
-$('drawer').onclick = e => { if (e.target.id === 'drawer') $('drawer').classList.remove('open'); const nb = e.target.closest('[data-page]'); if (nb) { showPage(nb.dataset.page); $('drawer').classList.remove('open'); } };
+function openSimpleMenu(){ $('drawer').classList.add('open');$('drawerBtn').setAttribute('aria-expanded','true');$('drawerClose').focus(); }
+function closeSimpleMenu(){ $('drawer').classList.remove('open');$('drawerBtn').setAttribute('aria-expanded','false'); }
+$('drawerBtn').onclick=openSimpleMenu;
+$('desktopMenuBtn').onclick=openSimpleMenu;
+$('drawerClose').onclick=closeSimpleMenu;
+$('drawer').onclick=e=>{if(e.target.id==='drawer')closeSimpleMenu();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSimpleMenu();});
+$('goRoute').onclick=()=>{showPage('agenda');$('agendaRoute').open=true;};
+$('clearCrmFilters').onclick=()=>{for(const id of ['crmFilterStatus','crmFilterType','crmFilterPriority','crmFilterZone'])$(id).value='';renderCrm();};
+function updateOppFields(){
+ const stage=Number($('ofStage').value);
+ $('orderDateField').hidden=!(stage===8||stage===9||$('ofOrder').value);
+ $('lossReasonField').hidden=!(stage===10||$('ofLoss').value);
+}
+$('ofStage').onchange=updateOppFields;
+$('reloadApp').onclick=()=>location.reload();
+for(const formId of ['companyForm','visitForm','oppForm'])$(formId).addEventListener('invalid',e=>{const panel=e.target.closest('details');if(panel)panel.open=true;},true);
+
 
 $('pwClose').onclick = () => { $('dlgBackup').close(); if (pwResolve) { pwResolve(null); pwResolve = null; } };
 $('pwCancel').onclick = () => { $('dlgBackup').close(); if (pwResolve) { pwResolve(null); pwResolve = null; } };
@@ -2042,7 +2193,7 @@ $('pwForm').onsubmit = e => {
 };
 $('dlgBackup').addEventListener('cancel', () => { if (pwResolve) { pwResolve(null); pwResolve = null; } });
 
-// Modules personnels — Isuzu Terrain 8.1.1. Google Places en mode démonstration.
+// Modules personnels — Isuzu Terrain 8.2.0. Google Places en mode démonstration.
 function validCoords(lat,lon){return Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180;}
 function parseGPS(value){const parts=String(value||'').split(','); if(parts.length!==2||parts.some(v=>!v.trim()))return null;const [lat,lon]=parts.map(Number);return validCoords(lat,lon)?{lat,lon}:null;}
 function normalizeDb(d){
@@ -2182,8 +2333,13 @@ function renderDashboard(){
  $('dashContent').innerHTML='<div class="card"><h2>Résultats — '+esc(month)+'</h2><div class="stats">'+stat(st.unitsMonth,'Véhicules commandés')+stat(st.conversion===null?'—':Math.round(st.conversion*100)+' %','Transformation commandes/pertes')+'</div><p class="hint">Date réelle de commande exigée. '+st.undated+' commande(s) sans date réelle, exclue(s) du calcul. Le CA commandé n’est pas le CA facturé.</p><div class="grid">'+progress('Unités mois',st.unitsMonth,obj.unitsMonth)+progress('Série N',st.unitsN,obj.serieNMonth)+progress('Série F',st.unitsF,obj.serieFMonth)+progress('Unités cumul année',st.unitsYear,obj.unitsYear)+'</div></div><div class="card"><h2>Activité et alertes</h2><div class="stats">'+stat(st.visitsDoneMonth,'Visites / RDV réalisés')+stat(st.visitsPlannedMonth,'Interactions planifiées')+stat(st.newProspectsMonth,'Nouveaux prospects')+stat(st.late,'Actions en retard')+stat(st.noFollow,'Opp. qualifiées sans relance')+stat(st.deliveryLate,'Livraisons prévues en retard')+'</div><div class="grid">'+progress('Visites mois',st.visitsDoneMonth,obj.visitsMonth)+progress('Prospects mois',st.newProspectsMonth,obj.prospectsMonth)+'</div></div><div class="card"><h2>Pipeline actuel</h2><div class="stats">'+stat(fmtMAD(st.pipelineTotal),'Qualifié ouvert')+stat(fmtMAD(st.pipelineWeighted),'Pondéré ouvert')+stat(fmtMAD(st.forecasts),'Prévision pondérée du mois')+'</div><div class="tableWrap"><table><thead><tr><th>Étape</th><th>Nombre</th><th>Montant HT net</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
 }
 function renderCompanyHistory(c){
- $('companyHistory').innerHTML=c?'<h3>Actions et historique</h3><div class="actions"><button type="button" data-company-action="visit">+ Visite</button><button type="button" data-company-action="opp">+ Opportunité</button><button type="button" data-company-action="route">Tournée</button><button type="button" data-company-action="google">Google Maps</button><button type="button" data-company-action="delete" class="clear">Supprimer</button></div><h4>Opportunités</h4>'+db.opportunities.filter(o=>o.companyId===c.id).map(o=>'<div class="item"><div class="body">'+esc(o.title)+' · '+esc(STAGE_LABELS[o.stage])+'<div class="meta">'+fmtMAD(netAmount(o))+'</div></div><button type="button" data-related-opp="'+o.id+'">Ouvrir</button></div>').join('')+'<h4>Interactions</h4>'+db.visits.filter(v=>v.companyId===c.id).sort((a,b)=>(b.when||'').localeCompare(a.when||'')).map(v=>'<div class="item"><div class="body">'+esc(v.when)+' · '+esc(v.objectif||v.type)+'<div class="meta">'+esc(v.notes||v.action||'')+'</div></div><button type="button" data-related-visit="'+v.id+'">Ouvrir</button></div>').join(''):'';
+ const actions=$('companyQuickActions');actions.hidden=!c;
+ actions.innerHTML=c?'<button type="button" class="primary" data-company-action="visit">+ Visite / relance</button><button type="button" data-company-action="opp">+ Opportunité</button><button type="button" data-company-action="route">Ajouter à la tournée</button><button type="button" data-company-action="google">Google Maps ↗</button>':'';
+ if(!c){$('companyHistory').innerHTML='';return;}
+ const opps=db.opportunities.filter(o=>o.companyId===c.id),visits=db.visits.filter(v=>v.companyId===c.id).sort((a,b)=>(b.when||'').localeCompare(a.when||''));
+ $('companyHistory').innerHTML='<details class="fold companyExtra"><summary>Opportunités ('+opps.length+')</summary>'+(opps.map(o=>'<div class="item"><div class="body">'+esc(o.title)+' · '+esc(STAGE_LABELS[o.stage])+'<div class="meta">'+fmtMAD(netAmount(o))+'</div></div><button type="button" data-related-opp="'+o.id+'">Ouvrir</button></div>').join('')||'<p class="hint">Aucune opportunité.</p>')+'</details><details class="fold companyExtra"><summary>Historique ('+visits.length+')</summary>'+(visits.map(v=>'<div class="item"><div class="body">'+esc(v.when)+' · '+esc(v.objectif||v.type)+'<div class="meta">'+esc(v.notes||v.action||'')+'</div></div><button type="button" data-related-visit="'+v.id+'">Ouvrir</button></div>').join('')||'<p class="hint">Aucune interaction.</p>')+'</details><details class="fold companyExtra"><summary>Autres actions</summary><button type="button" class="clear dangerText" data-company-action="delete">Supprimer cette fiche</button></details>';
 }
+
 function openGoogleSearch(query,ask=true){if(!query.trim()){flash('Saisis un secteur, une adresse ou une entreprise.');return;}if(!ask||confirm('Ouvrir la recherche Google Maps ? Le texte saisi sera transmis à Google.'))window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query),'_blank','noopener,noreferrer');}
 $('btnGoogleSearch').onclick=()=>launchGoogle(true);
 $('pdGoogle').onclick=()=>{const choices=[...pdSelected].map(k=>OVER_SECTORS[k]?.label).filter(Boolean).join(', ');const area=pdCenter==='zone'?$('pdZone').value:pdCenter==='gps'?'près de moi':$('googleArea').value.trim();const q=prompt('Modifie le secteur et le quartier à rechercher sur Google Maps :',choices+' '+area);if(q)openGoogleSearch(q);};
@@ -2205,14 +2361,14 @@ $('dashRankExport').onclick=()=>{
  const month=$('dashMonth').value||today().slice(0,7),period=$('dashRankPeriod').value==='year'?'year':'month',r=clientRanking(month,period);
  exportCsv('Classement_clients_'+month+'_'+period+'.csv',['Rang','Client','CA HT commandé (MAD)','Part du CA (%)','Commandes','Véhicules'],r.rows.map((v,i)=>[i+1,v.name,v.ca.toFixed(2),v.share.toFixed(2),v.orders,v.units]));
 };
-$('dashPrint').onclick=()=>window.print();
-$('companyHistory').onclick=e=>{
+$('dashPrint').onclick=()=>{$('dashExtra').open=true;window.print();};
+$('companyForm').onclick=e=>{
  const a=e.target.closest('[data-company-action],[data-related-visit],[data-related-opp]');if(!a)return;
  const c=findCompany(editingCompanyId);if(!c)return;
  if(a.dataset.relatedVisit){$('dlgCompany').close();openVisitDialog(a.dataset.relatedVisit);return;}
  if(a.dataset.relatedOpp){$('dlgCompany').close();openOppDialog(a.dataset.relatedOpp);return;}
  const action=a.dataset.companyAction;
- if(action==='route'){if(withRollback(()=>addVisitToRoute(c.id,today())))flash('Ajouté à la tournée.');return;}
+ if(action==='route'){if(withRollback(()=>addVisitToRoute(c.id,today()))){renderRoute();renderMapAccounts();flash('Ajouté à la tournée.');}return;}
  if(action==='google'){if(validGoogleId(c.googlePlaceId)){openGooglePlace(c.googlePlaceId);return;}openGoogleSearch([c.name,c.address,c.city,'Maroc'].filter(Boolean).join(', '));return;}
  if(action==='delete'){if(db.visits.some(v=>v.companyId===c.id)||db.opportunities.some(o=>o.companyId===c.id)){flash('Ce compte a un historique. Supprime les interactions et opportunités concernées avant le compte.');return;}if(confirm('Supprimer ce compte et ses arrêts ?')&&withRollback(()=>{delete db.companies[c.id];for(const d in db.routes)db.routes[d]=db.routes[d].filter(s=>s.companyId!==c.id);})){$('dlgCompany').close();showPage(currentPage);}return;}
  $('dlgCompany').close();if(action==='visit')openVisitDialog(null,c.id);if(action==='opp')openOppDialog(null,c.id);
@@ -2317,7 +2473,7 @@ let googlePlaces=[], googleBusy=false, googleSearchGeneration=0;
 function validGoogleId(id){return typeof id==='string'&&id.length>0&&id.length<=512&&/^[A-Za-z0-9_-]+$/.test(id);}
 function getDemoKey(){try{return localStorage.getItem(GOOGLE_DEMO_STORAGE)||'';}catch(e){return '';}}
 function setGoogleStatus(message,error=false){$('googleStatus').textContent=message;$('googleStatus').dataset.error=error?'1':'0';}
-function updateGoogleStatus(){if(!getDemoKey()&&!googleBusy)setGoogleStatus('Configure ta clé de démonstration pour rechercher ici.');}
+function updateGoogleStatus(){const hasKey=!!getDemoKey();$('googleKeyPrompt').hidden=hasKey;if(!hasKey&&!googleBusy)setGoogleStatus('Configure ta clé de démonstration pour rechercher ici.');}
 function renderGoogleKeySettings(){
  $('googleDemoKey').value='';
  $('googleKeyStatus').textContent=getDemoKey()?'Clé de test enregistrée sur cet appareil.':'Aucune clé de test enregistrée.';
@@ -2497,7 +2653,7 @@ $('googleSavedList').onclick=e=>{
 
 (function init() {
   const isMobile = () => window.innerWidth < 780;
-  const updateLayout = () => { $('drawerBtn').style.display = isMobile() ? 'block' : 'none'; document.body.classList.toggle('mobile', isMobile()); if (!isMobile()) $('fabMenu').hidden = true; };
+  const updateLayout = () => { document.body.classList.toggle('mobile', isMobile()); if (!isMobile()) $('fabMenu').hidden = true; };
   window.addEventListener('resize', updateLayout);
   updateLayout();
   applyTheme();
@@ -2508,8 +2664,15 @@ $('googleSavedList').onclick=e=>{
   if (dbReady && !localStorage.getItem(KEY)) persist();
   updateStorageUI();
   if (migrationNotice) { const d = document.createElement('div'); d.id = 'migNotice'; d.textContent = migrationNotice; $('warning').hidden = false; $('warning').appendChild(d); }
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => { flash('Mode hors ligne non installé.'); }); });
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    let previousController=navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{
+      if(previousController&&previousController!==navigator.serviceWorker.controller)$('updateNotice').hidden=false;
+      previousController=navigator.serviceWorker.controller;
+    });
+    window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => { flash('Mode hors ligne non installé.'); }); });
+  }
   showPage('home');
 })();
 </script></body></html>
-<!-- FIN index.html 8.1.1 -->
+<!-- FIN index.html 8.2.0 -->
