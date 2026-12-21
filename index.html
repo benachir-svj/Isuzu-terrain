@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Isuzu Terrain">
-<title>Isuzu Terrain 8.0.0</title>
+<title>Isuzu Terrain 8.0.1</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314273d'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Arial' font-weight='900' font-size='30' fill='white'%3EI%3C/text%3E%3C/svg%3E">
 <style>
 :root{
@@ -216,6 +216,49 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:auto;appearance:au
 .toolTitle{margin:0 0 12px}
 @media(max-width:780px){.stat b{font-size:19px;overflow-wrap:anywhere}.pipelineBoard{grid-auto-columns:minmax(235px,80%)}.item{padding:12px 10px}.grid{gap:9px}#map{height:330px}.actions>*{max-width:100%}dialog .dlgBody{padding:12px}.grid input,.grid select{font-size:16px}#sidebar{display:none}.stats.four,.stats.five{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{#sidebar,#bottomNav,#fab,#fabMenu,#topbar,#warning,.actions,#drawer,#flash{display:none!important}#content{padding:0;max-width:none}body{background:white;color:black}.card,.stat{box-shadow:none;break-inside:avoid;background:white;color:black}table{min-width:0}.tableWrap{overflow:visible}}
+
+/* Mobile terrain : actions utiles en premier, formulaires courts, menus secondaires repliés. */
+:root{--bg:#f5f6f8;--line:#e3e6eb;--red:#c51f32;--shadow:0 2px 6px #14273d08}
+.homeIntro{display:flex;justify-content:space-between;align-items:center;margin:0 0 14px;gap:10px}
+.homeIntro h2{font-size:24px;line-height:1.2;letter-spacing:-.7px;margin:4px 0 0}
+.homeIntro .hint{text-transform:capitalize}
+.homeActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.homeActions button{min-height:52px;font-weight:700}
+.wide{width:100%;display:block;min-height:48px}
+.prospectCard{padding:18px;margin-bottom:10px}
+.prospectCard h2{font-size:21px;letter-spacing:-.5px}
+.prospectCard input{margin-top:5px;min-height:48px}
+.prospectCard label{margin:14px 0 0}
+.quickSectors{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px}
+.quickSectors button{font-size:12px;min-height:36px;border-radius:18px;padding:7px 11px}
+.secondaryNear{margin-top:8px}
+.privacyNote{margin:10px 0 0}
+.routeCard{margin-top:16px}
+.routeOptions{margin:12px 0 0}
+.fold summary{cursor:pointer;font-weight:700;font-size:14px;min-height:28px;list-style-position:outside;margin-left:12px;line-height:1.7}
+.fold[open]>summary{margin-bottom:14px}
+.fold .list{margin-top:8px}
+.companyExtra{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:14px}
+#homeGoals .stats{margin-bottom:0}
+#homeGoalDetails{margin-top:10px}
+#localMapCard{margin-top:10px}
+#page-map .list .item>div:last-child{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+@media(max-width:780px){
+ #topbar{padding:12px 15px}
+ #content{padding:15px 14px calc(86px + env(safe-area-inset-bottom))}
+ #bottomNav{padding:5px 4px calc(5px + env(safe-area-inset-bottom))}
+ #bottomNav button{min-height:50px;font-size:12px;justify-content:center;white-space:nowrap;padding:6px 2px}
+ #fab{display:none!important} #fabMenu{display:none!important}
+ #homeStats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #homeStats .stat:last-child{grid-column:1/-1}
+ .stat{padding:12px}.stat b{font-size:20px}
+ .card{padding:14px}.section{margin:18px 0 10px}
+ .prospectCard{padding:16px}.prospectCard h2{font-size:19px}
+ #page-map .grid{grid-template-columns:1fr}
+ dialog .dlgBody{padding:14px}dialog .dlgFoot{padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+ #companyForm>.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #companyForm>.grid label:has(#cfActivity),#companyForm>.grid label:has(#cfContact){grid-column:1/-1}
+}
 </style></head>
 <body class="auto-dark">
 <div id="app">
@@ -223,8 +266,8 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:auto;appearance:au
   <div class="brand"><b>ISUZU</b> Terrain</div>
   <nav aria-label="Navigation principale">
     <button data-page="home">Accueil</button>
-    <button data-page="map">Carte</button>
-    <button data-page="crm">CRM</button>
+    <button data-page="map">Prospects</button>
+    <button data-page="crm">Comptes</button>
     <button data-page="opps">Opportunités</button>
     <button data-page="agenda">Agenda</button>
   </nav>
@@ -244,7 +287,7 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:auto;appearance:au
       <h1 id="pageTitle">Accueil</h1>
     </div>
     <div class="tbRight">
-      <span class="badge" id="versionBadge">8.0.0</span>
+      <span class="badge" id="versionBadge">8.0.1</span>
       <span class="badge" id="offlineBadge" hidden>Hors ligne</span>
     </div>
   </div>
@@ -252,45 +295,60 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:auto;appearance:au
   <div id="content">
 
   <section id="page-home" data-page-content="home">
-    <div class="stats" id="homeStats"></div>
-    <div id="homeAlert" class="card"></div>
+    <div class="homeIntro"><div><span id="homeDate" class="hint"></span><h2>Ma journée terrain</h2></div><button type="button" data-page="dashboard">KPI</button></div>
+    <div class="homeActions"><button class="primary" type="button" data-page="map">Chercher un prospect</button><button id="homeNew" type="button">+ Nouveau compte</button></div>
+    <div id="homeAlert" class="card" hidden></div>
     <h2 class="section">Priorités du jour</h2>
     <div id="homePriorities" class="list"></div>
-    <h2 class="section">Objectifs</h2>
-    <div id="homeGoals" class="card"></div>
+    <h2 class="section">Performance du mois</h2>
+    <div class="stats" id="homeStats"></div>
+    <details id="homeGoalDetails" class="card fold"><summary>Mes objectifs</summary><div id="homeGoals"></div></details>
   </section>
 
   <section id="page-map" data-page-content="map" hidden>
-    <div class="searchBar">
-      <input id="searchMap" type="search" placeholder="Rechercher une adresse ou une entreprise…" autocomplete="off">
-      <button type="button" id="searchMapBtn" class="ink" style="flex:none;padding:0 14px">Rechercher</button>
-    </div>
-    <div id="searchMapResults" class="searchResults" hidden></div>
-    <p class="hint">La carte intégrée utilise OpenStreetMap. Google Maps ouvre la recherche gratuite dans son application ; seuls les résultats OSM sont importables automatiquement.</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-      <button class="primary" id="btnNewCompany">+ Nouveau compte</button>
-      <button class="ink" id="btnProspectAround">🔍 Prospects autour de moi</button>
-      <button id="btnGoogleSearch" class="ink">Google Maps : rechercher</button>
-      <button class="clear" id="btnClearOverpass" hidden>🗑 Effacer résultats OSM</button>
-    </div>
-    <div class="card" style="padding:12px">
-      <div id="map" aria-label="Carte interactive"></div>
-      <div id="mapTools"><p id="mapCount"></p><button class="clear" id="btnLocate">Ma position</button></div>
-    </div>
-    <div class="grid">
-      <div>
-        <h2 class="section" style="margin-top:12px">Mes comptes</h2>
-        <div id="mapAccounts" class="list"></div>
+    <div class="card prospectCard">
+      <h2>Rechercher sur Google Maps</h2>
+      <p class="hint">Recherche une entreprise ou un secteur, puis ajoute les prospects utiles dans ton CRM.</p>
+      <label>Entreprise ou secteur<input id="searchMap" type="search" placeholder="Ex. transporteurs, BTP…" autocomplete="off" enterkeyhint="search"></label>
+      <label>Ville ou quartier<input id="googleArea" type="text" placeholder="Ex. Aïn Sebaâ, Casablanca" autocomplete="off"></label>
+      <div class="quickSectors" id="googleSectors" aria-label="Secteurs rapides">
+        <button type="button" data-google-sector="Transport et logistique">Transport</button>
+        <button type="button" data-google-sector="Entreprises BTP">BTP</button>
+        <button type="button" data-google-sector="Grossistes et distributeurs">Distribution</button>
+        <button type="button" data-google-sector="Industrie agroalimentaire">Agroalimentaire</button>
+        <button type="button" data-google-sector="Transport frigorifique">Transport froid</button>
+        <button type="button" data-google-sector="Carrossiers industriels">Carrossiers</button>
       </div>
-      <div>
-        <h2 class="section" style="margin-top:12px">Tournée du jour</h2>
-        <div class="card" style="padding:12px">
-          <div id="routeList"></div><button id="routeGoogle" style="width:100%;margin-top:8px">Ouvrir la tournée dans Google Maps</button>
-          <button class="ink" id="btnOptimizeRoute" style="width:100%;margin-top:8px">Optimiser (OSRM)</button>
-          <button class="clear" id="btnClearRoute" style="width:100%;margin-top:6px">Vider la tournée</button>
-        </div>
-      </div>
+      <button type="button" id="searchMapBtn" class="primary wide">Rechercher sur Google Maps ↗</button>
+      <button type="button" id="btnGoogleSearch" class="wide secondaryNear">Rechercher près de moi ↗</button>
+      <p class="hint privacyNote">Ouvre Google Maps (application ou navigateur). La recherche saisie est transmise à Google.</p>
     </div>
+    <button class="wide primary" id="btnNewCompany">+ Ajouter un prospect au CRM</button>
+    <div class="card routeCard">
+      <h2>Tournée du jour</h2>
+      <div id="routeList"></div>
+      <button class="wide" id="routeGoogle">Ouvrir la tournée dans Google Maps ↗</button>
+      <details class="fold routeOptions"><summary>Options de tournée</summary>
+        <button class="wide" id="btnOptimizeRoute">Optimiser (OSRM)</button>
+        <button class="wide clear" id="btnClearRoute">Vider la tournée</button>
+      </details>
+    </div>
+    <details class="card fold"><summary>Mes comptes pour préparer la tournée</summary><div id="mapAccounts" class="list"></div></details>
+    <details id="osmTools" class="card fold">
+      <summary>Outils complémentaires OpenStreetMap</summary>
+      <p class="hint">Facultatif : seule cette source permet encore l'import automatique gratuit.</p>
+      <div class="actions">
+        <button id="btnProspectAround">Importer des prospects OSM</button>
+        <button id="searchOsmBtn">Chercher le texte saisi sur OSM</button>
+        <button id="btnClearOverpass" hidden>Effacer les résultats OSM</button>
+      </div>
+      <div id="searchMapResults" class="searchResults" hidden></div>
+      <button class="wide" id="showLocalMap" aria-expanded="false">Afficher la carte des comptes</button>
+      <div id="localMapCard" hidden>
+        <div id="map" aria-label="Carte interactive des comptes"></div>
+        <div id="mapTools"><p id="mapCount"></p><button class="clear" id="btnLocate">Ma position</button></div>
+      </div>
+    </details>
   </section>
 
   <section id="page-crm" data-page-content="crm" hidden>
@@ -453,9 +511,9 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:auto;appearance:au
 
 <nav id="bottomNav" aria-label="Navigation mobile">
   <button data-page="home">Accueil</button>
-  <button data-page="map">Carte</button>
-  <button data-page="crm">CRM</button>
-  <button data-page="opps">Opps</button>
+  <button data-page="map">Prospects</button>
+  <button data-page="crm">Comptes</button>
+  <button data-page="opps">Ventes</button>
   <button data-page="agenda">Agenda</button>
 </nav>
 
@@ -493,6 +551,14 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:auto;appearance:au
         <option value="client_inactif">Client inactif</option>
         <option value="a_reactiver">À réactiver</option>
       </select></label>
+      <label>Activité<input id="cfActivity" maxlength="80"></label>
+      <label>Téléphone<input id="cfPhone" type="tel" maxlength="30"></label>
+      <label>Interlocuteur<input id="cfContact" maxlength="100"></label>
+      <label class="full">Adresse<input id="cfAddress" maxlength="200"></label>
+      <label>Ville<input id="cfCity" maxlength="60"></label>
+      <label class="full">Notes<textarea id="cfNotes" rows="3" maxlength="500"></textarea></label>
+    </div>
+    <details class="fold companyExtra" id="companyExtra"><summary>Informations complémentaires</summary><div class="grid">
       <label>Type d'entreprise<select id="cfType">
         <option value="">Non renseigné</option>
         <option value="grand_compte">Grand compte</option>
@@ -506,10 +572,6 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:auto;appearance:au
         <option value="C">C — faible</option>
       </select></label>
       <label>Zone<select id="cfZone"></select></label>
-      <label>Activité<input id="cfActivity" maxlength="80"></label>
-      <label class="full">Adresse<input id="cfAddress" maxlength="200"></label>
-      <label>Ville<input id="cfCity" maxlength="60"></label>
-      <label>Téléphone<input id="cfPhone" type="tel" maxlength="30"></label>
       <label>E-mail<input id="cfEmail" type="email" maxlength="120"></label>
       <label>Site internet<input id="cfWebsite" type="text" inputmode="url" maxlength="200"></label>
       <label class="full">GPS (latitude, longitude)<input id="cfGps" placeholder="33.5731,-7.5898"></label>
@@ -517,7 +579,6 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:auto;appearance:au
       <label>Potentiel Série N<input id="cfPotN" type="number" min="0" step="1"></label>
       <label>Potentiel Série F<input id="cfPotF" type="number" min="0" step="1"></label>
       <label>Parc actuel<input id="cfFleet" type="number" min="0" step="1"></label>
-      <label>Interlocuteur<input id="cfContact" maxlength="100"></label>
       <label>Fonction<input id="cfRole" maxlength="100"></label>
       <label>Tél. interlocuteur<input id="cfContactPhone" type="tel" maxlength="40"></label>
       <label>Marques du parc<input id="cfBrands" maxlength="100"></label>
@@ -525,10 +586,9 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:auto;appearance:au
       <label>Financement<select id="cfFinance"><option value="">À qualifier</option><option>Cash</option><option>Leasing</option><option>Crédit-bail</option><option>Crédit</option></select></label>
       <label class="full">Critères de décision<input id="cfCriteria" maxlength="200"></label>
       <label class="full">Risques / objections<input id="cfRisk" maxlength="300"></label>
-      <label class="full">Notes<textarea id="cfNotes" rows="3" maxlength="500"></textarea></label>
       <label class="full">Tags (séparés par virgule)<input id="cfTags" maxlength="200"></label>
       <label class="full">ID OSM<input id="cfOsmId" maxlength="40"></label>
-    </div>
+    </div></details>
     <div id="companyHistory"></div>
     <p id="companyError" style="color:var(--red);font-size:13px;margin-top:8px" role="alert"></p>
   </form>
@@ -615,7 +675,7 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:auto;appearance:au
 </dialog>
 
 <dialog id="dlgProspect" style="width:min(96vw,640px)">
-  <div class="dlgHead"><h2>🔍 Prospects autour de moi</h2><button class="clear" id="prospectClose">✕</button></div>
+  <div class="dlgHead"><h2>Import de prospects OSM</h2><button class="clear" id="prospectClose">✕</button></div>
   <div class="dlgBody">
     <div style="margin-bottom:14px">
       <h3 style="font-size:13px;font-weight:700;margin-bottom:6px">Centre de recherche</h3>
@@ -640,8 +700,8 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:auto;appearance:au
       <h3 style="font-size:13px;font-weight:700;margin-bottom:6px">Secteurs</h3>
       <div class="grid" id="pdSectors" style="gap:6px"></div>
     </div>
-    <button id="pdGoogle" class="ink" style="width:100%;margin-bottom:8px">Chercher ces secteurs sur Google Maps</button>
-    <button class="primary" id="pdSearch" style="width:100%;min-height:48px;font-size:15px">Rechercher sur OpenStreetMap</button>
+    <button id="pdGoogle" type="button" class="wide" style="margin-bottom:8px">Ouvrir ces secteurs dans Google Maps ↗</button>
+    <button class="primary" id="pdSearch" style="width:100%;min-height:48px;font-size:15px">Rechercher les prospects OSM</button>
     <p id="pdStatus" style="margin-top:8px;font-size:13px;color:var(--mut)"></p>
     <div id="pdResults" style="margin-top:12px"></div>
   </div>
@@ -671,16 +731,16 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:auto;appearance:au
 <script>
 'use strict';
 
-window.ISUZU_APP_VERSION = '8.0.0';
+window.ISUZU_APP_VERSION = '8.0.1';
 window.ISUZU_EXPECTED_LEAFLET_LOADER = '2.0.0';
-window.ISUZU_EXPECTED_SW_CACHE = 'isuzu-terrain-v8.0.0';
+window.ISUZU_EXPECTED_SW_CACHE = 'isuzu-terrain-v8.0.1';
 
 const $ = id => document.getElementById(id);
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY_OLD = 'isuzu-terrain-local-3.0';
 const KEY = 'isuzu-terrain-local-v7';
 const SCHEMA = 6;
-const VERSION = '8.0.0';
+const VERSION = '8.0.1';
 
 const realDate = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Africa/Casablanca' }).format(new Date());
 const today = realDate;
@@ -699,7 +759,7 @@ function seed() {
       { id: uid(), name: 'Zone 3', centerLat: null, centerLon: null },
       { id: uid(), name: 'Zone 4', centerLat: null, centerLon: null }
     ]},
-    settings: { delayDays: 0, theme: 'auto', mapProvider: 'osm' },
+    settings: { delayDays: 0, theme: 'auto', mapProvider: 'google' },
     objectives: { unitsMonth: null, caMonth: null, unitsYear: null, caYear: null, serieNMonth: null, serieFMonth: null, prospectsMonth: null, visitsMonth: null },
     companies: {}, visits: [], opportunities: [], routes: {}, scenarios: [], catalogue: [],
     _meta: { createdAt: new Date().toISOString(), migratedFrom: null, migratedAt: null }
@@ -1047,7 +1107,7 @@ function applyTheme() {
 }
 
 let currentPage = 'home';
-const PAGE_TITLES = { home: 'Accueil', map: 'Carte', crm: 'CRM', opps: 'Opportunités', agenda: 'Agenda', dashboard: 'Tableau de bord', import: 'Import / Export', settings: 'Réglages', backup: 'Sauvegarde', tools:'TCO & financement' };
+const PAGE_TITLES = { home: 'Accueil', map: 'Prospection', crm: 'Mes comptes', opps: 'Opportunités', agenda: 'Agenda', dashboard: 'Tableau de bord', import: 'Import / Export', settings: 'Réglages', backup: 'Sauvegarde', tools:'TCO & financement' };
 
 function showPage(p) {
   if (!PAGE_TITLES[p]) return;
@@ -1069,6 +1129,7 @@ function showPage(p) {
 }
 
 function renderHome() {
+  $('homeDate').textContent=new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'Africa/Casablanca'}).format(new Date());
   const st = computeStats();
   $('homeStats').innerHTML =
     '<div class="stat red"><b>' + st.unitsMonth + '</b><span>Unités vendues ce mois</span></div>'
@@ -1081,6 +1142,7 @@ function renderHome() {
   if (lateCount) alerts.push('<div class="decision"><b>' + lateCount + ' relance(s) en retard</b> — <button class="clear" data-page="agenda">Voir</button></div>');
   const lv=st.deliveryLate;if(lv)alerts.push('<div class="decision"><b>'+lv+' livraison(s) en retard</b> — <button class="clear" data-page="opps">Voir</button></div>');
   if (devisNoAction) alerts.push('<div class="decision"><b>' + devisNoAction + ' devis sans prochaine action</b> — <button class="clear" data-page="opps">Voir</button></div>');
+  $('homeAlert').hidden=!alerts.length;
   $('homeAlert').innerHTML = alerts.length ? '<h2>⚠️ Alertes</h2>' + alerts.join('') : '<p class="hint">Aucune alerte.</p>';
   const prio = computePriorities();
   $('homePriorities').innerHTML = prio.length ? prio.map(p => {
@@ -1110,12 +1172,15 @@ function companyColor(c) {
 }
 
 function renderMap() {
+  if (!$('localMapCard').hidden) renderLocalMap();
+  renderMapAccounts();
+  renderRoute();
+}
+function renderLocalMap(){
   if (!window.isuzuMapReady || !window.isuzuMapReady()) {
     if (typeof window.initIsuzuMap === 'function') window.initIsuzuMap('map', { onReady: () => refreshMap(), onError: () => { $('mapCount').textContent = 'Carte indisponible'; } });
     else $('mapCount').textContent = 'Chargeur carte non chargé';
   } else refreshMap();
-  renderMapAccounts();
-  renderRoute();
 }
 
 function refreshMap() {
@@ -1327,6 +1392,7 @@ function openCompanyDialog(id) {
   editingCompanyId = id || null;
   const c = id ? findCompany(id) : null;
   $('companyTitle').textContent = id ? 'Modifier le compte' : 'Nouveau compte';
+  $('companyExtra').open=false;
   $('cfName').value = c?.name || ''; $('cfCategory').value = c?.category || 'Prospect';
   $('cfStatus').value = c?.status || 'non_qualifie'; $('cfType').value = c?.type || ''; $('cfPriority').value = c?.priority || '';
   $('cfZone').innerHTML = '<option value="">—</option>' + currentZoneNames().map(z => '<option value="' + esc(z) + '">' + esc(z) + '</option>').join('');
@@ -1488,7 +1554,7 @@ function getCenterCoords() {
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
     } else if (pdCenter === 'map') {
       const c = window.getIsuzuMapCenter ? window.getIsuzuMapCenter() : null;
-      if (!c) { reject(new Error('Carte non initialisée')); return; }
+      if (!c) { reject(new Error('Affiche d’abord la carte des comptes dans les outils OSM.')); return; }
       resolve({ lat: c.lat, lon: c.lon, label: 'Centre carte' });
     } else {
       const zname = $('pdZone').value;
@@ -1832,8 +1898,23 @@ $('btnClearOverpass').onclick = () => {
   flash('Résultats OSM effacés.');
 };
 
-$('searchMapBtn').onclick = searchNominatim;
-$('searchMap').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); searchNominatim(); } });
+function googleQuery(near=false){
+ const term=$('searchMap').value.trim(), area=$('googleArea').value.trim();
+ if(!term){flash('Saisis une entreprise ou un secteur.');$('searchMap').focus();return '';}
+ return [term,near?'près de moi':area].filter(Boolean).join(' ');
+}
+function launchGoogle(near=false){const q=googleQuery(near);if(q)openGoogleSearch(q,false);}
+$('searchMapBtn').onclick = ()=>launchGoogle();
+$('searchMap').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); launchGoogle(); } });
+$('googleArea').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); launchGoogle(); } });
+$('googleSectors').onclick=e=>{const btn=e.target.closest('[data-google-sector]');if(btn){$('searchMap').value=btn.dataset.googleSector;$('searchMap').focus();}};
+$('searchOsmBtn').onclick=searchNominatim;
+$('showLocalMap').onclick=()=>{
+ const c=$('localMapCard');c.hidden=!c.hidden;
+ $('showLocalMap').textContent=c.hidden?'Afficher la carte des comptes':'Masquer la carte des comptes';
+ $('showLocalMap').setAttribute('aria-expanded',String(!c.hidden));
+ if(!c.hidden)renderLocalMap();
+};
 $('searchMapResults').onclick = e => {
   const r = e.target.closest('.sr'); if (!r || !r.dataset.nomLat) return;
   editingCompanyId = null; openCompanyDialog(null);
@@ -1843,6 +1924,7 @@ $('searchMapResults').onclick = e => {
 };
 
 $('btnNewCompany').onclick = () => openCompanyDialog(null);
+$('homeNew').onclick=()=>openCompanyDialog(null);
 $('btnNewCompany2').onclick = () => openCompanyDialog(null);
 $('btnNewOpp').onclick = () => openOppDialog(null, null);
 $('btnLocate').onclick = () => {
@@ -1874,12 +1956,12 @@ $('pwForm').onsubmit = e => {
 };
 $('dlgBackup').addEventListener('cancel', () => { if (pwResolve) { pwResolve(null); pwResolve = null; } });
 
-// Modules personnels — Isuzu Terrain 8.0.0. Pas d'API Google facturable.
+// Modules personnels — Isuzu Terrain 8.0.1. Pas d'API Google facturable.
 function validCoords(lat,lon){return Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180;}
 function parseGPS(value){const parts=String(value||'').split(','); if(parts.length!==2||parts.some(v=>!v.trim()))return null;const [lat,lon]=parts.map(Number);return validCoords(lat,lon)?{lat,lon}:null;}
 function normalizeDb(d){
   const base=seed();
-  d.settings={...base.settings,...d.settings}; delete d.settings.googleApiKey; d.settings.mapProvider='osm';
+  d.settings={...base.settings,...d.settings}; delete d.settings.googleApiKey; d.settings.mapProvider='google';
   d.objectives={...base.objectives,...d.objectives}; d.version=VERSION;
   d.scenarios=Array.isArray(d.scenarios)?d.scenarios.filter(x=>x&&safeId(x.id)&&x.values&&typeof x.values==='object'):[];
   d.catalogue=Array.isArray(d.catalogue)?d.catalogue.filter(x=>x&&safeId(x.id)&&typeof x.model==='string'):[];
@@ -1969,9 +2051,9 @@ function renderDashboard(){
 function renderCompanyHistory(c){
  $('companyHistory').innerHTML=c?'<h3>Actions et historique</h3><div class="actions"><button type="button" data-company-action="visit">+ Visite</button><button type="button" data-company-action="opp">+ Opportunité</button><button type="button" data-company-action="route">Tournée</button><button type="button" data-company-action="google">Google Maps</button><button type="button" data-company-action="delete" class="clear">Supprimer</button></div><h4>Opportunités</h4>'+db.opportunities.filter(o=>o.companyId===c.id).map(o=>'<div class="item"><div class="body">'+esc(o.title)+' · '+esc(STAGE_LABELS[o.stage])+'<div class="meta">'+fmtMAD(netAmount(o))+'</div></div><button type="button" data-related-opp="'+o.id+'">Ouvrir</button></div>').join('')+'<h4>Interactions</h4>'+db.visits.filter(v=>v.companyId===c.id).sort((a,b)=>(b.when||'').localeCompare(a.when||'')).map(v=>'<div class="item"><div class="body">'+esc(v.when)+' · '+esc(v.objectif||v.type)+'<div class="meta">'+esc(v.notes||v.action||'')+'</div></div><button type="button" data-related-visit="'+v.id+'">Ouvrir</button></div>').join(''):'';
 }
-function openGoogleSearch(query){if(!query.trim()){flash('Saisis un secteur, une adresse ou une entreprise.');return;}if(confirm('Ouvrir la recherche Google Maps ? Le texte saisi sera transmis à Google.'))window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query),'_blank','noopener,noreferrer');}
-$('btnGoogleSearch').onclick=()=>{const q=$('searchMap').value.trim()||prompt('Recherche Google Maps (entreprise, secteur, quartier) :','Transport logistique Casablanca');if(q)openGoogleSearch(q);};
-$('pdGoogle').onclick=()=>{const choices=[...pdSelected].map(k=>OVER_SECTORS[k]?.label).filter(Boolean).join(', ');const area=pdCenter==='zone'?$('pdZone').value:'Casablanca';const q=prompt('Modifie le secteur et le quartier à rechercher sur Google Maps :',choices+' '+area);if(q)openGoogleSearch(q);};
+function openGoogleSearch(query,ask=true){if(!query.trim()){flash('Saisis un secteur, une adresse ou une entreprise.');return;}if(!ask||confirm('Ouvrir la recherche Google Maps ? Le texte saisi sera transmis à Google.'))window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query),'_blank','noopener,noreferrer');}
+$('btnGoogleSearch').onclick=()=>launchGoogle(true);
+$('pdGoogle').onclick=()=>{const choices=[...pdSelected].map(k=>OVER_SECTORS[k]?.label).filter(Boolean).join(', ');const area=pdCenter==='zone'?$('pdZone').value:pdCenter==='gps'?'près de moi':$('googleArea').value.trim();const q=prompt('Modifie le secteur et le quartier à rechercher sur Google Maps :',choices+' '+area);if(q)openGoogleSearch(q);};
 $('routeGoogle').onclick=()=>{
  const arr=routeForDate(today()).filter(s=>!s.done).map(s=>findCompany(s.companyId)).filter(Boolean);
  if(!arr.length){flash('Aucun arrêt à visiter.');return;}
@@ -2107,4 +2189,4 @@ function renderTools(){db.scenarios||=[];db.catalogue||=[];renderTCO();renderFin
   showPage('home');
 })();
 </script></body></html>
-<!-- FIN index.html 8.0.0 -->
+<!-- FIN index.html 8.0.1 -->

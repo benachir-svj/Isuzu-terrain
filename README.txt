@@ -1,4 +1,4 @@
-ISUZU TERRAIN — VERSION 8.0.0
+ISUZU TERRAIN — VERSION 8.0.1
 Version personnelle, sans abonnement ni clé Google Cloud.
 
 INSTALLATION / MISE À JOUR GITHUB PAGES
@@ -10,7 +10,7 @@ INSTALLATION / MISE À JOUR GITHUB PAGES
    Ne dépose ni l'archive ZIP elle-même, ni tes sauvegardes ou documents clients.
 4. Valide les modifications (Commit changes) et attends la fin du déploiement GitHub Pages.
 5. Ouvre le même lien qu'avant dans Safari, en ligne. Ferme puis rouvre le raccourci si la
-   version 8.0.0 n'apparaît pas immédiatement. Ne vide pas les données du site.
+   version 8.0.1 n'apparaît pas immédiatement. Ne vide pas les données du site.
 6. Vérifie les comptes, visites, opportunités et tournées. Une migration v5 -> v6 est prévue
    (clé v7 conservée pour les versions 7.x). En cas d'anomalie, ne saisis pas de nouvelles
    données et restaure seulement après avoir protégé les sauvegardes anciennes.
@@ -18,7 +18,9 @@ INSTALLATION / MISE À JOUR GITHUB PAGES
 FONCTIONS
 - Portefeuille personnel et zones : coordonnées, interlocuteur, parc, besoins, statut, priorité.
 - Carte Leaflet/OSM, GPS, Overpass, sélection et dédoublonnage des prospects.
-- Google Maps via liens universels gratuits : recherche, fiche et itinéraire externe.
+- Google Maps par défaut : onglet Prospects, recherches par secteur/zone ou près de moi,
+  ouverture dans Google Maps et ajout manuel au CRM.
+  Carte des comptes et import OSM restent accessibles dans Outils complémentaires.
   Aucun Google Places automatique ni Google Maps intégré. Google Maps ne fournit pas
   automatiquement les contacts au CRM dans cette version sans API.
 - Visites, appels, RDV, relances et historique ; tournée du jour, optimisation OSRM publique.
