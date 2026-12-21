@@ -3,13 +3,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#272421">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://tile.openstreetmap.org https://maps.gstatic.com https://maps.googleapis.com https://*.googleusercontent.com data: blob:; script-src 'self' 'unsafe-inline' https://unpkg.com https://maps.googleapis.com https://maps.gstatic.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; connect-src https://nominatim.openstreetmap.org https://router.project-osrm.org https://overpass-api.de https://overpass.kumi.systems https://*.googleapis.com https://*.gstatic.com https://*.google.com; font-src https://fonts.gstatic.com; manifest-src 'self' blob:; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://tile.openstreetmap.org https://maps.gstatic.com https://maps.googleapis.com https://*.googleusercontent.com data: blob:; script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline' https://unpkg.com https://maps.googleapis.com https://maps.gstatic.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; connect-src 'self' blob: https://nominatim.openstreetmap.org https://router.project-osrm.org https://overpass-api.de https://overpass.kumi.systems https://*.googleapis.com https://*.gstatic.com https://*.google.com; font-src https://fonts.gstatic.com; manifest-src 'self' blob:; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Field Prospecting">
-<title>Field Prospecting 8.2.6</title>
+<title>Field Prospecting 2.5.1</title>
 <link rel="icon" href="icon-192.png">
 <style>
 :root{
@@ -549,6 +549,14 @@ dialog .dlgBody{min-height:0;min-width:0;flex:1 1 auto}
  body.fpTyping #directoryFP .hint{display:none}
  body.fpTyping #dlgCompany .dlgFoot{padding-bottom:6px}
 }
+#importFP{margin:12px 0 16px;padding:0;border:none}
+#importFP summary{font-size:14px;font-weight:650;color:var(--ink);padding:10px 0;cursor:pointer}
+.importChoice{display:grid;grid-template-columns:1.55fr 1fr;gap:8px;margin:0 0 10px}
+.importChoice button{font-size:14px;padding:8px 4px;min-height:46px}
+#readStatus:not(:empty){margin-top:10px;font-size:14px}
+body.fpTyping #importFP .hint{display:none}
+#directoryText{width:100%;resize:vertical}
+#fpImportHint{font-size:13px;color:var(--mut);margin-top:0}
 </style></head>
 <body class="auto-dark">
 <div id="app">
@@ -570,7 +578,7 @@ dialog .dlgBody{min-height:0;min-width:0;flex:1 1 auto}
       <h1 id="pageTitle">Accueil</h1>
     </div>
     <div class="tbRight"><button class="menuButton" id="drawerBtn" type="button" aria-label="Ouvrir le menu" aria-expanded="false">Menu</button>
-      <span class="badge" id="versionBadge">8.2.6</span>
+      <span class="badge" id="versionBadge">2.5.1</span>
       <span class="badge" id="offlineBadge" hidden>Hors ligne</span>
     </div>
   </div>
@@ -612,10 +620,19 @@ dialog .dlgBody{min-height:0;min-width:0;flex:1 1 auto}
 <button type="button" id="srcTel" aria-pressed="false">Télécontact</button>
 <button type="button" id="srcInfo" aria-pressed="false">DirectInfo</button>
 </div>
-<div id="directoryFP" hidden>
-<a class="goDir" id="openDir" target="_blank" rel="noopener noreferrer"></a>
-<p class="hint">Copie les coordonnées sur le site, puis colle-les ici.</p>
-<label>Coordonnées à coller<textarea id="directoryText" rows="5" placeholder="Nom, activité, adresse, téléphone…"></textarea></label><label hidden>Source<select id="directorySource"><option>Télécontact</option><option>DirectInfo</option><option>Autre</option></select></label><button id="directoryImport" class="primary wide">Analyser et préremplir</button><p class="hint">Vérifie les champs et les droits de réutilisation avant validation.</p></div><div id="mapsFP">
+<div id="directoryFP" hidden><a class="goDir" id="openDir" target="_blank" rel="noopener noreferrer"></a></div>
+<details id="importFP" class="fold">
+<summary>Importer un prospect</summary>
+<div class="importChoice">
+<button id="pasteImport" type="button">Coller et analyser</button>
+<button id="readImage" type="button">Capture</button>
+</div>
+<input type="file" id="captureFile" hidden accept="image/png,image/jpeg,image/webp,image/heic,image/heif">
+<textarea id="directoryText" rows="4" aria-label="Lien ou coordonnées" placeholder="Colle le lien ou le texte d’une fiche…"></textarea>
+<button id="directoryImport" type="button" class="primary wide">Analyser et préremplir</button>
+<div id="readStatus" role="status"></div>
+<p class="hint">Un lien fournit seulement les éléments présents dans son adresse. Utilise une capture ou du texte que tu peux réutiliser.</p>
+</details><div id="mapsFP">
       <label>Entreprise ou secteur<input id="searchMap" type="search" placeholder="Ex. transporteurs, BTP…" autocomplete="off" enterkeyhint="search"></label>
       <label>Ville ou quartier<input id="googleArea" type="text" placeholder="Ex. Aïn Sebaâ, Casablanca" value="Casablanca" autocomplete="off"></label>
 
@@ -866,7 +883,7 @@ dialog .dlgBody{min-height:0;min-width:0;flex:1 1 auto}
 <dialog id="dlgCompany" aria-labelledby="companyTitle">
   <div class="dlgHead"><h2 id="companyTitle">Nouveau compte</h2><button class="clear" id="companyClose" aria-label="Fermer la fiche">✕</button></div>
   <form id="companyForm" class="dlgBody" autocomplete="off">
-    <p id="googleLinkedHint" class="hint" hidden></p>
+    <p id="fpImportHint" hidden></p><p id="googleLinkedHint" class="hint" hidden></p>
     <p id="fpNext" hidden></p><div id="companyQuickActions" class="companyQuickActions" hidden></div>
     <div class="grid quickFields"><label class="full">Nom ou entreprise<input id="cfName" required maxlength="120"></label>
 <label>Type<select id="cfCategory"><option value="Prospect">Prospect</option><option value="Client">Client</option></select></label>
@@ -1045,16 +1062,16 @@ dialog .dlgBody{min-height:0;min-width:0;flex:1 1 auto}
 <script>
 'use strict';
 
-window.ISUZU_APP_VERSION = '8.2.6';
+window.ISUZU_APP_VERSION = '2.5.1';
 window.ISUZU_EXPECTED_LEAFLET_LOADER = '2.0.0';
-window.ISUZU_EXPECTED_SW_CACHE = 'isuzu-terrain-v8.2.6';
+window.ISUZU_EXPECTED_SW_CACHE = 'isuzu-terrain-v2.5.1';
 
 const $ = id => document.getElementById(id);
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY_OLD = 'isuzu-terrain-local-3.0';
 const KEY = 'isuzu-terrain-local-v7';
 const SCHEMA = 6;
-const VERSION = '8.2.6';
+const VERSION = '2.5.1';
 
 const realDate = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Africa/Casablanca' }).format(new Date());
 const today = realDate;
@@ -1716,6 +1733,7 @@ let editingCompanyId = null;
 let companyGoogleId = '';
 function openCompanyDialog(id) {
   if(id&&!findCompany(id)){flash('Compte introuvable.');return;}
+  $('fpImportHint').hidden=true;
   editingCompanyId = id || null;
   const c = id ? findCompany(id) : null;
   companyGoogleId = validGoogleId(c?.googlePlaceId) ? c.googlePlaceId : '';
@@ -1763,6 +1781,7 @@ $('companyForm').onsubmit = e => {
   if(!c && data.osmId && Object.values(db.companies).some(x=>x.osmId===data.osmId)){ $('companyError').textContent='Ce prospect OSM existe déjà.';return;}
   data.contactPerson=$('cfContact').value.trim(); data.contactRole=$('cfRole').value.trim(); data.contactPhone=$('cfContactPhone').value.trim();
   if (saveCompany(data)) {
+    if(!$('fpImportHint').hidden){$('directoryText').value='';directoryDrafts[sourceIndex]='';importNote('');}
     $('dlgCompany').close(); flash('Compte enregistré.');
     if (currentPage === 'crm') renderCrm();
     else if (currentPage === 'map') { refreshMap(); renderMapAccounts(); }
@@ -2300,7 +2319,7 @@ $('pwForm').onsubmit = e => {
 };
 $('dlgBackup').addEventListener('cancel', () => { if (pwResolve) { pwResolve(null); pwResolve = null; } });
 
-// Modules personnels — Field Prospecting 8.2.6. Google Places en mode démonstration.
+// Modules personnels — Field Prospecting 2.5.1. Google Places en mode démonstration.
 function validCoords(lat,lon){return Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180;}
 function parseGPS(value){const parts=String(value||'').split(','); if(parts.length!==2||parts.some(v=>!v.trim()))return null;const [lat,lon]=parts.map(Number);return validCoords(lat,lon)?{lat,lon}:null;}
 function normalizeDb(d){
@@ -2772,31 +2791,140 @@ const directoryTabs=[
 const directoryDrafts={};
 let sourceIndex=0;
 function chooseDirectory(i){
- if(sourceIndex)directoryDrafts[sourceIndex]=$('directoryText').value;
+ directoryDrafts[sourceIndex]=$('directoryText').value;
  sourceIndex=i;
  directoryTabs.forEach(([id],j)=>$(id).setAttribute('aria-pressed',String(i===j)));
  $('mapsFP').hidden=i!==0;
  $('directoryFP').hidden=i===0;
+ $('importFP').open=i!==0;
+ $('directoryText').value=directoryDrafts[i]||'';
+ if(!readingImage)importNote('');
  if(i){
   const [,name,url]=directoryTabs[i];
-  $('directorySource').value=name;
-  $('directoryText').value=directoryDrafts[i]||'';
+  
+
   $('openDir').href=url;
   $('openDir').textContent='Ouvrir '+name+' ↗';
  }
 }
 directoryTabs.forEach(([id],i)=>$(id).onclick=()=>chooseDirectory(i));
+function decodeSource(value){
+ let u;
+ try{u=new URL(/^www\./i.test(value)?'https://'+value:value)}catch{return null}
+ if(!['https:','http:'].includes(u.protocol)||u.username||u.password)return null;
+ const host=u.hostname.toLowerCase().replace(/^www\./,'');
+ const tel=host==='telecontact.ma',direct=host==='directinfo.ma';
+ const info={source:tel?'Télécontact':direct?'DirectInfo':'Site internet'};
+ if(!tel&&!direct)return {...info,website:u.origin};
+ const clean=x=>{try{return decodeURIComponent(x).replace(/\.php$/i,'').replace(/[-_+]+/g,' ').replace(/\s+/g,' ').trim().replace(/(^|\s)\p{L}/gu,c=>c.toUpperCase()).slice(0,120)}catch{return ''}};
+ const hit=tel&&u.pathname.match(/^\/annonceur\/([^/]+)\/(\d+)\/([^/]+)\/?$/i);
+ if(hit){
+  info.name=clean(hit[1]);info.city=clean(hit[3]);info.ref='https://www.telecontact.ma'+u.pathname;
+ }else{
+  for(const [key,val] of u.searchParams){
+   if(/^(raisonSociale|denomination|entreprise|nom)$/i.test(key))info.name=clean(val);
+   if(/^ville$/i.test(key))info.city=clean(val);
+  }
+ }
+ return info;
+}
 function parseDirectoryBlock(raw){
- const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean), out={};
- const labels={name:/^(?:raison sociale|entreprise|société|nom)\s*[:：]\s*/i,activity:/^(?:activité|secteur)\s*[:：]\s*/i,address:/^adresse\s*[:：]\s*/i,city:/^ville\s*[:：]\s*/i};
- for(const line of lines)for(const [k,r] of Object.entries(labels))if(r.test(line))out[k]=line.replace(r,'').trim();
- out.email=raw.match(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i)?.[0]||'';
- out.website=raw.match(/(?:https?:\/\/|www\.)[^\s<>]+/i)?.[0]||'';
- out.phone=raw.match(/(?:\+212|00212|0)[\s().-]*[5-8](?:[\s().-]*\d){8}\b/)?.[0]||'';
- if(!out.name)out.name=lines.find(l=>!Object.values(labels).some(r=>r.test(l))&&!/^(?:tél|fax|email|site|contact|www\.|https?:)/i.test(l)&&!l.includes('@')&&!/^\+?\d/.test(l))||'';
+ const lines=raw.split(/[\r\n]+/).map(x=>x.trim()).filter(Boolean);
+ const out={},links=raw.match(/(?:https?:\/\/|www\.)[^\s<>]+/ig)||[];
+ for(const link of links){
+  const entry=decodeSource(link.replace(/[.,;)]+$/,''));
+  if(!entry)continue;
+  if(entry.website){if(!out.website)out.website=entry.website}
+  else Object.assign(out,entry);
+ }
+ const labels={name:/^(?:raison sociale|entreprise|soci[eé]t[eé]|nom|d[eé]nomination)\s*[:：]\s*/i,activity:/^(?:activit[eé]|secteur)\s*[:：]\s*/i,address:/^adresse\s*[:：]\s*/i,city:/^ville\s*[:：]\s*/i,contact:/^(?:contact|interlocuteur)\s*[:：]\s*/i};
+ for(const line of lines)for(const [k,r] of Object.entries(labels))if(r.test(line)&&line.replace(r,'').trim())out[k]=line.replace(r,'').trim();
+ const plain=raw.replace(/(?:https?:\/\/|www\.)[^\s<>]+/ig,'');
+ out.email=plain.match(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i)?.[0]||'';
+ out.phone=plain.match(/(?:^|[^\d])((?:\+212|00212|0)[ ().-]*[5-8](?:[ ().-]*\d){8})(?!\d)/)?.[1]||'';
+ const items=lines.filter(l=>!Object.values(labels).some(r=>r.test(l))&&!/^(?:t[eé]l|fax|e-?mail|site |contact|www\.|https?:|avis\b|ajouter un avis|afficher le|partager|retour|ouvrir |prospects menu|sur le site|ici pour|colle le bloc|vérifie les champs|dernière mise|recherche|accueil |se connecter|menu$)/i.test(l)&&!l.includes('@')&&!/^\+?\d/.test(l)&&/\p{L}{2}/u.test(l));
+ if(!out.name)out.name=items.find((l,i)=>l===items[i+1])||items[0]||'';
+ if(!out.address)out.address=lines.find(l=>/^(?:\d{1,5}[ ,.-]+)?(?:bd\.?|boulevard|rue|av\.?|avenue|lotissement|route|zone industrielle|quartier)\s/i.test(l))||'';
  return out;
 }
-$('directoryImport').onclick=()=>{const raw=$('directoryText').value.trim();if(!raw){flash('Colle les coordonnées de l’entreprise.');return;}const d=parseDirectoryBlock(raw);openCompanyDialog(null);for(const [k,id] of Object.entries({name:'cfName',activity:'cfActivity',address:'cfAddress',city:'cfCity',phone:'cfPhone',email:'cfEmail',website:'cfWebsite'}))$(id).value=d[k]||'';$('cfNotes').value='Source : '+$('directorySource').value;$('companyExtra').open=!!(d.city||d.email||d.website);};
+let readingImage=false;
+function importNote(t){$('readStatus').textContent=t;}
+function prefillImport(){
+ const raw=$('directoryText').value.trim();
+ if(!raw){importNote('Colle un lien, du texte ou choisis une capture.');return;}
+ const d=parseDirectoryBlock(raw),urlOnly=/^(?:https?:\/\/|www\.)\S+$/i.test(raw);
+ if(urlOnly&&!decodeSource(raw)){importNote('Lien invalide. Vérifie l’adresse ou colle le texte de la fiche.');return}
+ openCompanyDialog(null);
+ for(const [k,id] of Object.entries({name:'cfName',activity:'cfActivity',address:'cfAddress',city:'cfCity',phone:'cfPhone',email:'cfEmail',website:'cfWebsite',contact:'cfContact'})){
+   const el=$(id);el.value=String(d[k]||'').slice(0,el.maxLength>0?el.maxLength:200);
+ }
+ const src=d.source||(sourceIndex?directoryTabs[sourceIndex][1]:'');
+ $('cfNotes').value=src?'Source : '+src+(d.ref?'\n'+d.ref:''):'';
+ $('companyExtra').open=!!(d.city||d.email||d.website);
+ $('fpImportHint').hidden=false;
+ $('fpImportHint').textContent=urlOnly?(d.name?'Seules les informations lisibles dans le lien sont proposées. Vérifie-les.':'Ce lien ne contient pas de nom exploitable. Complète la fiche ou colle le texte de la page.'):'Vérifie les champs détectés avant d’enregistrer.';
+}
+$('directoryImport').onclick=prefillImport;
+function loadReader(){
+ if(window.Tesseract)return Promise.resolve(window.Tesseract);
+ return new Promise((ok,fail)=>{
+  const tag=document.createElement('script');tag.src='./tesseract.min.js';
+  tag.onload=()=>window.Tesseract?ok(window.Tesseract):fail(Error());tag.onerror=()=>{tag.remove();fail(Error())};
+  document.head.appendChild(tag);
+ });
+}
+async function readScreenshot(file){
+ if(!file||readingImage)return;
+ if(!/^image\/(png|jpe?g|webp|heic|heif)$/i.test(file.type)||file.size>16*1024*1024){importNote('Choisis une capture de moins de 16 Mo, de préférence PNG ou JPEG.');return}
+ if($('directoryText').value.trim()&&!confirm('Remplacer le texte actuel par celui de la capture ?'))return;
+ const origin=sourceIndex;
+ let w,temp,timer,expired=false;
+ readingImage=true;
+ for(const id of ['directoryImport','readImage','pasteImport','directoryText'])$(id).disabled=true;
+ importNote('Lecture de la capture sur cet appareil…');
+ try{
+  const result=await Promise.race([new Promise((_,fail)=>timer=setTimeout(()=>{expired=true;fail(Error())},90000)),(async()=>{
+    temp=URL.createObjectURL(file);
+    const img=new Image();img.src=temp;await img.decode();
+    const canvas=document.createElement('canvas'),factor=Math.min(1,2400/Math.max(img.naturalWidth,img.naturalHeight));
+    canvas.width=Math.round(img.naturalWidth*factor);canvas.height=Math.round(img.naturalHeight*factor);
+    const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    const lib=await loadReader(),base=new URL('./',location.href).href;
+    w=await lib.createWorker('eng',1,{workerBlobURL:false,workerPath:base+'worker.min.js',corePath:base+'tesseract-core-lstm.js',langPath:base.slice(0,-1),gzip:false,cacheMethod:'none',errorHandler:()=>{}});
+    if(expired){w.terminate();return ''}
+    return (await w.recognize(canvas)).data.text.trim();
+  })()]);
+  if(!result){importNote('Aucun texte lisible. Recadre la capture ou colle le texte.');return}
+  directoryDrafts[origin]=result;
+  if(sourceIndex!==origin){importNote('Texte disponible dans l’onglet de départ.');return}
+  $('directoryText').value=result;importNote('Capture analysée. Vérifie le texte détecté.');
+  if(currentPage==='map'&&!document.querySelector('dialog[open]')?.open)prefillImport();
+ }catch{importNote('Lecture impossible. Vérifie les fichiers de la mise à jour ou colle le texte reconnu par ton iPhone.')}
+ finally{clearTimeout(timer);if(w)w.terminate();if(temp)URL.revokeObjectURL(temp);readingImage=false;
+ for(const id of ['directoryImport','readImage','pasteImport','directoryText'])$(id).disabled=false;
+ $('captureFile').value='';}
+}
+$('readImage').onclick=()=>$('captureFile').click();
+$('captureFile').onchange=e=>readScreenshot(e.target.files[0]);
+$('directoryText').onpaste=e=>{const img=e.clipboardData?.files?.[0];if(img?.type.startsWith('image/')){e.preventDefault();readScreenshot(img)}};
+$('pasteImport').onclick=async()=>{
+ try{
+  let text='';
+  if(navigator.clipboard?.read){
+   const items=await navigator.clipboard.read();
+   for(const item of items){
+    const type=item.types.find(t=>/^image\/(png|jpeg|webp)$/i.test(t));
+    if(type)return readScreenshot(await item.getType(type));
+    if(item.types.includes('text/plain'))text=await (await item.getType('text/plain')).text();
+    else if(item.types.includes('text/uri-list'))text=await (await item.getType('text/uri-list')).text();
+    if(text)break;
+   }
+  }else text=await navigator.clipboard.readText();
+  if(!text.trim())throw Error();
+  $('directoryText').value=text;prefillImport();
+ }catch{$('directoryText').focus();importNote('Appui long dans la zone, puis Coller. Pour une image, touche Capture.')}
+};
+
 let fieldMap=null,fieldMarkers=[],fieldUser=null,fieldWatch=null,fieldGeneration=0,fieldBusy=false;
 function fieldStatus(t){$('fieldMapStatus').textContent=t;}
 let gpsEpoch=0, mapEpoch=0, gpsPending=false, gpsDeadline, lastGPS=null;
@@ -2964,4 +3092,4 @@ function selectFieldPlace(place){const box=$('fieldSelection');box.innerHTML='<h
   showPage('home');
 })();
 </script></body></html>
-<!-- FIN index.html 8.2.6 -->
+<!-- FIN index.html 2.5.1 -->

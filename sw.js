@@ -1,6 +1,7 @@
 // Cache cohérent de l'application. Aucun appel de prospection, donnée client ou tuile mis en cache.
-const APP_VERSION='8.2.6';
-const CACHE_NAME='isuzu-terrain-v8.2.6';
+const APP_VERSION='2.5.1';
+const CACHE_NAME='isuzu-terrain-v2.5.1';
+const READER=['tesseract.min.js','worker.min.js','tesseract-core-lstm.js','tesseract-core-lstm.wasm','eng.traineddata'];
 const SHELL=['./','./index.html','./leaflet-loader.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const responses=await Promise.all(SHELL.map(async path=>{const r=await fetch(path,{cache:'reload'});if(!r.ok)throw Error('Préchargement '+path);return r;}));
@@ -12,6 +13,15 @@ self.addEventListener('fetch',e=>{
  const r=e.request,u=new URL(r.url),scope=new URL(self.registration.scope);
  if(r.method!=='GET'||u.origin!==scope.origin||!u.pathname.startsWith(scope.pathname))return;
  const relative=u.pathname.slice(scope.pathname.length);
+ if(READER.includes(relative)){
+   e.respondWith((async()=>{
+    const c=await caches.open(CACHE_NAME),cached=await c.match(r);
+    if(cached)return cached;
+    const res=await fetch(r);
+    if(res.ok&&!res.headers.get('Content-Type')?.includes('text/html'))await c.put(r,res.clone()).catch(()=>{});
+    return res;
+   })());return;
+ }
  if(!['','index.html','leaflet-loader.js','manifest.webmanifest','icon-192.png','icon-512.png'].includes(relative))return;
  e.respondWith((async()=>{const c=await caches.open(CACHE_NAME);const path=relative?'./'+relative:'./index.html';return await c.match(path)||fetch(r);})());
 });
