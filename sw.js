@@ -1,5 +1,5 @@
-const CACHE_NAME = 'isuzu-terrain-v6.1.2';
-const APP_VERSION = '6.1.2';
+const CACHE_NAME = 'isuzu-terrain-v6.2.1';
+const APP_VERSION = '6.2.1';
 const SHELL = ['./','./index.html','./leaflet-loader.js'];
 self.addEventListener('install', e => e.waitUntil((async()=>{
   const responses = await Promise.all(SHELL.map(async path=>{const r=await fetch(path,{cache:'reload'});if(!r.ok)throw Error('Préchargement '+path);return r;}));
