@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Field Prospecting">
-<title>Field Prospecting 8.2.1</title>
+<title>Field Prospecting 8.2.2</title>
 <link rel="icon" href="icon-192.png">
 <style>
 :root{
@@ -438,6 +438,36 @@ body.dark #drawer .panel button:hover,body.auto-dark #drawer .panel button:hover
 @media print{#dashExtra{display:block}.menuButton,.sideBottom,.updateNotice{display:none!important}}
 
 #sidebar{background:#b7202d!important;border-color:#921923!important}#sidebar nav button,#sidebar .brand span,#sidebar .sideMenuBtn{color:#fff!important}#sidebar nav button.active{background:#80151e!important}#sidebar .brand{align-items:center;gap:9px}#sidebar .brand img{width:42px;height:42px;border-radius:8px}#sidebar .brand span{font-size:16px;font-weight:750}#topbar{padding-top:calc(11px + env(safe-area-inset-top,0px))}#drawer .panel{padding-top:env(safe-area-inset-top,0px)}#fieldSelection{margin-top:12px}#fieldMapCanvas{background:var(--input-bg)}@media(max-width:780px){#topbar{padding-top:calc(10px + env(safe-area-inset-top,0px))}.mobileBrand{width:32px;height:32px;border-radius:6px;object-fit:contain}#bottomNav button{font-size:11px;min-width:0;padding-inline:3px}}
+ 
+/* Cadre mobile stable. Seul le contenu central fait défiler les pages. */
+@media screen and (max-width:780px), screen and (pointer:coarse) and (max-height:540px) and (max-width:980px){
+ html,body{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-behavior:none}
+ body{position:fixed;inset:0;display:flex;flex-direction:column;height:100vh;height:100dvh;height:var(--visible-height,100dvh);top:var(--visible-top,0px);bottom:auto}
+ #app,#main{min-height:0;min-width:0;width:100%;flex:1 1 0%;overflow:hidden}
+ #sidebar{display:none}
+ #topbar,#warning,#updateNotice,#bottomNav{position:relative;inset:auto;flex:none;width:100%}
+ #topbar,#content,#bottomNav{padding-left:calc(13px + env(safe-area-inset-left,0px));padding-right:calc(13px + env(safe-area-inset-right,0px))}
+ #topbar{padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:10px}
+ #topbar .tbLeft,#topbar h1{min-width:0}
+ #topbar h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #topbar .tbRight,.mobileBrand{flex:none}
+ .mobileBrand{display:block;width:32px;height:32px;border-radius:6px}
+ #content{min-height:0;min-width:0;max-width:100%;flex:1 1 0%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;padding-block:15px 22px;scroll-padding-block:12px}
+ #content section,.card,.grid>*,.actions>*,.item .body,#fieldMapCanvas{min-width:0;max-width:100%}
+ #content .item .body,#fieldSelection,.gPlace{overflow-wrap:anywhere}
+ #bottomNav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:5px calc(5px + env(safe-area-inset-right,0px)) calc(7px + env(safe-area-inset-bottom,0px)) calc(5px + env(safe-area-inset-left,0px))}
+ #bottomNav button{min-width:0;white-space:nowrap;font-size:clamp(10px,3.1vw,12px);padding-inline:0;justify-content:center}
+ #bottomNav button.active:before{display:none}
+ body input:not([type=checkbox]):not([type=radio]),body textarea,body select{font-size:16px!important;min-width:0}
+ #drawer .panel{padding-block:calc(14px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-bottom,0px))}
+ #content,#drawer .panel,.dlgBody,.tableWrap,.pipelineBoard{scrollbar-width:none}
+ #content::-webkit-scrollbar,#drawer .panel::-webkit-scrollbar,.dlgBody::-webkit-scrollbar,.tableWrap::-webkit-scrollbar,.pipelineBoard::-webkit-scrollbar{display:none;width:0;height:0}
+}
+@media screen and (max-height:540px) and (pointer:coarse){
+ #topbar{padding-block:calc(3px + env(safe-area-inset-top,0px)) 3px}
+ #bottomNav button{min-height:40px}
+ #bottomNav{padding-block:2px calc(2px + env(safe-area-inset-bottom,0px))}
+}
 </style></head>
 <body class="auto-dark">
 <div id="app">
@@ -459,7 +489,7 @@ body.dark #drawer .panel button:hover,body.auto-dark #drawer .panel button:hover
       <h1 id="pageTitle">Accueil</h1>
     </div>
     <div class="tbRight"><button class="menuButton" id="drawerBtn" type="button" aria-label="Ouvrir le menu" aria-expanded="false">Menu</button>
-      <span class="badge" id="versionBadge">8.2.1</span>
+      <span class="badge" id="versionBadge">8.2.2</span>
       <span class="badge" id="offlineBadge" hidden>Hors ligne</span>
     </div>
   </div>
@@ -935,16 +965,16 @@ body.dark #drawer .panel button:hover,body.auto-dark #drawer .panel button:hover
 <script>
 'use strict';
 
-window.ISUZU_APP_VERSION = '8.2.1';
+window.ISUZU_APP_VERSION = '8.2.2';
 window.ISUZU_EXPECTED_LEAFLET_LOADER = '2.0.0';
-window.ISUZU_EXPECTED_SW_CACHE = 'isuzu-terrain-v8.2.1';
+window.ISUZU_EXPECTED_SW_CACHE = 'isuzu-terrain-v8.2.2';
 
 const $ = id => document.getElementById(id);
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY_OLD = 'isuzu-terrain-local-3.0';
 const KEY = 'isuzu-terrain-local-v7';
 const SCHEMA = 6;
-const VERSION = '8.2.1';
+const VERSION = '8.2.2';
 
 const realDate = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Africa/Casablanca' }).format(new Date());
 const today = realDate;
@@ -1333,6 +1363,7 @@ function showPage(p) {
   else if (p === 'settings') renderSettings();
   else if (p === 'backup') updateStorageUI();
   else if(p==='tools') renderTools();
+  $('content').scrollTop=0;
   window.scrollTo(0, 0);
 }
 
@@ -2193,7 +2224,7 @@ $('pwForm').onsubmit = e => {
 };
 $('dlgBackup').addEventListener('cancel', () => { if (pwResolve) { pwResolve(null); pwResolve = null; } });
 
-// Modules personnels — Field Prospecting 8.2.1. Google Places en mode démonstration.
+// Modules personnels — Field Prospecting 8.2.2. Google Places en mode démonstration.
 function validCoords(lat,lon){return Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180;}
 function parseGPS(value){const parts=String(value||'').split(','); if(parts.length!==2||parts.some(v=>!v.trim()))return null;const [lat,lon]=parts.map(Number);return validCoords(lat,lon)?{lat,lon}:null;}
 function normalizeDb(d){
@@ -2673,6 +2704,16 @@ $('fieldSearch').onclick=async()=>{if(fieldBusy)return;const term=$('fieldMapQue
 $('fieldMapQuery').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('fieldSearch').click();}});
 function selectFieldPlace(place){const box=$('fieldSelection');box.innerHTML='<h3>'+esc(place.displayName||'Entreprise')+'</h3><p>'+esc(place.formattedAddress||'')+'</p><div id="fieldDetails"></div><div class="actions"><button id="fieldDetailBtn">Coordonnées</button><button id="fieldProspect" class="primary">+ Prospect</button><button id="fieldClient">+ Client</button><button id="fieldExternal">Maps ↗</button></div><p class="hint">Google Maps · Référence enregistrable, coordonnées à confirmer auprès d’une source autorisée.</p>';$('fieldDetailBtn').onclick=()=>googleDetails(place.id,'fieldDetails',$('fieldDetailBtn'),place);$('fieldExternal').onclick=()=>openGooglePlace(place.id);for(const [id,cat] of [['fieldProspect','Prospect'],['fieldClient','Client']])$(id).onclick=()=>{const exists=googleCompany(place.id);connectGoogleCompany(place.id);if(!exists){$('cfCategory').value=cat;$('cfStatus').value=cat==='Client'?'client_actif':'non_qualifie';$('googleLinkedHint').textContent='Référence Google associée. '+(place.displayName||'')+' — '+(place.formattedAddress||'')+'. Saisis les données confirmées indépendamment avant enregistrement.';}};}
 
+(function followKeyboard(){
+ const v=window.visualViewport;
+ if(!v)return;
+ function fit(){
+  if(v.scale!==1)return;
+  document.body.style.setProperty('--visible-height',v.height+'px');
+  document.body.style.setProperty('--visible-top',v.offsetTop+'px');
+ }
+ v.addEventListener('resize',fit);v.addEventListener('scroll',fit);fit();
+})();
 (function init() {
   const isMobile = () => window.innerWidth < 780;
   const updateLayout = () => { document.body.classList.toggle('mobile', isMobile()); if (!isMobile()) $('fabMenu').hidden = true; };
@@ -2697,4 +2738,4 @@ function selectFieldPlace(place){const box=$('fieldSelection');box.innerHTML='<h
   showPage('home');
 })();
 </script></body></html>
-<!-- FIN index.html 8.2.1 -->
+<!-- FIN index.html 8.2.2 -->
