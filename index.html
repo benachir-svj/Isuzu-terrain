@@ -7,10 +7,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Isuzu Terrain">
-<title>Isuzu Terrain 8.2.0</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b7202d'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Arial' font-weight='900' font-size='30' fill='white'%3EI%3C/text%3E%3C/svg%3E">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Field Prospecting">
+<title>Field Prospecting 8.2.1</title>
+<link rel="icon" href="icon-192.png">
 <style>
 :root{
   --ink:#292521;--mut:#596a7d;--red:#c7283d;--green:#006959;--line:#e7e0d9;
@@ -437,14 +437,16 @@ body.dark #drawer .panel button:hover,body.auto-dark #drawer .panel button:hover
 @media(max-width:350px){.mobileBrand{display:none}.homeTile{padding:12px 22px 12px 11px}.tileTitle{font-size:15px}.tileSub{font-size:11px}}
 @media print{#dashExtra{display:block}.menuButton,.sideBottom,.updateNotice{display:none!important}}
 
+#sidebar{background:#b7202d!important;border-color:#921923!important}#sidebar nav button,#sidebar .brand span,#sidebar .sideMenuBtn{color:#fff!important}#sidebar nav button.active{background:#80151e!important}#sidebar .brand{align-items:center;gap:9px}#sidebar .brand img{width:42px;height:42px;border-radius:8px}#sidebar .brand span{font-size:16px;font-weight:750}#topbar{padding-top:calc(11px + env(safe-area-inset-top,0px))}#drawer .panel{padding-top:env(safe-area-inset-top,0px)}#fieldSelection{margin-top:12px}#fieldMapCanvas{background:var(--input-bg)}@media(max-width:780px){#topbar{padding-top:calc(10px + env(safe-area-inset-top,0px))}.mobileBrand{width:32px;height:32px;border-radius:6px;object-fit:contain}#bottomNav button{font-size:11px;min-width:0;padding-inline:3px}}
 </style></head>
 <body class="auto-dark">
 <div id="app">
 <aside id="sidebar">
-  <div class="brand"><b>ISUZU</b><span>Terrain</span></div>
+  <div class="brand"><img src="icon-192.png" alt="BH"><span>Field Prospecting</span></div>
   <nav aria-label="Navigation principale">
     <button data-page="home">Accueil</button>
     <button data-page="map">Prospects</button>
+    <button data-page="gmap">Carte</button>
     <button data-page="crm">Mes clients</button>
     <button data-page="agenda">Agenda</button>
   </nav>
@@ -453,11 +455,11 @@ body.dark #drawer .panel button:hover,body.auto-dark #drawer .panel button:hover
 <div id="main">
   <div id="topbar">
     <div class="tbLeft">
-      <span class="mobileBrand" aria-hidden="true">ISUZU</span>
+      <img class="mobileBrand" src="icon-192.png" alt="BH">
       <h1 id="pageTitle">Accueil</h1>
     </div>
     <div class="tbRight"><button class="menuButton" id="drawerBtn" type="button" aria-label="Ouvrir le menu" aria-expanded="false">Menu</button>
-      <span class="badge" id="versionBadge">8.2.0</span>
+      <span class="badge" id="versionBadge">8.2.1</span>
       <span class="badge" id="offlineBadge" hidden>Hors ligne</span>
     </div>
   </div>
@@ -482,19 +484,14 @@ body.dark #drawer .panel button:hover,body.auto-dark #drawer .panel button:hover
     <details id="homeGoalDetails" class="card fold"><summary>Mes objectifs</summary><div id="homeGoals"></div></details>
   </section>
 
-  <section id="page-map" data-page-content="map" hidden>
+  <section id="page-gmap" data-page-content="gmap" hidden>
+<div class="card"><h2>Google Maps</h2><label>Entreprise ou activité<input id="fieldMapQuery" type="search" placeholder="Ex. grossiste"></label><label>Rayon autour du centre<select id="fieldRadius"><option value="1000">1 km</option><option value="3000" selected>3 km</option><option value="5000">5 km</option><option value="10000">10 km</option></select></label><div class="actions"><button id="fieldLocate">Ma position</button><button class="primary" id="fieldSearch">Rechercher ici</button></div><p id="fieldMapStatus" role="status"></p><div id="fieldMapCanvas" style="height:420px;max-height:55dvh;border-radius:12px"></div><div id="fieldSelection"></div><p class="hint">Recherche sur demande. Position transmise à Google après accord. Mode démonstration uniquement.</p></div></section>
+<section id="page-map" data-page-content="map" hidden>
     <div class="card prospectCard">
       <h2>Recherche Google Maps</h2>
       <label>Entreprise ou secteur<input id="searchMap" type="search" placeholder="Ex. transporteurs, BTP…" autocomplete="off" enterkeyhint="search"></label>
       <label>Ville ou quartier<input id="googleArea" type="text" placeholder="Ex. Aïn Sebaâ, Casablanca" value="Casablanca" autocomplete="off"></label>
-      <div class="quickSectors" id="googleSectors" aria-label="Secteurs rapides">
-        <button type="button" data-google-sector="Transport et logistique">Transport</button>
-        <button type="button" data-google-sector="Entreprises BTP">BTP</button>
-        <button type="button" data-google-sector="Grossistes et distributeurs">Distribution</button>
-        <button type="button" data-google-sector="Industrie agroalimentaire">Agroalimentaire</button>
-        <button type="button" data-google-sector="Transport frigorifique">Transport froid</button>
-        <button type="button" data-google-sector="Carrossiers industriels">Carrossiers</button>
-      </div>
+
       <div class="searchActions"><button type="button" id="searchMapBtn" class="primary">Rechercher</button>
       <button type="button" id="btnGoogleSearch">Près de moi</button></div>
       <div id="googleKeyPrompt" class="keyPrompt" hidden><button type="button" id="googleSetup" class="primary wide">Configurer la clé Google</button></div>
@@ -505,7 +502,8 @@ body.dark #drawer .panel button:hover,body.auto-dark #drawer .panel button:hover
       </div>
       <details class="searchOptions fold"><summary>Options de recherche</summary><button type="button" id="googleExternal" class="wide">Ouvrir dans Google Maps ↗</button><p class="hint privacyNote">Clé de démonstration. La recherche et, si demandé, ta position sont transmises à Google. Les coordonnées issues de Google sont consultées en ligne.</p></details>
     </div>
-    <details class="card fold" id="googleSavedPanel"><summary>Prospects retenus <span id="googleSavedCount"></span></summary>
+    <details class="card fold"><summary>Autres annuaires</summary><div class="actions"><a href="https://www.telecontact.ma/" target="_blank" rel="noopener noreferrer">Télécontact ↗</a><a href="https://www.directinfo.ma/" target="_blank" rel="noopener noreferrer">DirectInfo ↗</a></div><label>Colle le bloc de coordonnées<textarea id="directoryText" rows="5" placeholder="Nom, activité, adresse, téléphone…"></textarea></label><label>Source<select id="directorySource"><option>Télécontact</option><option>DirectInfo</option><option>Autre</option></select></label><button id="directoryImport" class="primary wide">Analyser et préremplir</button><p class="hint">Vérifie les champs et les droits de réutilisation avant validation.</p></details>
+<details class="card fold" id="googleSavedPanel"><summary>Prospects retenus <span id="googleSavedCount"></span></summary>
       <p class="hint">Retrouve les entreprises retenues et consulte leurs coordonnées.</p>
       <div id="googleSavedList"></div>
     </details>
@@ -712,6 +710,7 @@ body.dark #drawer .panel button:hover,body.auto-dark #drawer .panel button:hover
 <nav id="bottomNav" aria-label="Navigation mobile">
   <button data-page="home">Accueil</button>
   <button data-page="map">Prospects</button>
+    <button data-page="gmap">Carte</button>
   <button data-page="crm">Clients</button>
   <button data-page="agenda">Agenda</button>
 </nav>
@@ -936,16 +935,16 @@ body.dark #drawer .panel button:hover,body.auto-dark #drawer .panel button:hover
 <script>
 'use strict';
 
-window.ISUZU_APP_VERSION = '8.2.0';
+window.ISUZU_APP_VERSION = '8.2.1';
 window.ISUZU_EXPECTED_LEAFLET_LOADER = '2.0.0';
-window.ISUZU_EXPECTED_SW_CACHE = 'isuzu-terrain-v8.2.0';
+window.ISUZU_EXPECTED_SW_CACHE = 'isuzu-terrain-v8.2.1';
 
 const $ = id => document.getElementById(id);
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY_OLD = 'isuzu-terrain-local-3.0';
 const KEY = 'isuzu-terrain-local-v7';
 const SCHEMA = 6;
-const VERSION = '8.2.0';
+const VERSION = '8.2.1';
 
 const realDate = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Africa/Casablanca' }).format(new Date());
 const today = realDate;
@@ -1308,15 +1307,16 @@ function applyTheme() {
   if (t === 'dark') document.body.classList.add('dark');
   else if (t === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches) document.body.classList.add('dark');
   const meta = document.querySelector('meta[name=theme-color]');
-  if (meta) meta.content = (t === 'dark' || (t === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches)) ? '#221f1d' : '#292521';
+  if (meta) meta.content = (t === 'dark' || (t === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches)) ? '#221f1d' : '#b7202d';
 }
 
 let currentPage = 'home';
-const PAGE_TITLES = { home: 'Accueil', map: 'Prospects', crm: 'Mes clients', opps: 'Mes ventes', agenda: 'Agenda', dashboard: 'Mes résultats', import: 'Import / Export', settings: 'Réglages', backup: 'Sauvegarde', tools:'TCO & financement' };
+const PAGE_TITLES = { home: 'Accueil', map: 'Prospects', gmap: 'Carte', crm: 'Mes clients', opps: 'Mes ventes', agenda: 'Agenda', dashboard: 'Mes résultats', import: 'Import / Export', settings: 'Réglages', backup: 'Sauvegarde', tools:'TCO & financement' };
 
 function showPage(p) {
   if (!PAGE_TITLES[p]) return;
   if(currentPage==='map'&&p!=='map')clearGoogleTransient();
+  if(currentPage==='gmap'&&p!=='gmap') stopFieldMap();
   currentPage = p;
   $('pageTitle').textContent = PAGE_TITLES[p];
   closeSimpleMenu();
@@ -1325,6 +1325,7 @@ function showPage(p) {
   document.querySelectorAll('#sidebar .secMenu button').forEach(b => b.classList.toggle('active', b.dataset.page === p));
   if (p === 'home') renderHome();
   else if (p === 'map') renderMap();
+  else if (p === 'gmap') initFieldMap();
   else if (p === 'crm') renderCrm();
   else if (p === 'opps') renderOpps();
   else if (p === 'agenda') {renderAgenda();renderRoute();renderMapAccounts();}
@@ -1545,7 +1546,7 @@ $('btnSaveObjectives').onclick = () => {
 };
 $('btnBackupJson').onclick = () => {
   const url = URL.createObjectURL(new Blob([JSON.stringify(db)], { type: 'application/json' }));
-  const a = document.createElement('a'); a.href = url; a.download = 'IsuzuTerrain_8.0_' + today() + '.json';
+  const a = document.createElement('a'); a.href = url; a.download = 'FieldProspecting_' + today() + '.json';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
   flash('Sauvegarde JSON créée (non chiffrée).');
@@ -1559,7 +1560,7 @@ $('btnBackupEnc').onclick = async () => {
     const env = await encryptBackup(db, pw);
     const blob = new Blob([JSON.stringify(env)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = 'IsuzuTerrain_8.0_' + today() + '.json.enc';
+    const a = document.createElement('a'); a.href = url; a.download = 'FieldProspecting_' + today() + '.json.enc';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
     flash('Sauvegarde chiffrée créée.');
@@ -2129,7 +2130,6 @@ function launchGoogle(near=false){return searchGooglePlaces(near);}
 $('searchMapBtn').onclick = ()=>launchGoogle();
 $('searchMap').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); launchGoogle(); } });
 $('googleArea').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); launchGoogle(); } });
-$('googleSectors').onclick=e=>{const btn=e.target.closest('[data-google-sector]');if(btn){$('searchMap').value=btn.dataset.googleSector;$('searchMap').focus();}};
 $('searchOsmBtn').onclick=searchNominatim;
 $('showLocalMap').onclick=()=>{
  const c=$('localMapCard');c.hidden=!c.hidden;
@@ -2193,7 +2193,7 @@ $('pwForm').onsubmit = e => {
 };
 $('dlgBackup').addEventListener('cancel', () => { if (pwResolve) { pwResolve(null); pwResolve = null; } });
 
-// Modules personnels — Isuzu Terrain 8.2.0. Google Places en mode démonstration.
+// Modules personnels — Field Prospecting 8.2.1. Google Places en mode démonstration.
 function validCoords(lat,lon){return Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180;}
 function parseGPS(value){const parts=String(value||'').split(','); if(parts.length!==2||parts.some(v=>!v.trim()))return null;const [lat,lon]=parts.map(Number);return validCoords(lat,lon)?{lat,lon}:null;}
 function normalizeDb(d){
@@ -2431,7 +2431,7 @@ $('importFile').onchange=async e=>{
 };
 // Comparateur TCO et catalogue privé. Calculs sans appel réseau.
 const TCO_FIELDS=[['name','Nom véhicule','text'],['buy','Prix d’achat (MAD)','number'],['cons','Consommation (L/100 km)','number'],['service','Entretien annuel (MAD)','number'],['insurance','Assurance annuelle (MAD)','number'],['tyres','Pneus annuels (MAD)','number'],['days','Jours d’immobilisation / an','number'],['down','Coût par jour d’arrêt (MAD)','number'],['other','Autres frais annuels (MAD)','number'],['resale','Revente (% du prix)','number']];
-$('tcoInputs').innerHTML='<div class="grid">'+[0,1].map(i=>'<div><h3>'+ (i===0?'Isuzu':'Concurrent')+'</h3>'+TCO_FIELDS.map(([k,l,t])=>'<label>'+l+'<input id="t_'+k+i+'" type="'+t+'" '+(t==='number'?'min="0" step="any" '+(k==='resale'?'max="100"':k==='days'?'max="366"':''):'maxlength="80"')+' value="'+(k==='name'?(i===0?'Isuzu':'Concurrent'):'')+'"></label>').join('')+'</div>').join('')+'</div>';
+$('tcoInputs').innerHTML='<div class="grid">'+[0,1].map(i=>'<div><h3>'+ (i===0?'Mon produit':'Concurrent')+'</h3>'+TCO_FIELDS.map(([k,l,t])=>'<label>'+l+'<input id="t_'+k+i+'" type="'+t+'" '+(t==='number'?'min="0" step="any" '+(k==='resale'?'max="100"':k==='days'?'max="366"':''):'maxlength="80"')+' value="'+(k==='name'?(i===0?'Mon produit':'Concurrent'):'')+'"></label>').join('')+'</div>').join('')+'</div>';
 const TCO_IDS=['tYears','tKm','tFuel',...TCO_FIELDS.flatMap(([k])=>['t_'+k+'0','t_'+k+'1'])];
 function tcoValues(){return Object.fromEntries(TCO_IDS.map(id=>[id,$(id).value]));}
 function tcoCalc(v,i){
@@ -2446,7 +2446,7 @@ function renderTCO(){
  const v=tcoValues(),a=tcoCalc(v,0),b=tcoCalc(v,1);
  if(!a||!b){$('toolResults').innerHTML='<p class="hint">Complète tous les champs numériques des deux véhicules (0 si non applicable).</p>';return;}
  const diff=b.total-a.total;
- $('toolResults').innerHTML='<div class="stats"><div class="stat"><b>'+fmtMAD(a.total)+'</b><span>'+esc(v.t_name0||'Isuzu')+' · TCO total</span></div><div class="stat"><b>'+fmtMAD(b.total)+'</b><span>'+esc(v.t_name1||'Concurrent')+' · TCO total</span></div><div class="stat green"><b>'+fmtMAD(Math.abs(diff))+'</b><span>'+ (diff===0?'Écart nul':'Avantage '+esc(diff>0?v.t_name0:v.t_name1))+'</span></div></div><div class="tableWrap"><table><thead><tr><th>Indicateur</th><th>'+esc(v.t_name0)+'</th><th>'+esc(v.t_name1)+'</th></tr></thead><tbody>'+[['Coût / km',a.rate.toFixed(2)+' MAD',b.rate.toFixed(2)+' MAD'],['Coût / an',fmtMAD(a.year),fmtMAD(b.year)],['Coût / jour calendaire',fmtMAD(a.day),fmtMAD(b.day)]].map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><p class="hint">TCO = achat + carburant + coûts courants + immobilisation − revente. Hors coût du financement et actualisation.</p>';
+ $('toolResults').innerHTML='<div class="stats"><div class="stat"><b>'+fmtMAD(a.total)+'</b><span>'+esc(v.t_name0||'Mon produit')+' · TCO total</span></div><div class="stat"><b>'+fmtMAD(b.total)+'</b><span>'+esc(v.t_name1||'Concurrent')+' · TCO total</span></div><div class="stat green"><b>'+fmtMAD(Math.abs(diff))+'</b><span>'+ (diff===0?'Écart nul':'Avantage '+esc(diff>0?v.t_name0:v.t_name1))+'</span></div></div><div class="tableWrap"><table><thead><tr><th>Indicateur</th><th>'+esc(v.t_name0)+'</th><th>'+esc(v.t_name1)+'</th></tr></thead><tbody>'+[['Coût / km',a.rate.toFixed(2)+' MAD',b.rate.toFixed(2)+' MAD'],['Coût / an',fmtMAD(a.year),fmtMAD(b.year)],['Coût / jour calendaire',fmtMAD(a.day),fmtMAD(b.day)]].map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><p class="hint">TCO = achat + carburant + coûts courants + immobilisation − revente. Hors coût du financement et actualisation.</p>';
 }
 TCO_IDS.forEach(id=>$(id).oninput=renderTCO);
 function financeCalc(price,down,annual,months){if(![price,down,annual,months].every(Number.isFinite)||price<=0||down<0||down>price||annual<0||months<1||months>120||!Number.isInteger(months))return null;const principal=price-down,r=annual/1200;const payment=r===0?principal/months:principal*r/(-Math.expm1(-months*Math.log1p(r)));return {payment,total:payment*months+down,interest:payment*months-principal};}
@@ -2454,7 +2454,7 @@ function renderFinance(){const ids=['fPrice','fDown','fRate','fMonths'];const va
 ['fPrice','fDown','fRate','fMonths'].forEach(id=>$(id).oninput=renderFinance);
 function renderSaved(){ $('tSaved').innerHTML=(db.scenarios||[]).map(s=>'<div class="item"><div class="body"><b>'+esc(s.name)+'</b></div><button data-tload="'+s.id+'">Charger</button><button class="clear" data-tdel="'+s.id+'">Supprimer</button></div>').join(''); }
 $('tSave').onclick=()=>{const values=tcoValues();if(!tcoCalc(values,0)||!tcoCalc(values,1)){flash('Complète les données TCO.');return;}const name=prompt('Nom du scénario :',values.t_name0+' / '+values.t_name1);if(name?.trim()&&withRollback(()=>{(db.scenarios||=[]).push({id:uid(),name:name.trim(),values});}))renderSaved();};
-$('tReset').onclick=()=>{for(const id of TCO_IDS)$(id).value=id==='tYears'?'5':id==='t_name0'?'Isuzu':id==='t_name1'?'Concurrent':'';renderTCO();};
+$('tReset').onclick=()=>{for(const id of TCO_IDS)$(id).value=id==='tYears'?'5':id==='t_name0'?'Mon produit':id==='t_name1'?'Concurrent':'';renderTCO();};
 $('tPrint').onclick=()=>window.print();
 $('tSaved').onclick=e=>{const a=e.target.closest('[data-tload],[data-tdel]');if(!a)return;if(a.dataset.tload){const sc=db.scenarios.find(s=>s.id===a.dataset.tload);if(sc){TCO_IDS.forEach(k=>$(k).value=sc.values[k]??'');renderTCO();}}else if(confirm('Supprimer ce scénario ?')&&withRollback(()=>{db.scenarios=db.scenarios.filter(s=>s.id!==a.dataset.tdel);}))renderSaved();};
 let catalogueEditing=null;
@@ -2651,6 +2651,28 @@ $('googleSavedList').onclick=e=>{
 };
 
 
+
+// Field Prospecting: annuaires et carte Google, sans stockage de contenu Places.
+function parseDirectoryBlock(raw){
+ const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean), out={};
+ const labels={name:/^(?:raison sociale|entreprise|société|nom)\s*[:：]\s*/i,activity:/^(?:activité|secteur)\s*[:：]\s*/i,address:/^adresse\s*[:：]\s*/i,city:/^ville\s*[:：]\s*/i};
+ for(const line of lines)for(const [k,r] of Object.entries(labels))if(r.test(line))out[k]=line.replace(r,'').trim();
+ out.email=raw.match(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i)?.[0]||'';
+ out.website=raw.match(/(?:https?:\/\/|www\.)[^\s<>]+/i)?.[0]||'';
+ out.phone=raw.match(/(?:\+212|00212|0)[\s().-]*[5-8](?:[\s().-]*\d){8}\b/)?.[0]||'';
+ if(!out.name)out.name=lines.find(l=>!Object.values(labels).some(r=>r.test(l))&&!/^(?:tél|fax|email|site|contact|www\.|https?:)/i.test(l)&&!l.includes('@')&&!/^\+?\d/.test(l))||'';
+ return out;
+}
+$('directoryImport').onclick=()=>{const raw=$('directoryText').value.trim();if(!raw){flash('Colle les coordonnées de l’entreprise.');return;}const d=parseDirectoryBlock(raw);openCompanyDialog(null);for(const [k,id] of Object.entries({name:'cfName',activity:'cfActivity',address:'cfAddress',city:'cfCity',phone:'cfPhone',email:'cfEmail',website:'cfWebsite'}))$(id).value=d[k]||'';$('cfNotes').value='Source : '+$('directorySource').value;$('companyExtra').open=true;};
+let fieldMap=null,fieldMarkers=[],fieldUser=null,fieldWatch=null,fieldGeneration=0,fieldBusy=false;
+function fieldStatus(t){$('fieldMapStatus').textContent=t;}
+function stopFieldMap(){fieldGeneration++;if(fieldWatch!==null){navigator.geolocation.clearWatch(fieldWatch);fieldWatch=null;}fieldMarkers.forEach(m=>m.setMap(null));fieldMarkers=[];$('fieldSelection').replaceChildren();}
+async function initFieldMap(){if(!getDemoKey()){fieldStatus('Configure ta clé Google dans Réglages.');return;}try{await loadGooglePlaces();const {Map}=await google.maps.importLibrary('maps');if(currentPage!=='gmap')return;if(!fieldMap)fieldMap=new Map($('fieldMapCanvas'),{center:{lat:33.5731,lng:-7.5898},zoom:12,mapTypeControl:false,streetViewControl:false});fieldStatus('Déplace la carte ou utilise Ma position.');}catch(e){fieldStatus(googleError(e));}}
+$('fieldLocate').onclick=async()=>{if(!fieldMap){await initFieldMap();if(!fieldMap)return;}if(!navigator.geolocation||!confirm('Autoriser la localisation pendant l’ouverture de la carte ? Le cadrage est transmis à Google.'))return;if(fieldWatch!==null)navigator.geolocation.clearWatch(fieldWatch);let first=true;fieldWatch=navigator.geolocation.watchPosition(p=>{if(currentPage!=='gmap')return;const pos={lat:p.coords.latitude,lng:p.coords.longitude};if(!fieldUser)fieldUser=new google.maps.Marker({map:fieldMap,position:pos,title:'Ma position',icon:{path:google.maps.SymbolPath.CIRCLE,scale:8,fillColor:'#b7202d',fillOpacity:1,strokeColor:'#fff',strokeWeight:2}});else fieldUser.setPosition(pos);if(first){fieldMap.setCenter(pos);fieldMap.setZoom(14);first=false;}fieldStatus('Position actualisée.');},()=>fieldStatus('Position indisponible ou refusée.'),{enableHighAccuracy:true,timeout:15000,maximumAge:10000});};
+$('fieldSearch').onclick=async()=>{if(fieldBusy)return;const term=$('fieldMapQuery').value.trim();if(!term){fieldStatus('Saisis une entreprise ou une activité.');return;}if(!fieldMap){await initFieldMap();if(!fieldMap)return;}const gen=++fieldGeneration;fieldBusy=true;$('fieldSearch').disabled=true;fieldStatus('Recherche Google…');fieldMarkers.forEach(m=>m.setMap(null));fieldMarkers=[];$('fieldSelection').replaceChildren();try{const Place=await loadGooglePlaces();const center=fieldMap.getCenter().toJSON(),radius=Number($('fieldRadius').value);const {places}=await googleDeadline(Place.searchByText({textQuery:term,fields:['id','displayName','formattedAddress','location'],locationBias:{center,radius},maxResultCount:20,language:'fr',region:'ma'}));if(gen!==fieldGeneration||currentPage!=='gmap')return;let count=0;for(const place of places||[]){if(!place.location||!validGoogleId(place.id))continue;const pos=place.location.toJSON();const rad=Math.PI/180, a=Math.sin((pos.lat-center.lat)*rad/2)**2+Math.cos(center.lat*rad)*Math.cos(pos.lat*rad)*Math.sin((pos.lng-center.lng)*rad/2)**2;if(6371000*2*Math.asin(Math.sqrt(Math.min(1,a)))>radius)continue;const marker=new google.maps.Marker({map:fieldMap,position:place.location,title:place.displayName});marker.addListener('click',()=>selectFieldPlace(place));fieldMarkers.push(marker);count++;}fieldStatus(count+' entreprise(s) dans le rayon. Sélectionne un repère.');}catch(e){if(gen===fieldGeneration)fieldStatus(googleError(e));}finally{fieldBusy=false;$('fieldSearch').disabled=false;}};
+$('fieldMapQuery').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('fieldSearch').click();}});
+function selectFieldPlace(place){const box=$('fieldSelection');box.innerHTML='<h3>'+esc(place.displayName||'Entreprise')+'</h3><p>'+esc(place.formattedAddress||'')+'</p><div id="fieldDetails"></div><div class="actions"><button id="fieldDetailBtn">Coordonnées</button><button id="fieldProspect" class="primary">+ Prospect</button><button id="fieldClient">+ Client</button><button id="fieldExternal">Maps ↗</button></div><p class="hint">Google Maps · Référence enregistrable, coordonnées à confirmer auprès d’une source autorisée.</p>';$('fieldDetailBtn').onclick=()=>googleDetails(place.id,'fieldDetails',$('fieldDetailBtn'),place);$('fieldExternal').onclick=()=>openGooglePlace(place.id);for(const [id,cat] of [['fieldProspect','Prospect'],['fieldClient','Client']])$(id).onclick=()=>{const exists=googleCompany(place.id);connectGoogleCompany(place.id);if(!exists){$('cfCategory').value=cat;$('cfStatus').value=cat==='Client'?'client_actif':'non_qualifie';$('googleLinkedHint').textContent='Référence Google associée. '+(place.displayName||'')+' — '+(place.formattedAddress||'')+'. Saisis les données confirmées indépendamment avant enregistrement.';}};}
+
 (function init() {
   const isMobile = () => window.innerWidth < 780;
   const updateLayout = () => { document.body.classList.toggle('mobile', isMobile()); if (!isMobile()) $('fabMenu').hidden = true; };
@@ -2675,4 +2697,4 @@ $('googleSavedList').onclick=e=>{
   showPage('home');
 })();
 </script></body></html>
-<!-- FIN index.html 8.2.0 -->
+<!-- FIN index.html 8.2.1 -->

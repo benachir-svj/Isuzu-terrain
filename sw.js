@@ -1,6 +1,6 @@
 // Cache cohérent de l'application. Aucun appel de prospection, donnée client ou tuile mis en cache.
-const APP_VERSION='8.2.0';
-const CACHE_NAME='isuzu-terrain-v8.2.0';
+const APP_VERSION='8.2.1';
+const CACHE_NAME='isuzu-terrain-v8.2.1';
 const SHELL=['./','./index.html','./leaflet-loader.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const responses=await Promise.all(SHELL.map(async path=>{const r=await fetch(path,{cache:'reload'});if(!r.ok)throw Error('Préchargement '+path);return r;}));
