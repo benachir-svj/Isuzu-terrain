@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Field Prospecting">
-<title>Field Prospecting 8.2.2</title>
+<title>Field Prospecting 8.2.3</title>
 <link rel="icon" href="icon-192.png">
 <style>
 :root{
@@ -468,6 +468,17 @@ body.dark #drawer .panel button:hover,body.auto-dark #drawer .panel button:hover
  #bottomNav button{min-height:40px}
  #bottomNav{padding-block:2px calc(2px + env(safe-area-inset-bottom,0px))}
 }
+ 
+.sourcesFP{display:grid;grid-template-columns:1.12fr 1.05fr .92fr;gap:3px;border:1px solid var(--line);border-radius:13px;background:var(--input-bg);padding:3px;margin:12px 0 16px}
+.sourcesFP button{padding:4px 0;min-height:44px;min-width:0;border:0;background:transparent;box-shadow:none;color:var(--ink);font-size:clamp(11px,3.2vw,14px);letter-spacing:-.2px;white-space:nowrap;border-radius:10px}
+.sourcesFP button[aria-pressed=true],.goDir{background:#b7202d;color:white}
+.goDir{display:block;text-align:center;font-weight:650;border-radius:12px;text-decoration:none;padding:13px}
+#directoryFP[hidden],#mapsFP[hidden],#directoryFP label[hidden],#fieldGPS:empty,#fieldMapStatus:empty{display:none}
+#directoryImport,.prospectCard .searchActions{margin-top:12px}
+#fieldGPS{font-size:13px;line-height:1.45;margin:10px 0;color:var(--mut)}
+#fieldGPS[data-error="1"]{color:var(--red)}
+#fieldMapCanvas{position:relative}
+.fpDot{width:19px;height:19px;position:absolute;transform:translate(-50%,-50%);background:#d60923;border:3px solid white;border-radius:50%;box-shadow:0 0 0 8px #d6092326,0 1px 6px #0006;pointer-events:none}
 </style></head>
 <body class="auto-dark">
 <div id="app">
@@ -489,7 +500,7 @@ body.dark #drawer .panel button:hover,body.auto-dark #drawer .panel button:hover
       <h1 id="pageTitle">Accueil</h1>
     </div>
     <div class="tbRight"><button class="menuButton" id="drawerBtn" type="button" aria-label="Ouvrir le menu" aria-expanded="false">Menu</button>
-      <span class="badge" id="versionBadge">8.2.2</span>
+      <span class="badge" id="versionBadge">8.2.3</span>
       <span class="badge" id="offlineBadge" hidden>Hors ligne</span>
     </div>
   </div>
@@ -515,10 +526,19 @@ body.dark #drawer .panel button:hover,body.auto-dark #drawer .panel button:hover
   </section>
 
   <section id="page-gmap" data-page-content="gmap" hidden>
-<div class="card"><h2>Google Maps</h2><label>Entreprise ou activité<input id="fieldMapQuery" type="search" placeholder="Ex. grossiste"></label><label>Rayon autour du centre<select id="fieldRadius"><option value="1000">1 km</option><option value="3000" selected>3 km</option><option value="5000">5 km</option><option value="10000">10 km</option></select></label><div class="actions"><button id="fieldLocate">Ma position</button><button class="primary" id="fieldSearch">Rechercher ici</button></div><p id="fieldMapStatus" role="status"></p><div id="fieldMapCanvas" style="height:420px;max-height:55dvh;border-radius:12px"></div><div id="fieldSelection"></div><p class="hint">Recherche sur demande. Position transmise à Google après accord. Mode démonstration uniquement.</p></div></section>
+<div class="card"><h2>Google Maps</h2><label>Entreprise ou activité<input id="fieldMapQuery" type="search" placeholder="Ex. grossiste"></label><label>Rayon autour du centre<select id="fieldRadius"><option value="1000">1 km</option><option value="3000" selected>3 km</option><option value="5000">5 km</option><option value="10000">10 km</option></select></label><div class="actions"><button id="fieldLocate">Ma position</button><button class="primary" id="fieldSearch">Rechercher ici</button></div><p id="fieldGPS" role="status"></p><p id="fieldMapStatus" role="status"></p><div id="fieldMapCanvas" style="height:420px;max-height:55dvh;border-radius:12px"></div><div id="fieldSelection"></div><p class="hint">Recherche sur demande. Avec ton accord, Google reçoit le cadrage de la carte. Le GPS s’arrête quand tu quittes la carte. Mode démonstration uniquement.</p></div></section>
 <section id="page-map" data-page-content="map" hidden>
     <div class="card prospectCard">
-      <h2>Recherche Google Maps</h2>
+      <h2>Rechercher un prospect</h2>
+<div class="sourcesFP" role="group" aria-label="Source de recherche">
+<button type="button" id="srcMaps" aria-pressed="true">Google Maps</button>
+<button type="button" id="srcTel" aria-pressed="false">Télécontact</button>
+<button type="button" id="srcInfo" aria-pressed="false">DirectInfo</button>
+</div>
+<div id="directoryFP" hidden>
+<a class="goDir" id="openDir" target="_blank" rel="noopener noreferrer"></a>
+<p class="hint">Sur le site, copie les coordonnées en un seul bloc. Reviens ici pour les coller.</p>
+<label>Colle le bloc de coordonnées<textarea id="directoryText" rows="5" placeholder="Nom, activité, adresse, téléphone…"></textarea></label><label hidden>Source<select id="directorySource"><option>Télécontact</option><option>DirectInfo</option><option>Autre</option></select></label><button id="directoryImport" class="primary wide">Analyser et préremplir</button><p class="hint">Vérifie les champs et les droits de réutilisation avant validation.</p></div><div id="mapsFP">
       <label>Entreprise ou secteur<input id="searchMap" type="search" placeholder="Ex. transporteurs, BTP…" autocomplete="off" enterkeyhint="search"></label>
       <label>Ville ou quartier<input id="googleArea" type="text" placeholder="Ex. Aïn Sebaâ, Casablanca" value="Casablanca" autocomplete="off"></label>
 
@@ -530,9 +550,9 @@ body.dark #drawer .panel button:hover,body.auto-dark #drawer .panel button:hover
         <header><b id="googleResultCount">Résultats</b><span class="gAttribution">Google Maps</span></header>
         <div id="googleResultsList"></div>
       </div>
-      <details class="searchOptions fold"><summary>Options de recherche</summary><button type="button" id="googleExternal" class="wide">Ouvrir dans Google Maps ↗</button><p class="hint privacyNote">Clé de démonstration. La recherche et, si demandé, ta position sont transmises à Google. Les coordonnées issues de Google sont consultées en ligne.</p></details>
+      <details class="searchOptions fold"><summary>Options de recherche</summary><button type="button" id="googleExternal" class="wide">Ouvrir dans Google Maps ↗</button><p class="hint privacyNote">Clé de démonstration. La recherche et, si demandé, ta position sont transmises à Google. Les coordonnées issues de Google sont consultées en ligne.</p></details></div>
     </div>
-    <details class="card fold"><summary>Autres annuaires</summary><div class="actions"><a href="https://www.telecontact.ma/" target="_blank" rel="noopener noreferrer">Télécontact ↗</a><a href="https://www.directinfo.ma/" target="_blank" rel="noopener noreferrer">DirectInfo ↗</a></div><label>Colle le bloc de coordonnées<textarea id="directoryText" rows="5" placeholder="Nom, activité, adresse, téléphone…"></textarea></label><label>Source<select id="directorySource"><option>Télécontact</option><option>DirectInfo</option><option>Autre</option></select></label><button id="directoryImport" class="primary wide">Analyser et préremplir</button><p class="hint">Vérifie les champs et les droits de réutilisation avant validation.</p></details>
+
 <details class="card fold" id="googleSavedPanel"><summary>Prospects retenus <span id="googleSavedCount"></span></summary>
       <p class="hint">Retrouve les entreprises retenues et consulte leurs coordonnées.</p>
       <div id="googleSavedList"></div>
@@ -965,16 +985,16 @@ body.dark #drawer .panel button:hover,body.auto-dark #drawer .panel button:hover
 <script>
 'use strict';
 
-window.ISUZU_APP_VERSION = '8.2.2';
+window.ISUZU_APP_VERSION = '8.2.3';
 window.ISUZU_EXPECTED_LEAFLET_LOADER = '2.0.0';
-window.ISUZU_EXPECTED_SW_CACHE = 'isuzu-terrain-v8.2.2';
+window.ISUZU_EXPECTED_SW_CACHE = 'isuzu-terrain-v8.2.3';
 
 const $ = id => document.getElementById(id);
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY_OLD = 'isuzu-terrain-local-3.0';
 const KEY = 'isuzu-terrain-local-v7';
 const SCHEMA = 6;
-const VERSION = '8.2.2';
+const VERSION = '8.2.3';
 
 const realDate = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Africa/Casablanca' }).format(new Date());
 const today = realDate;
@@ -2224,7 +2244,7 @@ $('pwForm').onsubmit = e => {
 };
 $('dlgBackup').addEventListener('cancel', () => { if (pwResolve) { pwResolve(null); pwResolve = null; } });
 
-// Modules personnels — Field Prospecting 8.2.2. Google Places en mode démonstration.
+// Modules personnels — Field Prospecting 8.2.3. Google Places en mode démonstration.
 function validCoords(lat,lon){return Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180;}
 function parseGPS(value){const parts=String(value||'').split(','); if(parts.length!==2||parts.some(v=>!v.trim()))return null;const [lat,lon]=parts.map(Number);return validCoords(lat,lon)?{lat,lon}:null;}
 function normalizeDb(d){
@@ -2684,6 +2704,28 @@ $('googleSavedList').onclick=e=>{
 
 
 // Field Prospecting: annuaires et carte Google, sans stockage de contenu Places.
+const directoryTabs=[
+ ['srcMaps','Google Maps',''],
+ ['srcTel','Télécontact','https://www.telecontact.ma/'],
+ ['srcInfo','DirectInfo','https://www.directinfo.ma/']
+];
+const directoryDrafts={};
+let sourceIndex=0;
+function chooseDirectory(i){
+ if(sourceIndex)directoryDrafts[sourceIndex]=$('directoryText').value;
+ sourceIndex=i;
+ directoryTabs.forEach(([id],j)=>$(id).setAttribute('aria-pressed',String(i===j)));
+ $('mapsFP').hidden=i!==0;
+ $('directoryFP').hidden=i===0;
+ if(i){
+  const [,name,url]=directoryTabs[i];
+  $('directorySource').value=name;
+  $('directoryText').value=directoryDrafts[i]||'';
+  $('openDir').href=url;
+  $('openDir').textContent='Ouvrir '+name+' ↗';
+ }
+}
+directoryTabs.forEach(([id],i)=>$(id).onclick=()=>chooseDirectory(i));
 function parseDirectoryBlock(raw){
  const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean), out={};
  const labels={name:/^(?:raison sociale|entreprise|société|nom)\s*[:：]\s*/i,activity:/^(?:activité|secteur)\s*[:：]\s*/i,address:/^adresse\s*[:：]\s*/i,city:/^ville\s*[:：]\s*/i};
@@ -2697,10 +2739,101 @@ function parseDirectoryBlock(raw){
 $('directoryImport').onclick=()=>{const raw=$('directoryText').value.trim();if(!raw){flash('Colle les coordonnées de l’entreprise.');return;}const d=parseDirectoryBlock(raw);openCompanyDialog(null);for(const [k,id] of Object.entries({name:'cfName',activity:'cfActivity',address:'cfAddress',city:'cfCity',phone:'cfPhone',email:'cfEmail',website:'cfWebsite'}))$(id).value=d[k]||'';$('cfNotes').value='Source : '+$('directorySource').value;$('companyExtra').open=true;};
 let fieldMap=null,fieldMarkers=[],fieldUser=null,fieldWatch=null,fieldGeneration=0,fieldBusy=false;
 function fieldStatus(t){$('fieldMapStatus').textContent=t;}
-function stopFieldMap(){fieldGeneration++;if(fieldWatch!==null){navigator.geolocation.clearWatch(fieldWatch);fieldWatch=null;}fieldMarkers.forEach(m=>m.setMap(null));fieldMarkers=[];$('fieldSelection').replaceChildren();}
-async function initFieldMap(){if(!getDemoKey()){fieldStatus('Configure ta clé Google dans Réglages.');return;}try{await loadGooglePlaces();const {Map}=await google.maps.importLibrary('maps');if(currentPage!=='gmap')return;if(!fieldMap)fieldMap=new Map($('fieldMapCanvas'),{center:{lat:33.5731,lng:-7.5898},zoom:12,mapTypeControl:false,streetViewControl:false});fieldStatus('Déplace la carte ou utilise Ma position.');}catch(e){fieldStatus(googleError(e));}}
-$('fieldLocate').onclick=async()=>{if(!fieldMap){await initFieldMap();if(!fieldMap)return;}if(!navigator.geolocation||!confirm('Autoriser la localisation pendant l’ouverture de la carte ? Le cadrage est transmis à Google.'))return;if(fieldWatch!==null)navigator.geolocation.clearWatch(fieldWatch);let first=true;fieldWatch=navigator.geolocation.watchPosition(p=>{if(currentPage!=='gmap')return;const pos={lat:p.coords.latitude,lng:p.coords.longitude};if(!fieldUser)fieldUser=new google.maps.Marker({map:fieldMap,position:pos,title:'Ma position',icon:{path:google.maps.SymbolPath.CIRCLE,scale:8,fillColor:'#b7202d',fillOpacity:1,strokeColor:'#fff',strokeWeight:2}});else fieldUser.setPosition(pos);if(first){fieldMap.setCenter(pos);fieldMap.setZoom(14);first=false;}fieldStatus('Position actualisée.');},()=>fieldStatus('Position indisponible ou refusée.'),{enableHighAccuracy:true,timeout:15000,maximumAge:10000});};
-$('fieldSearch').onclick=async()=>{if(fieldBusy)return;const term=$('fieldMapQuery').value.trim();if(!term){fieldStatus('Saisis une entreprise ou une activité.');return;}if(!fieldMap){await initFieldMap();if(!fieldMap)return;}const gen=++fieldGeneration;fieldBusy=true;$('fieldSearch').disabled=true;fieldStatus('Recherche Google…');fieldMarkers.forEach(m=>m.setMap(null));fieldMarkers=[];$('fieldSelection').replaceChildren();try{const Place=await loadGooglePlaces();const center=fieldMap.getCenter().toJSON(),radius=Number($('fieldRadius').value);const {places}=await googleDeadline(Place.searchByText({textQuery:term,fields:['id','displayName','formattedAddress','location'],locationBias:{center,radius},maxResultCount:20,language:'fr',region:'ma'}));if(gen!==fieldGeneration||currentPage!=='gmap')return;let count=0;for(const place of places||[]){if(!place.location||!validGoogleId(place.id))continue;const pos=place.location.toJSON();const rad=Math.PI/180, a=Math.sin((pos.lat-center.lat)*rad/2)**2+Math.cos(center.lat*rad)*Math.cos(pos.lat*rad)*Math.sin((pos.lng-center.lng)*rad/2)**2;if(6371000*2*Math.asin(Math.sqrt(Math.min(1,a)))>radius)continue;const marker=new google.maps.Marker({map:fieldMap,position:place.location,title:place.displayName});marker.addListener('click',()=>selectFieldPlace(place));fieldMarkers.push(marker);count++;}fieldStatus(count+' entreprise(s) dans le rayon. Sélectionne un repère.');}catch(e){if(gen===fieldGeneration)fieldStatus(googleError(e));}finally{fieldBusy=false;$('fieldSearch').disabled=false;}};
+let gpsEpoch=0, mapEpoch=0, gpsPending=false, gpsDeadline, lastGPS=null;
+function syncGPSButtons(){
+ $('fieldSearch').disabled=fieldBusy||gpsPending;
+ $('fieldLocate').textContent=gpsPending?'Annuler le GPS':'Ma position';
+}
+function gpsNote(text,error=false){
+ $('fieldGPS').textContent=text;
+ $('fieldGPS').dataset.error=error?'1':'0';
+}
+function releaseGPS(){
+ gpsEpoch++;
+ clearTimeout(gpsDeadline);
+ if(fieldWatch!==null)navigator.geolocation?.clearWatch(fieldWatch);
+ fieldWatch=null;gpsPending=false;lastGPS=null;
+ if(fieldUser)fieldUser.setMap(null);
+ fieldUser=null;
+ syncGPSButtons();
+}
+function stopFieldMap(){
+ mapEpoch++;fieldGeneration++;releaseGPS();
+ fieldMarkers.forEach(m=>m.setMap(null));fieldMarkers=[];
+ $('fieldSelection').replaceChildren();gpsNote('');fieldStatus('');
+}
+function gpsDot(map){
+ class UserDot extends google.maps.OverlayView{
+  onAdd(){
+   this.dot=document.createElement('div');this.dot.className='fpDot';
+   this.dot.setAttribute('aria-label','Ma position');
+   this.getPanes().floatPane.appendChild(this.dot);
+  }
+  draw(){
+   if(!lastGPS||!this.dot)return;
+   const p=this.getProjection()?.fromLatLngToDivPixel(new google.maps.LatLng(lastGPS));
+   if(p){this.dot.style.left=p.x+'px';this.dot.style.top=p.y+'px';}
+  }
+  onRemove(){this.dot?.remove();this.dot=null;}
+ }
+ const overlay=new UserDot();overlay.setMap(map);return overlay;
+}
+function locateFP(){
+ releaseGPS();
+ const token=gpsEpoch;
+ if(!navigator.geolocation||window.isSecureContext===false){
+  gpsNote('GPS indisponible. Ouvre l’application en HTTPS ou déplace la carte.',true);return;
+ }
+ gpsPending=true;syncGPSButtons();gpsNote('Localisation en cours… Autorise la position si ton iPhone le demande.');
+ function failed(e){
+  if(token!==gpsEpoch)return;
+  releaseGPS();
+  const msg=e.code===1?'Localisation refusée. Autorise la position pour ce site sur ton iPhone, puis touche « Ma position ».':e.code===3?'Délai GPS dépassé. Touche « Ma position » pour réessayer.':'Position indisponible. Vérifie le GPS puis touche « Ma position ».';
+  gpsNote(msg+' La recherche utilise le centre de la carte.',true);
+ }
+ function received({coords}){
+  if(token!==gpsEpoch||currentPage!=='gmap'||document.hidden)return;
+  if(!Number.isFinite(coords.latitude)||!Number.isFinite(coords.longitude))return failed({code:2});
+  const first=!lastGPS;
+  lastGPS={lat:coords.latitude,lng:coords.longitude};
+  clearTimeout(gpsDeadline);gpsPending=false;syncGPSButtons();
+  if(first){fieldMap.setCenter(lastGPS);fieldMap.setZoom(15);}
+  try{
+   if(!fieldUser)fieldUser=gpsDot(fieldMap);
+   else fieldUser.draw();
+  }catch(e){gpsNote('Position reçue. Repère indisponible, touche « Ma position » pour recentrer.',true);return;}
+  gpsNote('Point rouge · Ma position'+(Number.isFinite(coords.accuracy)?' à ± '+Math.ceil(coords.accuracy)+' m':'')+'.');
+ }
+ gpsDeadline=setTimeout(()=>failed({code:3}),18000);
+ try{
+  fieldWatch=navigator.geolocation.watchPosition(received,failed,{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+ }catch(e){failed({code:2});}
+}
+async function initFieldMap(){
+ const token=++mapEpoch;
+ if(!getDemoKey()){fieldStatus('Configure ta clé Google dans Réglages.');return;}
+ fieldStatus('Chargement de la carte…');
+ try{
+  await loadGooglePlaces();
+  const {Map}=await google.maps.importLibrary('maps');
+  if(token!==mapEpoch||currentPage!=='gmap'||document.hidden)return;
+  if(!fieldMap)fieldMap=new Map($('fieldMapCanvas'),{center:{lat:33.5731,lng:-7.5898},zoom:12,mapTypeControl:false,streetViewControl:false});
+  fieldStatus('');locateFP();
+ }catch(e){if(token===mapEpoch)fieldStatus(googleError(e));}
+}
+$('fieldLocate').onclick=()=>{
+ if(gpsPending){releaseGPS();gpsNote('GPS arrêté. Recherche autour du centre de la carte.');return;}
+ if(!fieldMap)return initFieldMap();
+ locateFP();
+};
+document.addEventListener('visibilitychange',()=>{
+ if(currentPage!=='gmap')return;
+ if(document.hidden){mapEpoch++;releaseGPS();gpsNote('GPS en pause.');}
+ else if(fieldMap)gpsNote('Touche « Ma position » pour relancer le GPS.');
+ else initFieldMap();
+});
+
+$('fieldSearch').onclick=async()=>{if(fieldBusy||gpsPending)return;const term=$('fieldMapQuery').value.trim();if(!term){fieldStatus('Saisis une entreprise ou une activité.');return;}if(!fieldMap){await initFieldMap();if(!fieldMap||gpsPending||currentPage!=='gmap')return;}const gen=++fieldGeneration;fieldBusy=true;$('fieldSearch').disabled=true;fieldStatus('Recherche Google…');fieldMarkers.forEach(m=>m.setMap(null));fieldMarkers=[];$('fieldSelection').replaceChildren();try{const Place=await loadGooglePlaces();const {Marker}=await google.maps.importLibrary('marker');if(gen!==fieldGeneration)return;const center=fieldMap.getCenter().toJSON(),radius=Number($('fieldRadius').value);const {places}=await googleDeadline(Place.searchByText({textQuery:term,fields:['id','displayName','formattedAddress','location'],locationBias:{center,radius},maxResultCount:20,language:'fr',region:'ma'}));if(gen!==fieldGeneration||currentPage!=='gmap')return;let count=0;for(const place of places||[]){if(!place.location||!validGoogleId(place.id))continue;const pos=place.location.toJSON();const rad=Math.PI/180, a=Math.sin((pos.lat-center.lat)*rad/2)**2+Math.cos(center.lat*rad)*Math.cos(pos.lat*rad)*Math.sin((pos.lng-center.lng)*rad/2)**2;if(6371000*2*Math.asin(Math.sqrt(Math.min(1,a)))>radius)continue;const marker=new Marker({map:fieldMap,position:place.location,title:place.displayName});marker.addListener('click',()=>selectFieldPlace(place));fieldMarkers.push(marker);count++;}fieldStatus(count+' entreprise(s) dans le rayon. Sélectionne un repère.');}catch(e){if(gen===fieldGeneration)fieldStatus(googleError(e));}finally{fieldBusy=false;syncGPSButtons();}};
 $('fieldMapQuery').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('fieldSearch').click();}});
 function selectFieldPlace(place){const box=$('fieldSelection');box.innerHTML='<h3>'+esc(place.displayName||'Entreprise')+'</h3><p>'+esc(place.formattedAddress||'')+'</p><div id="fieldDetails"></div><div class="actions"><button id="fieldDetailBtn">Coordonnées</button><button id="fieldProspect" class="primary">+ Prospect</button><button id="fieldClient">+ Client</button><button id="fieldExternal">Maps ↗</button></div><p class="hint">Google Maps · Référence enregistrable, coordonnées à confirmer auprès d’une source autorisée.</p>';$('fieldDetailBtn').onclick=()=>googleDetails(place.id,'fieldDetails',$('fieldDetailBtn'),place);$('fieldExternal').onclick=()=>openGooglePlace(place.id);for(const [id,cat] of [['fieldProspect','Prospect'],['fieldClient','Client']])$(id).onclick=()=>{const exists=googleCompany(place.id);connectGoogleCompany(place.id);if(!exists){$('cfCategory').value=cat;$('cfStatus').value=cat==='Client'?'client_actif':'non_qualifie';$('googleLinkedHint').textContent='Référence Google associée. '+(place.displayName||'')+' — '+(place.formattedAddress||'')+'. Saisis les données confirmées indépendamment avant enregistrement.';}};}
 
@@ -2738,4 +2871,4 @@ function selectFieldPlace(place){const box=$('fieldSelection');box.innerHTML='<h
   showPage('home');
 })();
 </script></body></html>
-<!-- FIN index.html 8.2.2 -->
+<!-- FIN index.html 8.2.3 -->
