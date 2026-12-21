@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Field Prospecting">
-<title>Field Prospecting 8.2.5</title>
+<title>Field Prospecting 8.2.6</title>
 <link rel="icon" href="icon-192.png">
 <style>
 :root{
@@ -257,7 +257,6 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:auto;appearance:au
  #page-map .grid{grid-template-columns:1fr}
  dialog .dlgBody{padding:14px}dialog .dlgFoot{padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
  #companyForm>.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- #companyForm>.grid label:has(#cfActivity),#companyForm>.grid label:has(#cfContact){grid-column:1/-1}
 }
 
 .gResults{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--input-bg)}
@@ -532,6 +531,24 @@ dialog .dlgBody{min-height:0;min-width:0;flex:1 1 auto}
 #fieldLocate[data-pending="1"] .gpsTarget:after{box-shadow:none;border-radius:1px}
 @keyframes gpsSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#fieldLocate[data-pending="1"] .gpsTarget:before{animation:none}}
+
+#fpNext{font-size:14px;font-weight:600;margin:0 0 10px;overflow-wrap:anywhere}
+#companyForm .quickFields{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#companyForm .quickFields label{grid-column:auto;margin:0}
+#companyForm .quickFields label.full{grid-column:1/-1}
+#companyForm .quickFields label:nth-child(4){grid-column:auto}
+#companyForm .quickFields input,#companyForm .quickFields select{padding-inline:9px}
+#companyForm .quickFields textarea{min-height:70px}
+#companyForm .quickFields label{min-width:0}
+@media (max-width:360px){#companyForm .quickFields{grid-template-columns:minmax(0,1fr)}}
+@media screen and (max-width:780px),screen and (pointer:coarse) and (max-width:980px){
+ body.fpTyping #bottomNav,body.fpTyping #fab,body.fpTyping #fabMenu{display:none!important}
+ body.fpTyping #topbar{padding-block:calc(3px + env(safe-area-inset-top,0px)) 3px}
+ body.fpTyping #content{padding-bottom:18px}
+ body.fpTyping #directoryText{height:clamp(78px,calc(var(--visible-height,100vh) * .28),136px);min-height:0}
+ body.fpTyping #directoryFP .hint{display:none}
+ body.fpTyping #dlgCompany .dlgFoot{padding-bottom:6px}
+}
 </style></head>
 <body class="auto-dark">
 <div id="app">
@@ -553,7 +570,7 @@ dialog .dlgBody{min-height:0;min-width:0;flex:1 1 auto}
       <h1 id="pageTitle">Accueil</h1>
     </div>
     <div class="tbRight"><button class="menuButton" id="drawerBtn" type="button" aria-label="Ouvrir le menu" aria-expanded="false">Menu</button>
-      <span class="badge" id="versionBadge">8.2.5</span>
+      <span class="badge" id="versionBadge">8.2.6</span>
       <span class="badge" id="offlineBadge" hidden>Hors ligne</span>
     </div>
   </div>
@@ -597,8 +614,8 @@ dialog .dlgBody{min-height:0;min-width:0;flex:1 1 auto}
 </div>
 <div id="directoryFP" hidden>
 <a class="goDir" id="openDir" target="_blank" rel="noopener noreferrer"></a>
-<p class="hint">Sur le site, copie les coordonnées en un seul bloc. Reviens ici pour les coller.</p>
-<label>Colle le bloc de coordonnées<textarea id="directoryText" rows="5" placeholder="Nom, activité, adresse, téléphone…"></textarea></label><label hidden>Source<select id="directorySource"><option>Télécontact</option><option>DirectInfo</option><option>Autre</option></select></label><button id="directoryImport" class="primary wide">Analyser et préremplir</button><p class="hint">Vérifie les champs et les droits de réutilisation avant validation.</p></div><div id="mapsFP">
+<p class="hint">Copie les coordonnées sur le site, puis colle-les ici.</p>
+<label>Coordonnées à coller<textarea id="directoryText" rows="5" placeholder="Nom, activité, adresse, téléphone…"></textarea></label><label hidden>Source<select id="directorySource"><option>Télécontact</option><option>DirectInfo</option><option>Autre</option></select></label><button id="directoryImport" class="primary wide">Analyser et préremplir</button><p class="hint">Vérifie les champs et les droits de réutilisation avant validation.</p></div><div id="mapsFP">
       <label>Entreprise ou secteur<input id="searchMap" type="search" placeholder="Ex. transporteurs, BTP…" autocomplete="off" enterkeyhint="search"></label>
       <label>Ville ou quartier<input id="googleArea" type="text" placeholder="Ex. Aïn Sebaâ, Casablanca" value="Casablanca" autocomplete="off"></label>
 
@@ -691,7 +708,7 @@ dialog .dlgBody{min-height:0;min-width:0;flex:1 1 auto}
   </section>
 
 <section id="page-tools" data-page-content="tools" hidden>
-  <div class="card">
+  <div class="card" hidden style="display:none">
     <h2>Comparateur TCO</h2>
     <p class="hint">Montants en MAD sur une même base HT ou TTC. Saisis tes hypothèses, y compris les valeurs nulles ; aucune donnée tarifaire n'est préremplie.</p>
     <div class="grid three">
@@ -716,17 +733,17 @@ dialog .dlgBody{min-height:0;min-width:0;flex:1 1 auto}
     <div id="financeResult" class="hint"></div>
   </div>
   <div class="card">
-    <h2>Fiches véhicules & concurrence</h2>
+    <h2>Produits et services</h2>
     <p class="hint">Ajoute uniquement les caractéristiques et tarifs vérifiés dont tu disposes.</p>
     <form id="catalogueForm">
       <div class="grid">
-        <label>Marque<input id="catBrand" required maxlength="80"></label>
-        <label>Modèle<input id="catModel" required maxlength="80"></label>
-        <label>Série / gamme<input id="catSeries" maxlength="50"></label>
-        <label>PTAC (kg)<input id="catPTAC" type="number" min="0" step="any"></label>
+        <label>Marque ou fournisseur<input id="catBrand" required maxlength="80"></label>
+        <label>Produit ou service<input id="catModel" required maxlength="80"></label>
+        <label>Gamme<input id="catSeries" maxlength="50"></label>
+        <label hidden style="display:none">PTAC (kg)<input id="catPTAC" type="number" min="0" step="any"></label>
         <label>Prix indicatif HT (MAD)<input id="catPrice" type="number" min="0" step="any"></label>
-        <label>Carrosserie / usage<input id="catBody" maxlength="150"></label>
-        <label class="full">Arguments, SAV, revente, objections<textarea id="catNotes" rows="3" maxlength="1000"></textarea></label>
+        <label>Usage<input id="catBody" maxlength="150"></label>
+        <label class="full">Arguments et objections<textarea id="catNotes" rows="3" maxlength="1000"></textarea></label>
         <label class="full">Source / date de vérification<input id="catSource" maxlength="200"></label>
       </div>
       <div class="actions"><button class="primary" type="submit">Enregistrer la fiche</button><button type="button" id="catCancel">Effacer le formulaire</button></div>
@@ -784,8 +801,8 @@ dialog .dlgBody{min-height:0;min-width:0;flex:1 1 auto}
         <label>CA mensuel HT (MAD)<input id="setObjCaMonth" type="number" min="0" step="1000" placeholder="Non défini"></label>
         <label>Unités / an<input id="setObjUnitsYear" type="number" min="0" step="1" placeholder="Non défini"></label>
         <label>CA annuel HT (MAD)<input id="setObjCaYear" type="number" min="0" step="1000" placeholder="Non défini"></label>
-        <label>Série N / mois<input id="setObjSerieN" type="number" min="0" step="1" placeholder="Non défini"></label>
-        <label>Série F / mois<input id="setObjSerieF" type="number" min="0" step="1" placeholder="Non défini"></label>
+        <label hidden style="display:none">Série N / mois<input id="setObjSerieN" type="number" min="0" step="1" placeholder="Non défini"></label>
+        <label hidden style="display:none">Série F / mois<input id="setObjSerieF" type="number" min="0" step="1" placeholder="Non défini"></label>
         <label>Prospections / mois<input id="setObjProspects" type="number" min="0" step="1" placeholder="Non défini"></label>
         <label>Visites / mois<input id="setObjVisits" type="number" min="0" step="1" placeholder="Non défini"></label>
       </div>
@@ -839,7 +856,7 @@ dialog .dlgBody{min-height:0;min-width:0;flex:1 1 auto}
     <button data-page="dashboard">Mes résultats</button>
     <button data-page="opps">Mes ventes</button>
     <h3>Outils</h3>
-    <button data-page="tools">TCO & financement</button>
+    <button data-page="tools">Outils commerciaux</button>
     <button data-page="import">Import / Export</button>
     <button data-page="settings">Réglages</button>
     <button data-page="backup">Sauvegarde</button>
@@ -850,11 +867,15 @@ dialog .dlgBody{min-height:0;min-width:0;flex:1 1 auto}
   <div class="dlgHead"><h2 id="companyTitle">Nouveau compte</h2><button class="clear" id="companyClose" aria-label="Fermer la fiche">✕</button></div>
   <form id="companyForm" class="dlgBody" autocomplete="off">
     <p id="googleLinkedHint" class="hint" hidden></p>
-    <div id="companyQuickActions" class="companyQuickActions" hidden></div>
-    <div class="grid quickFields">
-      <label class="full">Raison sociale<input id="cfName" required maxlength="120"></label>
-      <label>Type<select id="cfCategory"><option value="Prospect">Prospect</option><option value="Client">Client</option></select></label>
-      <label>Statut<select id="cfStatus">
+    <p id="fpNext" hidden></p><div id="companyQuickActions" class="companyQuickActions" hidden></div>
+    <div class="grid quickFields"><label class="full">Nom ou entreprise<input id="cfName" required maxlength="120"></label>
+<label>Type<select id="cfCategory"><option value="Prospect">Prospect</option><option value="Client">Client</option></select></label>
+<label>Activité<input id="cfActivity" maxlength="80"></label>
+<label>Interlocuteur<input id="cfContact" maxlength="100"></label>
+<label>Téléphone<input id="cfPhone" type="tel" maxlength="30"></label>
+<label class="full">Adresse<input id="cfAddress" maxlength="200"></label>
+<label class="full">Besoin et notes<textarea id="cfNotes" rows="2" maxlength="500"></textarea></label></div>
+<details class="fold companyExtra" id="companyExtra"><summary>Coordonnées et statut</summary><div class="grid"><label>Statut<select id="cfStatus">
         <option value="non_qualifie">Non qualifié</option>
         <option value="prospect_froid">Prospect froid</option>
         <option value="prospect_tiede">Prospect tiède</option>
@@ -863,45 +884,24 @@ dialog .dlgBody{min-height:0;min-width:0;flex:1 1 auto}
         <option value="client_inactif">Client inactif</option>
         <option value="a_reactiver">À réactiver</option>
       </select></label>
-      <label>Téléphone<input id="cfPhone" type="tel" maxlength="30"></label>
-      <label>Interlocuteur<input id="cfContact" maxlength="100"></label>
-      <label class="full">Adresse<input id="cfAddress" maxlength="200"></label>
-      <label class="full">Notes<textarea id="cfNotes" rows="3" maxlength="500"></textarea></label>
-    </div>
-    <details class="fold companyExtra" id="companyExtra"><summary>Plus d’informations</summary><div class="grid">
-      <label>Activité<input id="cfActivity" maxlength="80"></label>
-      <label>Ville<input id="cfCity" maxlength="60"></label>
-      <label>Type d'entreprise<select id="cfType">
+<label>Ville<input id="cfCity" maxlength="60"></label>
+<label>E-mail<input id="cfEmail" type="email" maxlength="120"></label>
+<label>Site internet<input id="cfWebsite" type="text" inputmode="url" maxlength="200"></label>
+<label>Fonction<input id="cfRole" maxlength="100"></label>
+<label>Tél. interlocuteur<input id="cfContactPhone" type="tel" maxlength="40"></label>
+<label class="full">GPS (latitude, longitude)<input id="cfGps" placeholder="33.5731,-7.5898"></label></div></details>
+<details class="fold companyExtra" id="companyAdvanced"><summary>Classement et ICE</summary><div class="grid"><label>Type d'entreprise<select id="cfType">
         <option value="">Non renseigné</option>
         <option value="grand_compte">Grand compte</option>
         <option value="pme">PME</option>
         <option value="independant">Indépendant</option>
-      </select></label>
-      <label>Priorité<select id="cfPriority">
+      </select></label><label>Priorité<select id="cfPriority">
         <option value="">Non évalué</option>
         <option value="A">A — élevé</option>
         <option value="B">B — intermédiaire</option>
         <option value="C">C — faible</option>
-      </select></label>
-      <label>Zone<select id="cfZone"></select></label>
-      <label>E-mail<input id="cfEmail" type="email" maxlength="120"></label>
-      <label>Site internet<input id="cfWebsite" type="text" inputmode="url" maxlength="200"></label>
-      <label class="full">GPS (latitude, longitude)<input id="cfGps" placeholder="33.5731,-7.5898"></label>
-      <label>ICE<input id="cfIce" maxlength="20"></label>
-      <label>Potentiel Série N<input id="cfPotN" type="number" min="0" step="1"></label>
-      <label>Potentiel Série F<input id="cfPotF" type="number" min="0" step="1"></label>
-      <label>Parc actuel<input id="cfFleet" type="number" min="0" step="1"></label>
-      <label>Fonction<input id="cfRole" maxlength="100"></label>
-      <label>Tél. interlocuteur<input id="cfContactPhone" type="tel" maxlength="40"></label>
-      <label>Marques du parc<input id="cfBrands" maxlength="100"></label>
-      <label>Carrosseries<input id="cfBody" maxlength="120"></label>
-      <label>Financement<select id="cfFinance"><option value="">À qualifier</option><option>Cash</option><option>Leasing</option><option>Crédit-bail</option><option>Crédit</option></select></label>
-      <label class="full">Critères de décision<input id="cfCriteria" maxlength="200"></label>
-      <label class="full">Risques / objections<input id="cfRisk" maxlength="300"></label>
-      <label class="full">Tags (séparés par virgule)<input id="cfTags" maxlength="200"></label>
-      <label class="full">ID OSM<input id="cfOsmId" maxlength="40"></label>
-    </div></details>
-    <div id="companyHistory"></div>
+      </select></label><label>Zone<select id="cfZone"></select></label><label>ICE<input id="cfIce" maxlength="20"></label><input type="hidden" id="cfOsmId"></div></details>
+<div id="companyHistory"></div>
     <p id="companyError" style="color:var(--red);font-size:13px;margin-top:8px" role="alert"></p>
   </form>
   <div class="dlgFoot">
@@ -950,7 +950,7 @@ dialog .dlgBody{min-height:0;min-width:0;flex:1 1 auto}
     <div class="grid">
       <label class="full">Entreprise<select id="ofCompany" required></select></label>
       <label class="full">Titre<input id="ofTitle" required maxlength="120"></label>
-      <label>Série<select id="ofSerie"><option value="N">Série N</option><option value="F">Série F</option></select></label>
+      
       <label>Étape<select id="ofStage">
         <option value="1">Prospect identifié</option>
         <option value="2">Contact établi</option>
@@ -979,7 +979,7 @@ dialog .dlgBody{min-height:0;min-width:0;flex:1 1 auto}
       <label class="full">Prochaine action (description)<input id="ofNext" maxlength="120"></label>
       
     </div>
-    <details class="fold companyExtra" id="oppExtra"><summary>Détails du devis et financement</summary><div class="grid"><label>Montant HT brut (facultatif)<input id="ofAmount" type="number" min="0" step="any" placeholder="Quantité × prix"></label><label>Modèle<input id="ofModel" maxlength="100"></label><label>Carrosserie<input id="ofBody" maxlength="100"></label><label>Financement<select id="ofFinance"><option value="">À qualifier</option><option>Cash</option><option>Leasing</option><option>Crédit-bail</option><option>Crédit</option></select></label><label>Référence devis<input id="ofQuote" maxlength="100"></label><label>Remise (%)<input id="ofDiscount" type="number" min="0" max="100" step="any"></label><label>Probabilité (%)<input id="ofProb" type="number" min="0" max="100" step="any"></label><label>Date prévisionnelle commande<input id="ofDate" type="date"></label><label>Livraison prévue<input id="ofDelivery" type="date"></label><label>Concurrent<input id="ofCompetitor" maxlength="80"></label><label class="full">Objections / risques<textarea id="ofObjections" rows="2" maxlength="400"></textarea></label></div></details>
+    <details class="fold companyExtra" id="oppExtra"><summary>Détails du devis et financement</summary><div class="grid"><label>Montant HT brut (facultatif)<input id="ofAmount" type="number" min="0" step="any" placeholder="Quantité × prix"></label><label>Produit ou service<input id="ofModel" maxlength="100"></label><label>Financement<select id="ofFinance"><option value="">À qualifier</option><option>Cash</option><option>Leasing</option><option>Crédit-bail</option><option>Crédit</option></select></label><label>Référence devis<input id="ofQuote" maxlength="100"></label><label>Remise (%)<input id="ofDiscount" type="number" min="0" max="100" step="any"></label><label>Probabilité (%)<input id="ofProb" type="number" min="0" max="100" step="any"></label><label>Date prévisionnelle commande<input id="ofDate" type="date"></label><label>Livraison prévue<input id="ofDelivery" type="date"></label><label>Concurrent<input id="ofCompetitor" maxlength="80"></label><label class="full">Objections / risques<textarea id="ofObjections" rows="2" maxlength="400"></textarea></label></div></details>
     <p id="oppError" style="color:var(--red);font-size:13px;margin-top:8px" role="alert"></p>
   </form>
   <div class="dlgFoot">
@@ -1045,16 +1045,16 @@ dialog .dlgBody{min-height:0;min-width:0;flex:1 1 auto}
 <script>
 'use strict';
 
-window.ISUZU_APP_VERSION = '8.2.5';
+window.ISUZU_APP_VERSION = '8.2.6';
 window.ISUZU_EXPECTED_LEAFLET_LOADER = '2.0.0';
-window.ISUZU_EXPECTED_SW_CACHE = 'isuzu-terrain-v8.2.5';
+window.ISUZU_EXPECTED_SW_CACHE = 'isuzu-terrain-v8.2.6';
 
 const $ = id => document.getElementById(id);
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY_OLD = 'isuzu-terrain-local-3.0';
 const KEY = 'isuzu-terrain-local-v7';
 const SCHEMA = 6;
-const VERSION = '8.2.5';
+const VERSION = '8.2.6';
 
 const realDate = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Africa/Casablanca' }).format(new Date());
 const today = realDate;
@@ -1421,7 +1421,7 @@ function applyTheme() {
 }
 
 let currentPage = 'home';
-const PAGE_TITLES = { home: 'Accueil', map: 'Prospects', gmap: 'Carte', crm: 'Mes clients', opps: 'Mes ventes', agenda: 'Agenda', dashboard: 'Mes résultats', import: 'Import / Export', settings: 'Réglages', backup: 'Sauvegarde', tools:'TCO & financement' };
+const PAGE_TITLES = { home: 'Accueil', map: 'Prospects', gmap: 'Carte', crm: 'Mes clients', opps: 'Mes ventes', agenda: 'Agenda', dashboard: 'Mes résultats', import: 'Import / Export', settings: 'Réglages', backup: 'Sauvegarde', tools:'Outils commerciaux' };
 
 function showPage(p) {
   if (!PAGE_TITLES[p]) return;
@@ -1721,7 +1721,7 @@ function openCompanyDialog(id) {
   companyGoogleId = validGoogleId(c?.googlePlaceId) ? c.googlePlaceId : '';
   renderCompanyGoogleHint();
   $('companyTitle').textContent = id ? (c?.name||'Fiche client') : 'Nouvelle fiche';
-  $('companyExtra').open=false;
+  $('companyExtra').open=false;$('companyAdvanced').open=false;
   $('cfName').value = c?.name || ''; $('cfCategory').value = c?.category || 'Prospect';
   $('cfStatus').value = c?.status || 'non_qualifie'; $('cfType').value = c?.type || ''; $('cfPriority').value = c?.priority || '';
   $('cfZone').innerHTML = '<option value="">—</option>' + currentZoneNames().map(z => '<option value="' + esc(z) + '">' + esc(z) + '</option>').join('');
@@ -1729,11 +1729,9 @@ function openCompanyDialog(id) {
   $('cfActivity').value = c?.activity || ''; $('cfAddress').value = c?.address || ''; $('cfCity').value = c?.city || '';
   $('cfPhone').value = c?.phone || ''; $('cfEmail').value = c?.email || ''; $('cfWebsite').value = c?.website || '';
   $('cfGps').value = c?.gps || ''; $('cfIce').value = c?.ice || '';
-  $('cfPotN').value = c?.commercial?.potentialN || ''; $('cfPotF').value = c?.commercial?.potentialF || '';
-  $('cfFleet').value = c?.fleet?.vehicleCount || '';
-  $('cfNotes').value = c?.notes || ''; $('cfTags').value = (c?.segments || []).join(', ');
+  $('cfNotes').value = c?.notes || '';
   $('cfOsmId').value = c?.osmId || '';
-  $('cfContact').value=c?.contactPerson||''; $('cfRole').value=c?.contactRole||''; $('cfContactPhone').value=c?.contactPhone||''; $('cfBrands').value=c?.fleet?.brands||''; $('cfBody').value=c?.fleet?.bodyTypes||''; $('cfFinance').value=c?.commercial?.financing||''; $('cfCriteria').value=c?.commercial?.decisionCriteria||''; $('cfRisk').value=c?.commercial?.objections||'';
+  $('cfContact').value=c?.contactPerson||''; $('cfRole').value=c?.contactRole||''; $('cfContactPhone').value=c?.contactPhone||'';
   renderCompanyHistory(c);
   $('companyError').textContent = '';
   $('dlgCompany').showModal();
@@ -1747,10 +1745,11 @@ $('companyForm').onsubmit = e => {
   const name = $('cfName').value.trim();
   if (!name) { $('companyError').textContent = 'Nom obligatoire.'; return; }
   const c = editingCompanyId ? findCompany(editingCompanyId) : null;
-  if($('cfGps').value.trim()&&!parseGPS($('cfGps').value)){ $('companyError').textContent='Coordonnées GPS invalides.';return; }
+  if($('cfGps').value.trim()&&!parseGPS($('cfGps').value)){ $('companyExtra').open=true;$('cfGps').focus();$('companyError').textContent='Coordonnées GPS invalides.';return; }
   if (Object.values(db.companies).some(x => x.id!==editingCompanyId && normStr(x.name)===normStr(name))) { $('companyError').textContent = 'Un compte avec ce nom existe déjà.'; return; }
   const data = c ? JSON.parse(JSON.stringify(c)) : { id: uid(), createdAt: new Date().toISOString(), contacts: [], fleet: { vehicleCount: '', brands: '', models: '', tonnage: '', ageYears: '', bodyTypes: '', usage: '', renewalFrequency: '', projects: '', issues: '', costPerKm: '', satisfaction: '' }, commercial: { potentialN: '', potentialF: '', budget: '', financing: '', competitors: [], decisionCriteria: '', objections: '', confidence: '', purchaseHistory: '', openOpportunities: '' }, lastVisit: '', nextAction: { date: '', description: '' }, source: 'manual' };
   data.name = name;
+  if(!c)data.segments=[];
   data.googlePlaceId = companyGoogleId;
   if(companyGoogleId && Object.values(db.companies).some(x=>x.id!==editingCompanyId && x.googlePlaceId===companyGoogleId)){ $('companyError').textContent='Ce lieu Google est déjà associé à un compte.';return; }
   if(companyGoogleId && !c) data.source='google_reference';
@@ -1759,13 +1758,10 @@ $('companyForm').onsubmit = e => {
   data.activity = $('cfActivity').value.trim(); data.address = $('cfAddress').value.trim(); data.city = $('cfCity').value.trim();
   data.phone = $('cfPhone').value.trim(); data.email = $('cfEmail').value.trim(); data.website = $('cfWebsite').value.trim();
   data.gps = $('cfGps').value.trim(); data.ice = $('cfIce').value.trim(); data.notes = $('cfNotes').value.trim();
-  data.segments = $('cfTags').value.split(',').map(s => s.trim()).filter(Boolean);
   data.osmId = $('cfOsmId').value.trim();
   if(data.osmId && !c) data.source='overpass';
   if(!c && data.osmId && Object.values(db.companies).some(x=>x.osmId===data.osmId)){ $('companyError').textContent='Ce prospect OSM existe déjà.';return;}
-  data.contactPerson=$('cfContact').value.trim(); data.contactRole=$('cfRole').value.trim(); data.contactPhone=$('cfContactPhone').value.trim(); data.fleet.brands=$('cfBrands').value.trim(); data.fleet.bodyTypes=$('cfBody').value.trim(); data.commercial.financing=$('cfFinance').value; data.commercial.decisionCriteria=$('cfCriteria').value.trim(); data.commercial.objections=$('cfRisk').value.trim();
-  data.fleet.vehicleCount = $('cfFleet').value;
-  data.commercial.potentialN = $('cfPotN').value; data.commercial.potentialF = $('cfPotF').value;
+  data.contactPerson=$('cfContact').value.trim(); data.contactRole=$('cfRole').value.trim(); data.contactPhone=$('cfContactPhone').value.trim();
   if (saveCompany(data)) {
     $('dlgCompany').close(); flash('Compte enregistré.');
     if (currentPage === 'crm') renderCrm();
@@ -1819,9 +1815,9 @@ function openOppDialog(id, presetCompanyId) {
   const comps = Object.values(db.companies).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
   $('ofCompany').innerHTML = '<option value="">— Sélectionner —</option>' + comps.map(c => '<option value="' + c.id + '">' + esc(c.name) + '</option>').join('');
   $('ofCompany').value = o?.companyId || presetCompanyId || '';
-  $('ofTitle').value = o?.title || ''; $('ofSerie').value = o?.serie || 'N';
+  $('ofTitle').value = o?.title || '';
   $('ofStage').value = o?.stage || 1; $('ofQty').value = o?.quantite || '';
-  $('ofPrice').value = o?.prixUnitaire || (o?.montantHT && o?.quantite ? num(o.montantHT)/num(o.quantite) : ''); $('ofAmount').value=o?.montantHT && (!o.quantite || Math.abs(num(o.montantHT)-num(o.quantite)*num(o.prixUnitaire))>0.01) ? o.montantHT : ''; $('ofModel').value=o?.modele||''; $('ofBody').value=o?.carrosserie||''; $('ofFinance').value=o?.financement||''; $('ofQuote').value=o?.quoteRef||''; $('ofOrder').value=o?.dateCommandeReelle||''; $('ofDelivery').value=o?.dateLivraisonPrevue||''; $('ofLoss').value=o?.lossReason||''; $('ofDiscount').value = o?.remise || '';
+  $('ofPrice').value = o?.prixUnitaire || (o?.montantHT && o?.quantite ? num(o.montantHT)/num(o.quantite) : ''); $('ofAmount').value=o?.montantHT && (!o.quantite || Math.abs(num(o.montantHT)-num(o.quantite)*num(o.prixUnitaire))>0.01) ? o.montantHT : ''; $('ofModel').value=o?.modele||''; $('ofFinance').value=o?.financement||''; $('ofQuote').value=o?.quoteRef||''; $('ofOrder').value=o?.dateCommandeReelle||''; $('ofDelivery').value=o?.dateLivraisonPrevue||''; $('ofLoss').value=o?.lossReason||''; $('ofDiscount').value = o?.remise || '';
   $('ofProb').value = o?.probabilite || ''; $('ofDate').value = o?.dateCommandePrevue || '';
   $('ofNextDate').value = o?.prochaineDate || '';
   $('ofCompetitor').value = o?.concurrent || ''; $('ofNext').value = o?.prochaineAction || '';
@@ -1841,7 +1837,7 @@ $('oppForm').onsubmit = e => {
   const now = new Date().toISOString();
   const o = oppEditingId ? JSON.parse(JSON.stringify(db.opportunities.find(x => x.id === oppEditingId))) : { id: uid(), createdAt: now, stageHistory: [] };
   const oldStage = o.stage || 1;
-  o.companyId = companyId; o.title = title; o.serie = $('ofSerie').value;
+  o.companyId = companyId; o.title = title; if(!o.serie)o.serie='';
   o.stage = +$('ofStage').value;
   if (!oppEditingId || oldStage !== o.stage) { if (!Array.isArray(o.stageHistory)) o.stageHistory = []; o.stageHistory.push({ stage: o.stage, date: now }); }
   o.quantite = +$('ofQty').value || 0; o.prixUnitaire = +$('ofPrice').value || 0;
@@ -1849,7 +1845,7 @@ $('oppForm').onsubmit = e => {
   o.probabilite = +$('ofProb').value || 0; o.dateCommandePrevue = $('ofDate').value;
   o.prochaineDate = $('ofNextDate').value;
   o.concurrent = $('ofCompetitor').value.trim(); o.prochaineAction = $('ofNext').value.trim();
-  o.objections = $('ofObjections').value.trim(); o.updatedAt = now; o.modele=$('ofModel').value.trim(); o.carrosserie=$('ofBody').value.trim(); o.financement=$('ofFinance').value; o.quoteRef=$('ofQuote').value.trim(); o.dateCommandeReelle=$('ofOrder').value; o.dateLivraisonPrevue=$('ofDelivery').value; o.lossReason=$('ofLoss').value.trim();
+  o.objections = $('ofObjections').value.trim(); o.updatedAt = now; o.modele=$('ofModel').value.trim(); o.financement=$('ofFinance').value; o.quoteRef=$('ofQuote').value.trim(); o.dateCommandeReelle=$('ofOrder').value; o.dateLivraisonPrevue=$('ofDelivery').value; o.lossReason=$('ofLoss').value.trim();
   if([8,9].includes(o.stage)){if(!o.dateCommandeReelle||o.dateCommandeReelle>today()){$('oppError').textContent='Indique la date réelle de commande (au plus tard aujourd’hui).';return;} o.probabilite=100;} if(o.stage===10){if(!o.lossReason){$('oppError').textContent='Indique le motif de perte.';return;}o.probabilite=0;}
   if (saveOpportunity(o)) {
     $('dlgOpp').close(); flash('Opportunité enregistrée.');
@@ -2304,7 +2300,7 @@ $('pwForm').onsubmit = e => {
 };
 $('dlgBackup').addEventListener('cancel', () => { if (pwResolve) { pwResolve(null); pwResolve = null; } });
 
-// Modules personnels — Field Prospecting 8.2.5. Google Places en mode démonstration.
+// Modules personnels — Field Prospecting 8.2.6. Google Places en mode démonstration.
 function validCoords(lat,lon){return Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180;}
 function parseGPS(value){const parts=String(value||'').split(','); if(parts.length!==2||parts.some(v=>!v.trim()))return null;const [lat,lon]=parts.map(Number);return validCoords(lat,lon)?{lat,lon}:null;}
 function normalizeDb(d){
@@ -2379,7 +2375,7 @@ function clientRankingHTML(ranking,max=Infinity){
  const rows=ranking.rows.slice(0,max);
  return '<div class="caRank">'+rows.map((r,i)=>{
   const pct=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1}).format(r.share)+' %';
-  return '<div class="caRankRow"><span class="caRankNo">'+(i+1)+'</span><div class="caRankName"><button class="clear" type="button" data-open-company="'+esc(r.id)+'">'+esc(r.name)+'</button><small>'+r.orders+' commande'+(r.orders===1?'':'s')+' · '+r.units+' véhicule'+(r.units===1?'':'s')+'</small><div class="caRankTrack" aria-hidden="true"><span style="width:'+Math.min(100,Math.max(0,r.share))+'%"></span></div></div><div class="caRankValue">'+fmtMAD(r.ca)+'<small>'+pct+' du CA</small></div></div>';
+  return '<div class="caRankRow"><span class="caRankNo">'+(i+1)+'</span><div class="caRankName"><button class="clear" type="button" data-open-company="'+esc(r.id)+'">'+esc(r.name)+'</button><small>'+r.orders+' commande'+(r.orders===1?'':'s')+' · '+r.units+' unité'+(r.units===1?'':'s')+'</small><div class="caRankTrack" aria-hidden="true"><span style="width:'+Math.min(100,Math.max(0,r.share))+'%"></span></div></div><div class="caRankValue">'+fmtMAD(r.ca)+'<small>'+pct+' du CA</small></div></div>';
  }).join('')+'</div>'+(ranking.rows.length>max?'<p class="hint">'+ranking.rows.length+' clients au total.</p>':'');
 }
 function renderClientRank(){
@@ -2430,9 +2426,9 @@ function renderOpps(){
  $('oppsStats').innerHTML='<div class="stat"><b>'+open.length+'</b><span>Opportunités ouvertes</span></div><div class="stat orange"><b>'+fmtMAD(total)+'</b><span>Pipeline qualifié</span></div><div class="stat green"><b>'+fmtMAD(weighted)+'</b><span>Pipeline pondéré</span></div>';
  const f=$('oppFilter').value, list=db.opportunities.filter(o=>f==='all'||f==='open'&&isOpen(o)||f==='won'&&isWon(o)||f==='lost'&&o.stage===10).sort((a,b)=>b.stage-a.stage);
  $('oppsList').classList.toggle('pipelineBoard',boardMode);
- const card=o=>'<button class="pipelineCard" data-open-opp="'+o.id+'"><b>'+esc(o.title)+'</b><small>'+esc(companyLabel(o.companyId))+' · Série '+esc(o.serie)+'</small><small>'+fmtMAD(netAmount(o))+' · '+num(o.probabilite)+' %</small>'+(o.prochaineDate?'<small>Relance '+esc(o.prochaineDate)+'</small>':'')+'</button>';
+ const card=o=>'<button class="pipelineCard" data-open-opp="'+o.id+'"><b>'+esc(o.title)+'</b><small>'+esc(companyLabel(o.companyId))+'</small><small>'+fmtMAD(netAmount(o))+' · '+num(o.probabilite)+' %</small>'+(o.prochaineDate?'<small>Relance '+esc(o.prochaineDate)+'</small>':'')+'</button>';
  if(boardMode){$('oppsList').innerHTML=Object.entries(STAGE_LABELS).filter(([key])=>f==='all'||f==='open'&&+key<=7||f==='won'&&[8,9].includes(+key)||f==='lost'&&+key===10).map(([key,label])=>{const arr=list.filter(o=>o.stage===+key);return '<div class="pipelineCol"><h3>'+esc(label)+' · '+arr.length+'</h3>'+arr.map(card).join('')+'</div>';}).join('');return;}
- $('oppsList').innerHTML=list.length?list.map(o=>'<div class="item"><div class="body"><h3>'+esc(o.title)+'</h3><div class="meta">'+esc(companyLabel(o.companyId))+' · '+esc(STAGE_LABELS[o.stage])+' · Série '+esc(o.serie)+'</div><div class="meta">'+fmtMAD(netAmount(o))+' · '+num(o.probabilite)+' %'+(o.prochaineDate?' · '+esc(o.prochaineDate):'')+'</div></div><button data-open-opp="'+o.id+'">Ouvrir</button></div>').join(''):'<p class="hint" style="padding:14px">Aucune opportunité.</p>';
+ $('oppsList').innerHTML=list.length?list.map(o=>'<div class="item"><div class="body"><h3>'+esc(o.title)+'</h3><div class="meta">'+esc(companyLabel(o.companyId))+' · '+esc(STAGE_LABELS[o.stage])+'</div><div class="meta">'+fmtMAD(netAmount(o))+' · '+num(o.probabilite)+' %'+(o.prochaineDate?' · '+esc(o.prochaineDate):'')+'</div></div><button data-open-opp="'+o.id+'">Ouvrir</button></div>').join(''):'<p class="hint" style="padding:14px">Aucune opportunité.</p>';
 }
 function renderDashboard(){
  const month=$('dashMonth').value||today().slice(0,7);$('dashMonth').value=month;const st=monthStats(month),obj=db.objectives;
@@ -2441,14 +2437,17 @@ function renderDashboard(){
  const stat=(v,label)=>'<div class="stat"><b>'+v+'</b><span>'+label+'</span></div>';
  const progress=(label,v,g,m=false)=>'<div><b>'+esc(label)+'</b><div>'+ (m?fmtMAD(v):v)+' / '+(g>0?(m?fmtMAD(g):g):'Non défini')+'</div>'+(g>0?'<div class="metricProgress"><span style="width:'+Math.min(100,Math.max(0,v/g*100))+'%"></span></div><span class="hint">'+Math.round(v/g*100)+' %</span>':'')+'</div>';
  const rows=Object.entries(STAGE_LABELS).map(([k,label])=>{const arr=db.opportunities.filter(o=>o.stage===+k);return '<tr><td>'+esc(label)+'</td><td class="num">'+arr.length+'</td><td class="num">'+fmtMAD(arr.reduce((s,o)=>s+netAmount(o),0))+'</td></tr>';}).join('');
- $('dashContent').innerHTML='<div class="card"><h2>Résultats — '+esc(month)+'</h2><div class="stats">'+stat(st.unitsMonth,'Véhicules commandés')+stat(st.conversion===null?'—':Math.round(st.conversion*100)+' %','Transformation commandes/pertes')+'</div><p class="hint">Date réelle de commande exigée. '+st.undated+' commande(s) sans date réelle, exclue(s) du calcul. Le CA commandé n’est pas le CA facturé.</p><div class="grid">'+progress('Unités mois',st.unitsMonth,obj.unitsMonth)+progress('Série N',st.unitsN,obj.serieNMonth)+progress('Série F',st.unitsF,obj.serieFMonth)+progress('Unités cumul année',st.unitsYear,obj.unitsYear)+'</div></div><div class="card"><h2>Activité et alertes</h2><div class="stats">'+stat(st.visitsDoneMonth,'Visites / RDV réalisés')+stat(st.visitsPlannedMonth,'Interactions planifiées')+stat(st.newProspectsMonth,'Nouveaux prospects')+stat(st.late,'Actions en retard')+stat(st.noFollow,'Opp. qualifiées sans relance')+stat(st.deliveryLate,'Livraisons prévues en retard')+'</div><div class="grid">'+progress('Visites mois',st.visitsDoneMonth,obj.visitsMonth)+progress('Prospects mois',st.newProspectsMonth,obj.prospectsMonth)+'</div></div><div class="card"><h2>Pipeline actuel</h2><div class="stats">'+stat(fmtMAD(st.pipelineTotal),'Qualifié ouvert')+stat(fmtMAD(st.pipelineWeighted),'Pondéré ouvert')+stat(fmtMAD(st.forecasts),'Prévision pondérée du mois')+'</div><div class="tableWrap"><table><thead><tr><th>Étape</th><th>Nombre</th><th>Montant HT net</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+ $('dashContent').innerHTML='<div class="card"><h2>Résultats — '+esc(month)+'</h2><div class="stats">'+stat(st.unitsMonth,'Unités commandées')+stat(st.conversion===null?'—':Math.round(st.conversion*100)+' %','Transformation commandes/pertes')+'</div><p class="hint">Date réelle de commande exigée. '+st.undated+' commande(s) sans date réelle, exclue(s) du calcul. Le CA commandé n’est pas le CA facturé.</p><div class="grid">'+progress('Unités mois',st.unitsMonth,obj.unitsMonth)+progress('Unités cumul année',st.unitsYear,obj.unitsYear)+'</div></div><div class="card"><h2>Activité et alertes</h2><div class="stats">'+stat(st.visitsDoneMonth,'Visites / RDV réalisés')+stat(st.visitsPlannedMonth,'Interactions planifiées')+stat(st.newProspectsMonth,'Nouveaux prospects')+stat(st.late,'Actions en retard')+stat(st.noFollow,'Opp. qualifiées sans relance')+stat(st.deliveryLate,'Livraisons prévues en retard')+'</div><div class="grid">'+progress('Visites mois',st.visitsDoneMonth,obj.visitsMonth)+progress('Prospects mois',st.newProspectsMonth,obj.prospectsMonth)+'</div></div><div class="card"><h2>Pipeline actuel</h2><div class="stats">'+stat(fmtMAD(st.pipelineTotal),'Qualifié ouvert')+stat(fmtMAD(st.pipelineWeighted),'Pondéré ouvert')+stat(fmtMAD(st.forecasts),'Prévision pondérée du mois')+'</div><div class="tableWrap"><table><thead><tr><th>Étape</th><th>Nombre</th><th>Montant HT net</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
 }
 function renderCompanyHistory(c){
+ const next=c&&agendaItems().find(item=>item.companyId===c.id);
+ $('fpNext').hidden=!next;
+ $('fpNext').textContent=next?(next.date<today()?'En retard · ':'À faire · ')+next.date.split('-').reverse().join('/')+' — '+next.description:'';
  const actions=$('companyQuickActions');actions.hidden=!c;
- actions.innerHTML=c?'<button type="button" class="primary" data-company-action="visit">+ Visite / relance</button><button type="button" data-company-action="opp">+ Opportunité</button><button type="button" data-company-action="route">Ajouter à la tournée</button><button type="button" data-company-action="google">Google Maps ↗</button>':'';
+ actions.innerHTML=c?'<button type="button" class="primary" data-company-action="visit">+ Visite / relance</button><button type="button" data-company-action="google">Google Maps ↗</button>':'';
  if(!c){$('companyHistory').innerHTML='';return;}
  const opps=db.opportunities.filter(o=>o.companyId===c.id),visits=db.visits.filter(v=>v.companyId===c.id).sort((a,b)=>(b.when||'').localeCompare(a.when||''));
- $('companyHistory').innerHTML='<details class="fold companyExtra"><summary>Opportunités ('+opps.length+')</summary>'+(opps.map(o=>'<div class="item"><div class="body">'+esc(o.title)+' · '+esc(STAGE_LABELS[o.stage])+'<div class="meta">'+fmtMAD(netAmount(o))+'</div></div><button type="button" data-related-opp="'+o.id+'">Ouvrir</button></div>').join('')||'<p class="hint">Aucune opportunité.</p>')+'</details><details class="fold companyExtra"><summary>Historique ('+visits.length+')</summary>'+(visits.map(v=>'<div class="item"><div class="body">'+esc(v.when)+' · '+esc(v.objectif||v.type)+'<div class="meta">'+esc(v.notes||v.action||'')+'</div></div><button type="button" data-related-visit="'+v.id+'">Ouvrir</button></div>').join('')||'<p class="hint">Aucune interaction.</p>')+'</details><details class="fold companyExtra"><summary>Autres actions</summary><button type="button" class="clear dangerText" data-company-action="delete">Supprimer cette fiche</button></details>';
+ $('companyHistory').innerHTML='<details class="fold companyExtra" '+(opps.length?'':'hidden')+'><summary>Opportunités ('+opps.length+')</summary>'+(opps.map(o=>'<div class="item"><div class="body">'+esc(o.title)+' · '+esc(STAGE_LABELS[o.stage])+'<div class="meta">'+fmtMAD(netAmount(o))+'</div></div><button type="button" data-related-opp="'+o.id+'">Ouvrir</button></div>').join('')||'<p class="hint">Aucune opportunité.</p>')+'</details><details class="fold companyExtra" '+(visits.length?'':'hidden')+'><summary>Historique ('+visits.length+')</summary>'+(visits.map(v=>'<div class="item"><div class="body">'+esc(v.when)+' · '+esc(v.objectif||v.type)+'<div class="meta">'+esc(v.notes||v.action||'')+'</div></div><button type="button" data-related-visit="'+v.id+'">Ouvrir</button></div>').join('')||'<p class="hint">Aucune interaction.</p>')+'</details><details class="fold companyExtra"><summary>Autres actions</summary><div class="actions"><button type="button" data-company-action="opp">+ Opportunité</button><button type="button" data-company-action="route">Ajouter à la tournée</button></div><button type="button" class="clear dangerText" data-company-action="delete">Supprimer cette fiche</button></details>';
 }
 
 function openGoogleSearch(query,ask=true){if(!query.trim()){flash('Saisis un secteur, une adresse ou une entreprise.');return;}if(!ask||confirm('Ouvrir la recherche Google Maps ? Le texte saisi sera transmis à Google.'))window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query),'_blank','noopener,noreferrer');}
@@ -2470,7 +2469,7 @@ $('dashMonth').onchange=renderDashboard;
 $('dashRankPeriod').onchange=renderClientRank;
 $('dashRankExport').onclick=()=>{
  const month=$('dashMonth').value||today().slice(0,7),period=$('dashRankPeriod').value==='year'?'year':'month',r=clientRanking(month,period);
- exportCsv('Classement_clients_'+month+'_'+period+'.csv',['Rang','Client','CA HT commandé (MAD)','Part du CA (%)','Commandes','Véhicules'],r.rows.map((v,i)=>[i+1,v.name,v.ca.toFixed(2),v.share.toFixed(2),v.orders,v.units]));
+ exportCsv('Classement_clients_'+month+'_'+period+'.csv',['Rang','Client','CA HT commandé (MAD)','Part du CA (%)','Commandes','Unités'],r.rows.map((v,i)=>[i+1,v.name,v.ca.toFixed(2),v.share.toFixed(2),v.orders,v.units]));
 };
 $('dashPrint').onclick=()=>{$('dashExtra').open=true;window.print();};
 $('companyForm').onclick=e=>{
@@ -2497,11 +2496,11 @@ document.addEventListener('click',e=>{
 function csvEscape(value){let s=String(value??'');if(/^[\s]*[=+\-@]/.test(s)||/^[\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
 function downloadFile(name,data,mime){const url=URL.createObjectURL(new Blob([data],{type:mime}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
 function exportCsv(name,headers,rows){downloadFile(name,'\ufeff'+[headers,...rows].map(r=>r.map(csvEscape).join(';')).join('\r\n'),'text/csv;charset=utf-8');}
-const COMPANY_COLUMNS=['nom','catégorie','statut','type','priorité','activité','secteur','adresse','ville','zone','gps','téléphone','email','site','ice','interlocuteur','fonction','téléphone interlocuteur','parc','potentiel N','potentiel F','marques','carrosseries','financement','notes','osmid','segments'];
+const COMPANY_COLUMNS=['nom','catégorie','statut','type','priorité','activité','secteur','adresse','ville','zone','gps','téléphone','email','site','ice','interlocuteur','fonction','téléphone interlocuteur','notes','osmid','segments'];
 $('btnCsvTemplate').onclick=()=>exportCsv('Modele_import_prospects.csv',COMPANY_COLUMNS,[]);
-$('btnExportCompanies').onclick=()=>exportCsv('Entreprises_'+today()+'.csv',COMPANY_COLUMNS,Object.values(db.companies).map(c=>[c.name,c.category,c.status,c.type,c.priority,c.activity,c.sector,c.address,c.city,c.zone,c.gps,c.phone,c.email,c.website,c.ice,c.contactPerson,c.contactRole,c.contactPhone,c.fleet?.vehicleCount,c.commercial?.potentialN,c.commercial?.potentialF,c.fleet?.brands,c.fleet?.bodyTypes,c.commercial?.financing,c.notes,c.osmId,(c.segments||[]).join('|')]));
+$('btnExportCompanies').onclick=()=>exportCsv('Entreprises_'+today()+'.csv',COMPANY_COLUMNS,Object.values(db.companies).map(c=>[c.name,c.category,c.status,c.type,c.priority,c.activity,c.sector,c.address,c.city,c.zone,c.gps,c.phone,c.email,c.website,c.ice,c.contactPerson,c.contactRole,c.contactPhone,c.notes,c.osmId,(c.segments||[]).join('|')]));
 $('btnExportVisits').onclick=()=>exportCsv('Visites_'+today()+'.csv',['Entreprise','Date','Type','Statut','Interlocuteur','Objectif','Besoin','Résultat','Relance','Échéance','Clôture','Notes'],db.visits.map(v=>[companyLabel(v.companyId),v.when,v.type,v.mode,v.interlocutor,v.objectif,v.besoin,v.resultat,v.nextAction||v.action,v.due,v.closed,v.notes]));
-$('btnExportOpps').onclick=()=>exportCsv('Opportunites_'+today()+'.csv',['Entreprise','Titre','Série','Modèle','Carrosserie','Étape','Quantité','Prix HT','Remise %','Montant HT net','Probabilité','Pondéré','Référence devis','Commande prévue','Commande réelle','Livraison prévue','Financement','Concurrent','Action','Date relance','Objections','Motif perte'],db.opportunities.map(o=>[companyLabel(o.companyId),o.title,o.serie,o.modele,o.carrosserie,STAGE_LABELS[o.stage],o.quantite,o.prixUnitaire,o.remise,netAmount(o),o.probabilite,netAmount(o)*num(o.probabilite)/100,o.quoteRef,o.dateCommandePrevue,o.dateCommandeReelle,o.dateLivraisonPrevue,o.financement,o.concurrent,o.prochaineAction,o.prochaineDate,o.objections,o.lossReason]));
+$('btnExportOpps').onclick=()=>exportCsv('Opportunites_'+today()+'.csv',['Entreprise','Titre','Produit ou service','Étape','Quantité','Prix HT','Remise %','Montant HT net','Probabilité','Pondéré','Référence devis','Commande prévue','Commande réelle','Livraison prévue','Financement','Concurrent','Action','Date relance','Objections','Motif perte'],db.opportunities.map(o=>[companyLabel(o.companyId),o.title,o.modele,STAGE_LABELS[o.stage],o.quantite,o.prixUnitaire,o.remise,netAmount(o),o.probabilite,netAmount(o)*num(o.probabilite)/100,o.quoteRef,o.dateCommandePrevue,o.dateCommandeReelle,o.dateLivraisonPrevue,o.financement,o.concurrent,o.prochaineAction,o.prochaineDate,o.objections,o.lossReason]));
 $('dashExport').onclick=()=>{const month=$('dashMonth').value||today().slice(0,7), st=monthStats(month);exportCsv('Reporting_'+month+'.csv',['Indicateur','Mois','Valeur'],Object.entries(st).map(([k,v])=>[k,month,v===null?'Non défini':v]));};
 function parseCSV(text){
  text=text.replace(/^\uFEFF/,'');const header=text.split(/\r?\n/)[0], sep=header.includes(';')?';':',';
@@ -2570,7 +2569,7 @@ $('tPrint').onclick=()=>window.print();
 $('tSaved').onclick=e=>{const a=e.target.closest('[data-tload],[data-tdel]');if(!a)return;if(a.dataset.tload){const sc=db.scenarios.find(s=>s.id===a.dataset.tload);if(sc){TCO_IDS.forEach(k=>$(k).value=sc.values[k]??'');renderTCO();}}else if(confirm('Supprimer ce scénario ?')&&withRollback(()=>{db.scenarios=db.scenarios.filter(s=>s.id!==a.dataset.tdel);}))renderSaved();};
 let catalogueEditing=null;
 const CAT_KEYS=['Brand','Model','Series','PTAC','Price','Body','Notes','Source'];
-function renderCatalogue(){$('catList').innerHTML=(db.catalogue||[]).map(c=>'<div class="item"><div class="body"><b>'+esc(c.brand)+' '+esc(c.model)+'</b><div class="meta">'+esc([c.series,c.ptac?c.ptac+' kg':'',c.body].filter(Boolean).join(' · '))+'</div><div class="meta">'+esc(c.price?fmtMAD(c.price):'Prix non renseigné')+'</div></div><button data-cat-edit="'+c.id+'">Modifier</button><button class="clear" data-cat-delete="'+c.id+'">Supprimer</button></div>').join('');}
+function renderCatalogue(){$('catList').innerHTML=(db.catalogue||[]).map(c=>'<div class="item"><div class="body"><b>'+esc(c.brand)+' '+esc(c.model)+'</b><div class="meta">'+esc([c.series,c.body].filter(Boolean).join(' · '))+'</div><div class="meta">'+esc(c.price?fmtMAD(c.price):'Prix non renseigné')+'</div></div><button data-cat-edit="'+c.id+'">Modifier</button><button class="clear" data-cat-delete="'+c.id+'">Supprimer</button></div>').join('');}
 $('catCancel').onclick=()=>{catalogueEditing=null;$('catalogueForm').reset();};
 $('catalogueForm').onsubmit=e=>{e.preventDefault();const x=Object.fromEntries(CAT_KEYS.map(k=>[k.toLowerCase(),$('cat'+k).value.trim()]));if(!x.brand||!x.model)return;x.id=catalogueEditing||uid();if(withRollback(()=>{db.catalogue||=[];const index=db.catalogue.findIndex(c=>c.id===x.id);if(index<0)db.catalogue.push(x);else db.catalogue[index]=x;})){$('catCancel').click();renderCatalogue();flash('Fiche enregistrée.');}};
 $('catList').onclick=e=>{const a=e.target.closest('[data-cat-edit],[data-cat-delete]');if(!a)return;if(a.dataset.catEdit){const c=db.catalogue.find(x=>x.id===a.dataset.catEdit);if(c){catalogueEditing=c.id;CAT_KEYS.forEach(k=>$('cat'+k).value=c[k.toLowerCase()]??'');}}else if(confirm('Supprimer cette fiche ?')&&withRollback(()=>{db.catalogue=db.catalogue.filter(x=>x.id!==a.dataset.catDelete);}))renderCatalogue();};
@@ -2797,7 +2796,7 @@ function parseDirectoryBlock(raw){
  if(!out.name)out.name=lines.find(l=>!Object.values(labels).some(r=>r.test(l))&&!/^(?:tél|fax|email|site|contact|www\.|https?:)/i.test(l)&&!l.includes('@')&&!/^\+?\d/.test(l))||'';
  return out;
 }
-$('directoryImport').onclick=()=>{const raw=$('directoryText').value.trim();if(!raw){flash('Colle les coordonnées de l’entreprise.');return;}const d=parseDirectoryBlock(raw);openCompanyDialog(null);for(const [k,id] of Object.entries({name:'cfName',activity:'cfActivity',address:'cfAddress',city:'cfCity',phone:'cfPhone',email:'cfEmail',website:'cfWebsite'}))$(id).value=d[k]||'';$('cfNotes').value='Source : '+$('directorySource').value;$('companyExtra').open=true;};
+$('directoryImport').onclick=()=>{const raw=$('directoryText').value.trim();if(!raw){flash('Colle les coordonnées de l’entreprise.');return;}const d=parseDirectoryBlock(raw);openCompanyDialog(null);for(const [k,id] of Object.entries({name:'cfName',activity:'cfActivity',address:'cfAddress',city:'cfCity',phone:'cfPhone',email:'cfEmail',website:'cfWebsite'}))$(id).value=d[k]||'';$('cfNotes').value='Source : '+$('directorySource').value;$('companyExtra').open=!!(d.city||d.email||d.website);};
 let fieldMap=null,fieldMarkers=[],fieldUser=null,fieldWatch=null,fieldGeneration=0,fieldBusy=false;
 function fieldStatus(t){$('fieldMapStatus').textContent=t;}
 let gpsEpoch=0, mapEpoch=0, gpsPending=false, gpsDeadline, lastGPS=null;
@@ -2903,23 +2902,43 @@ function selectFieldPlace(place){const box=$('fieldSelection');box.innerHTML='<h
 (function followKeyboard(){
  const v=window.visualViewport;
  if(!v)return;
+ let timer,frame,baseline=Math.max(window.innerHeight||0,v.height);
+ function reveal(input){
+  if(!input||document.activeElement!==input)return;
+  const box=input.closest('.dlgBody,#content');
+  if(!box)return;
+  const r=input.getBoundingClientRect(),bounds=box.getBoundingClientRect();
+  const top=Math.max(bounds.top,v.offsetTop)+10;
+  const bottom=Math.min(bounds.bottom,v.offsetTop+v.height)-10;
+  let end=r.bottom;
+  if(input.id==='directoryText'){
+   const btn=$('directoryImport').getBoundingClientRect();
+   if(btn.bottom-r.top<=bottom-top)end=btn.bottom;
+  }
+  if(end>bottom)box.scrollTop+=Math.min(end-bottom,r.top-top);
+  else if(r.top<top)box.scrollTop+=r.top-top;
+ }
  function fit(){
   if(v.scale!==1)return;
+  const input=document.activeElement;
+  const editing=input?.matches?.('textarea,input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit])');
+  if(!editing)baseline=Math.max(window.innerHeight||0,v.height);
+  const keyboard=!!editing&&Math.max(baseline,window.innerHeight||0)-v.height>90;
   document.body.style.setProperty('--visible-height',v.height+'px');
   document.body.style.setProperty('--visible-top',v.offsetTop+'px');
-  const dlg=$('dlgCompany');
-  dlg.classList.toggle('compactFP',v.height<500&&v.height<window.innerHeight-90);
-  if(dlg.open&&document.activeElement?.closest?.('#companyForm')){
-    const input=document.activeElement;
-    requestAnimationFrame(()=>{
-      if(!dlg.open||input!==document.activeElement)return;
-      const box=$('companyForm'),r=input.getBoundingClientRect(),frame=box.getBoundingClientRect();
-      if(r.bottom>frame.bottom-8)box.scrollTop+=r.bottom-frame.bottom+8;
-      else if(r.top<frame.top+8)box.scrollTop+=r.top-frame.top-8;
-    });
+  document.body.classList.toggle('fpTyping',keyboard);
+  $('dlgCompany').classList.toggle('compactFP',keyboard&&v.height<500);
+  if(editing){
+   if(frame)cancelAnimationFrame(frame);
+   frame=requestAnimationFrame(()=>reveal(input));
   }
  }
- v.addEventListener('resize',fit);v.addEventListener('scroll',fit);fit();
+ function settle(){fit();clearTimeout(timer);timer=setTimeout(fit,350);}
+ v.addEventListener('resize',settle);v.addEventListener('scroll',fit);
+ document.addEventListener('focusin',settle);
+ document.addEventListener('focusout',()=>setTimeout(settle,0));
+ window.addEventListener('orientationchange',()=>{baseline=0;setTimeout(settle,300);});
+ fit();
 })();
 (function init() {
   const isMobile = () => window.innerWidth < 780;
@@ -2945,4 +2964,4 @@ function selectFieldPlace(place){const box=$('fieldSelection');box.innerHTML='<h
   showPage('home');
 })();
 </script></body></html>
-<!-- FIN index.html 8.2.5 -->
+<!-- FIN index.html 8.2.6 -->

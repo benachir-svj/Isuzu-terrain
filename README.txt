@@ -1,2 +1,2 @@
-Field Prospecting 8.2.5
+Field Prospecting 8.2.6
 Déposer les six fichiers applicatifs à la racine du dépôt existant. Sauvegarder avant installation. Clé et stockage existants conservés. Google Maps/Places en démonstration, aucune copie permanente automatique du contenu Google. Les annuaires s’ouvrent à l’extérieur; coller le bloc de texte dans Autres annuaires. Vérifier les champs et les droits de réutilisation. Tests réels Google et iPhone à effectuer.
