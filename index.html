@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Field Prospecting">
-<title>Field Prospecting 8.2.3</title>
+<title>Field Prospecting 8.2.5</title>
 <link rel="icon" href="icon-192.png">
 <style>
 :root{
@@ -479,6 +479,59 @@ body.dark #drawer .panel button:hover,body.auto-dark #drawer .panel button:hover
 #fieldGPS[data-error="1"]{color:var(--red)}
 #fieldMapCanvas{position:relative}
 .fpDot{width:19px;height:19px;position:absolute;transform:translate(-50%,-50%);background:#d60923;border:3px solid white;border-radius:50%;box-shadow:0 0 0 8px #d6092326,0 1px 6px #0006;pointer-events:none}
+
+/* La fiche a sa propre hauteur, même lorsque le contenu du formulaire est long. */
+dialog .dlgBody{min-height:0;min-width:0;flex:1 1 auto}
+#dlgCompany[open]{
+ position:fixed;top:50%;bottom:auto;transform:translateY(-50%);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;
+ height:min(88vh,820px);height:min(88dvh,820px);overflow:hidden;
+}
+#dlgCompany .dlgHead{gap:12px}
+#companyTitle{line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#companyClose{flex:0 0 44px;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;font-size:18px;border:0;border-radius:50%}
+#companyForm{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scroll-padding:12px;min-height:0;min-width:0;margin:0}
+#companyForm .grid>*{min-width:0}
+#companyQuickActions[hidden]{display:none}
+#dlgCompany .dlgFoot{flex-wrap:nowrap}
+#dlgCompany .dlgFoot button{min-width:0;min-height:44px}
+@media screen and (max-width:780px),screen and (pointer:coarse) and (max-height:540px) and (max-width:980px){
+ #dlgCompany[open]{
+  position:fixed;transform:none;inset:auto;left:0;right:0;top:var(--visible-top,0px);margin:0 auto;
+  height:var(--visible-height,100vh);max-height:none;
+  width:100%;max-width:100%;border-radius:0;
+  padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);
+ }
+ #dlgCompany .dlgHead{padding:calc(6px + env(safe-area-inset-top,0px)) 12px 6px 16px}
+ #dlgCompany .dlgFoot{padding:9px 14px calc(9px + env(safe-area-inset-bottom,0px))}
+ #companyForm{padding:14px 15px 24px}
+ #companyForm>.grid{grid-template-columns:1fr}
+ #companyForm .quickFields{gap:12px}
+ #companyForm .quickFields label{margin:0}
+ #companyQuickActions{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px}
+ #companyForm .companyExtra{overflow-wrap:anywhere}
+ #companyForm .companyExtra .grid{grid-template-columns:minmax(0,1fr)}
+ #dlgCompany.compactFP .dlgFoot{padding:4px 12px}
+ #dlgCompany.compactFP .dlgHead{padding-block:2px}
+ #dlgCompany.compactFP #companyTitle{-webkit-line-clamp:1}
+}
+
+#fieldSearch{width:100%;margin-top:10px}
+.gpsRow{display:grid;grid-template-columns:minmax(0,1fr) 68px;align-items:center;gap:8px;margin:9px 0 10px}
+.gpsMessages{min-width:0;overflow-wrap:anywhere}
+.gpsMessages #fieldGPS,.gpsMessages #fieldMapStatus{margin:0;line-height:1.35}
+.gpsMessages #fieldGPS:not(:empty)+#fieldMapStatus:not(:empty){margin-top:5px}
+#fieldLocate{width:68px;min-width:0;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:transparent;border:none;box-shadow:none;color:var(--ink);padding:0;touch-action:manipulation;cursor:pointer}
+#gpsLabel{margin-top:4px;font-size:11px;line-height:14px;font-weight:600;white-space:nowrap}
+.gpsTarget{display:grid;place-items:center;position:relative;width:40px;height:40px;border-radius:50%;background:#b7202d;color:white}
+.gpsTarget:before,.gpsTarget:after{content:'';position:absolute}
+.gpsTarget:before{width:16px;height:16px;border:2px solid currentColor;border-radius:50%}
+.gpsTarget:after{width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 -11px 0 -1.7px currentColor,0 11px 0 -1.7px currentColor,-11px 0 0 -1.7px currentColor,11px 0 0 -1.7px currentColor}
+#fieldLocate:active .gpsTarget{transform:scale(.93)}
+#fieldLocate:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+#fieldLocate[data-pending="1"] .gpsTarget:before{border-right-color:transparent;animation:gpsSpin 1s linear infinite}
+#fieldLocate[data-pending="1"] .gpsTarget:after{box-shadow:none;border-radius:1px}
+@keyframes gpsSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#fieldLocate[data-pending="1"] .gpsTarget:before{animation:none}}
 </style></head>
 <body class="auto-dark">
 <div id="app">
@@ -500,7 +553,7 @@ body.dark #drawer .panel button:hover,body.auto-dark #drawer .panel button:hover
       <h1 id="pageTitle">Accueil</h1>
     </div>
     <div class="tbRight"><button class="menuButton" id="drawerBtn" type="button" aria-label="Ouvrir le menu" aria-expanded="false">Menu</button>
-      <span class="badge" id="versionBadge">8.2.3</span>
+      <span class="badge" id="versionBadge">8.2.5</span>
       <span class="badge" id="offlineBadge" hidden>Hors ligne</span>
     </div>
   </div>
@@ -526,7 +579,14 @@ body.dark #drawer .panel button:hover,body.auto-dark #drawer .panel button:hover
   </section>
 
   <section id="page-gmap" data-page-content="gmap" hidden>
-<div class="card"><h2>Google Maps</h2><label>Entreprise ou activité<input id="fieldMapQuery" type="search" placeholder="Ex. grossiste"></label><label>Rayon autour du centre<select id="fieldRadius"><option value="1000">1 km</option><option value="3000" selected>3 km</option><option value="5000">5 km</option><option value="10000">10 km</option></select></label><div class="actions"><button id="fieldLocate">Ma position</button><button class="primary" id="fieldSearch">Rechercher ici</button></div><p id="fieldGPS" role="status"></p><p id="fieldMapStatus" role="status"></p><div id="fieldMapCanvas" style="height:420px;max-height:55dvh;border-radius:12px"></div><div id="fieldSelection"></div><p class="hint">Recherche sur demande. Avec ton accord, Google reçoit le cadrage de la carte. Le GPS s’arrête quand tu quittes la carte. Mode démonstration uniquement.</p></div></section>
+<div class="card"><h2>Google Maps</h2><label>Entreprise ou activité<input id="fieldMapQuery" type="search" placeholder="Ex. grossiste"></label><label>Rayon autour du centre<select id="fieldRadius"><option value="1000">1 km</option><option value="3000" selected>3 km</option><option value="5000">5 km</option><option value="10000">10 km</option></select></label><button type="button" class="primary wide" id="fieldSearch">Rechercher ici</button>
+<div class="gpsRow">
+ <div class="gpsMessages"><p id="fieldGPS" role="status"></p><p id="fieldMapStatus" role="status"></p></div>
+ <button type="button" id="fieldLocate" aria-label="Ma position" aria-controls="fieldMapCanvas">
+  <span class="gpsTarget" aria-hidden="true"></span>
+  <span id="gpsLabel">Ma position</span>
+ </button>
+</div><div id="fieldMapCanvas" style="height:420px;max-height:55dvh;border-radius:12px"></div><div id="fieldSelection"></div><p class="hint">Recherche sur demande. Avec ton accord, Google reçoit le cadrage de la carte. Le GPS s’arrête quand tu quittes la carte. Mode démonstration uniquement.</p></div></section>
 <section id="page-map" data-page-content="map" hidden>
     <div class="card prospectCard">
       <h2>Rechercher un prospect</h2>
@@ -553,11 +613,7 @@ body.dark #drawer .panel button:hover,body.auto-dark #drawer .panel button:hover
       <details class="searchOptions fold"><summary>Options de recherche</summary><button type="button" id="googleExternal" class="wide">Ouvrir dans Google Maps ↗</button><p class="hint privacyNote">Clé de démonstration. La recherche et, si demandé, ta position sont transmises à Google. Les coordonnées issues de Google sont consultées en ligne.</p></details></div>
     </div>
 
-<details class="card fold" id="googleSavedPanel"><summary>Prospects retenus <span id="googleSavedCount"></span></summary>
-      <p class="hint">Retrouve les entreprises retenues et consulte leurs coordonnées.</p>
-      <div id="googleSavedList"></div>
-    </details>
-    <div class="clientActions"><button id="btnNewCompany">+ Saisie manuelle</button><button id="goRoute" type="button">Ma tournée</button></div>
+
     <details id="osmTools" class="card fold">
       <summary>Recherche et carte complémentaires (OSM)</summary>
       <p class="hint">Facultatif : seule cette source permet encore l'import automatique gratuit.</p>
@@ -585,7 +641,11 @@ body.dark #drawer .panel button:hover,body.auto-dark #drawer .panel button:hover
         <select id="crmFilterPriority" aria-label="Priorité"><option value="">Toutes priorités</option></select>
         <select id="crmFilterZone" aria-label="Zone"><option value="">Toutes zones</option></select>
       </div><button type="button" id="clearCrmFilters" class="clear">Effacer les filtres</button></details>
-    </div><div class="clientListLabel" id="crmCount"></div>
+    </div><details class="card fold" id="googleSavedPanel" hidden><summary>Prospects retenus <span id="googleSavedCount"></span></summary>
+      <p class="hint">Retrouve les entreprises retenues et consulte leurs coordonnées.</p>
+      <div id="googleSavedList"></div>
+    </details>
+    <div class="clientListLabel" id="crmCount"></div>
     <div id="crmList" class="list"></div>
   </section>
 
@@ -786,8 +846,8 @@ body.dark #drawer .panel button:hover,body.auto-dark #drawer .panel button:hover
   </div>
 </div>
 
-<dialog id="dlgCompany">
-  <div class="dlgHead"><h2 id="companyTitle">Nouveau compte</h2><button class="clear" id="companyClose">✕</button></div>
+<dialog id="dlgCompany" aria-labelledby="companyTitle">
+  <div class="dlgHead"><h2 id="companyTitle">Nouveau compte</h2><button class="clear" id="companyClose" aria-label="Fermer la fiche">✕</button></div>
   <form id="companyForm" class="dlgBody" autocomplete="off">
     <p id="googleLinkedHint" class="hint" hidden></p>
     <div id="companyQuickActions" class="companyQuickActions" hidden></div>
@@ -985,16 +1045,16 @@ body.dark #drawer .panel button:hover,body.auto-dark #drawer .panel button:hover
 <script>
 'use strict';
 
-window.ISUZU_APP_VERSION = '8.2.3';
+window.ISUZU_APP_VERSION = '8.2.5';
 window.ISUZU_EXPECTED_LEAFLET_LOADER = '2.0.0';
-window.ISUZU_EXPECTED_SW_CACHE = 'isuzu-terrain-v8.2.3';
+window.ISUZU_EXPECTED_SW_CACHE = 'isuzu-terrain-v8.2.5';
 
 const $ = id => document.getElementById(id);
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY_OLD = 'isuzu-terrain-local-3.0';
 const KEY = 'isuzu-terrain-local-v7';
 const SCHEMA = 6;
-const VERSION = '8.2.3';
+const VERSION = '8.2.5';
 
 const realDate = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Africa/Casablanca' }).format(new Date());
 const today = realDate;
@@ -1510,6 +1570,7 @@ function fillFilterSelects() {
 
 // CORRECTIF #7 : préserver les filtres au refresh
 function renderCrm() {
+  renderGoogleSaved();
   const prevStatus = $('crmFilterStatus')?.value || '';
   const prevType = $('crmFilterType')?.value || '';
   const prevPriority = $('crmFilterPriority')?.value || '';
@@ -1676,6 +1737,7 @@ function openCompanyDialog(id) {
   renderCompanyHistory(c);
   $('companyError').textContent = '';
   $('dlgCompany').showModal();
+  $('companyForm').scrollTop=0;
   setTimeout(() => (id?$('companyClose'):$('cfName')).focus({preventScroll:!!id}), 50);
 }
 $('companyClose').onclick = () => $('dlgCompany').close();
@@ -2196,7 +2258,6 @@ $('searchMapResults').onclick = e => {
   $('searchMap').value = ''; $('searchMapResults').hidden = true;
 };
 
-$('btnNewCompany').onclick = () => openCompanyDialog(null);
 $('homeNew').onclick=()=>openCompanyDialog(null);
 $('btnNewCompany2').onclick = () => openCompanyDialog(null);
 $('btnNewOpp').onclick = () => openOppDialog(null, null);
@@ -2220,7 +2281,6 @@ $('desktopMenuBtn').onclick=openSimpleMenu;
 $('drawerClose').onclick=closeSimpleMenu;
 $('drawer').onclick=e=>{if(e.target.id==='drawer')closeSimpleMenu();};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSimpleMenu();});
-$('goRoute').onclick=()=>{showPage('agenda');$('agendaRoute').open=true;};
 $('clearCrmFilters').onclick=()=>{for(const id of ['crmFilterStatus','crmFilterType','crmFilterPriority','crmFilterZone'])$(id).value='';renderCrm();};
 function updateOppFields(){
  const stage=Number($('ofStage').value);
@@ -2244,7 +2304,7 @@ $('pwForm').onsubmit = e => {
 };
 $('dlgBackup').addEventListener('cancel', () => { if (pwResolve) { pwResolve(null); pwResolve = null; } });
 
-// Modules personnels — Field Prospecting 8.2.3. Google Places en mode démonstration.
+// Modules personnels — Field Prospecting 8.2.5. Google Places en mode démonstration.
 function validCoords(lat,lon){return Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180;}
 function parseGPS(value){const parts=String(value||'').split(','); if(parts.length!==2||parts.some(v=>!v.trim()))return null;const [lat,lon]=parts.map(Number);return validCoords(lat,lon)?{lat,lon}:null;}
 function normalizeDb(d){
@@ -2641,11 +2701,12 @@ function retainGooglePlace(id){
  if(!validGoogleId(id))return false;
  if(findGoogleLead(id)||googleCompany(id))return true;
  const ok=withRollback(()=>{db.googleLeads||=[];db.googleLeads.push({id,added:today(),label:''});});
- if(ok){renderGoogleSaved();renderGoogleResults();$('googleSavedPanel').open=true;flash('Prospect retenu. La référence Google a été enregistrée.');}
+ if(ok){renderGoogleSaved();renderGoogleResults();$('googleSavedPanel').open=true;flash('Prospect retenu dans Clients.');}
  return ok;
 }
 function renderGoogleSaved(){
  const leads=db.googleLeads||[];
+ $('googleSavedPanel').hidden=!leads.length;
  $('googleSavedCount').textContent=leads.length?'('+leads.length+')':'';
  $('googleSavedList').innerHTML=leads.length?leads.map((lead,i)=>{
   const c=googleCompany(lead.id);
@@ -2742,7 +2803,9 @@ function fieldStatus(t){$('fieldMapStatus').textContent=t;}
 let gpsEpoch=0, mapEpoch=0, gpsPending=false, gpsDeadline, lastGPS=null;
 function syncGPSButtons(){
  $('fieldSearch').disabled=fieldBusy||gpsPending;
- $('fieldLocate').textContent=gpsPending?'Annuler le GPS':'Ma position';
+ $('fieldLocate').dataset.pending=gpsPending?'1':'0';
+ $('fieldLocate').setAttribute('aria-label',gpsPending?'Annuler la localisation':'Ma position');
+ $('gpsLabel').textContent=gpsPending?'Annuler':'Ma position';
 }
 function gpsNote(text,error=false){
  $('fieldGPS').textContent=text;
@@ -2844,6 +2907,17 @@ function selectFieldPlace(place){const box=$('fieldSelection');box.innerHTML='<h
   if(v.scale!==1)return;
   document.body.style.setProperty('--visible-height',v.height+'px');
   document.body.style.setProperty('--visible-top',v.offsetTop+'px');
+  const dlg=$('dlgCompany');
+  dlg.classList.toggle('compactFP',v.height<500&&v.height<window.innerHeight-90);
+  if(dlg.open&&document.activeElement?.closest?.('#companyForm')){
+    const input=document.activeElement;
+    requestAnimationFrame(()=>{
+      if(!dlg.open||input!==document.activeElement)return;
+      const box=$('companyForm'),r=input.getBoundingClientRect(),frame=box.getBoundingClientRect();
+      if(r.bottom>frame.bottom-8)box.scrollTop+=r.bottom-frame.bottom+8;
+      else if(r.top<frame.top+8)box.scrollTop+=r.top-frame.top-8;
+    });
+  }
  }
  v.addEventListener('resize',fit);v.addEventListener('scroll',fit);fit();
 })();
@@ -2871,4 +2945,4 @@ function selectFieldPlace(place){const box=$('fieldSelection');box.innerHTML='<h
   showPage('home');
 })();
 </script></body></html>
-<!-- FIN index.html 8.2.3 -->
+<!-- FIN index.html 8.2.5 -->
