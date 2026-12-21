@@ -3,8 +3,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14273d">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https://tile.openstreetmap.org; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https://tile.openstreetmap.org https://*.tile.openstreetmap.org data: blob:; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; connect-src https://nominatim.openstreetmap.org https://router.project-osrm.org; manifest-src blob:; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Isuzu Terrain">
 <title>Isuzu Terrain</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314273d'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Arial' font-weight='900' font-size='30' fill='white'%3EI%3C/text%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}
 :root{--ink:#14273d;--mut:#596a7d;--red:#c7283d;--green:#006959;--line:#dee4ea}
@@ -128,22 +132,10 @@ nav button{padding:10px;font-size:13px}
 #chips button:first-child{flex:.55}
 #tourGrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
 #map{aspect-ratio:360/264;position:relative;isolation:isolate;border-radius:16px;background:#eceae3;overflow:hidden}
-#map .basemap,#tiles,#map .line{position:absolute;inset:0;width:100%;height:100%;stroke:none;fill:none;pointer-events:none}
-#tiles img{position:absolute}
-#osmCredit{position:absolute;bottom:0;right:0;background:#fffe;font-size:10px;padding:3px;color:#12415a}
-#map .pin{position:absolute;transform:translate(-50%,-50%);width:46px;height:46px;display:grid;place-items:center;background:none;border:0;padding:0}
-.pin b,.bubble{background:#007969;color:white;display:grid;place-items:center;font-weight:750;font-size:14px;width:32px;height:32px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 6px #14304540}
-.pin.quote b,.bubble.quote{background:#b5520d}
-.pin.follow b,.bubble.follow{background:#2b5992}
-.pin.chosen b,.bubble.chosen{background:#152c45;outline:3px solid #fffc}
-.pin.finished b,.bubble.finished{background:#627782}
-#map .line{stroke:#1b375d;stroke-width:2.5;stroke-dasharray:6 5;fill:none}
-#mapNote{position:absolute;bottom:6px;left:7px;font-size:10px;background:#ffffffe8;padding:3px 6px;border-radius:4px}
 #mapTools{display:flex;justify-content:space-between;align-items:center;gap:6px}
 #mapTools button{font-size:12px}#mapTools p{font-size:12px}
 #places .place,.stop{display:flex;align-items:center;gap:9px;padding:12px;border-bottom:1px solid var(--line)}
 #places .place:last-child,.stop:last-child{border:0}
-.place .bubble,.stop .bubble{flex:none}
 #places h3,.stop h3{font-size:15px}
 .place button{padding:7px 10px;font-size:13px}
 #itinerary{background:white;border-radius:16px;border:1px solid var(--line);overflow:hidden}
@@ -161,7 +153,6 @@ nav button{padding:10px;font-size:13px}
 .stop{gap:5px}
 #tour .mini{font-size:12px;color:var(--mut);padding:4px 14px 12px}
 #tour .section{margin-top:12px}
-#tour .mobile{display:none}
 #form.fast #entry>.card:first-child{display:grid;grid-template-columns:1fr 1fr}
 #form.fast #entry>.card:first-child>label:nth-child(-n+5){display:none}
 #form.fast .intro{margin-bottom:10px}
@@ -179,6 +170,57 @@ nav button{padding:10px;font-size:13px}
 #supervisor th{overflow-wrap:anywhere}
 #supervisor{padding:13px}
 #supervisor .row{margin-bottom:4px}
+#searchBar{position:relative;margin-bottom:12px}
+#searchBar input{padding-left:38px;background:white;font-size:15px}
+#searchBar::before{content:"🔍";position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px;pointer-events:none;opacity:.6}
+#searchResults{position:absolute;top:100%;left:0;right:0;background:white;border:1px solid var(--line);border-radius:12px;margin-top:4px;max-height:60vh;overflow:auto;z-index:10;box-shadow:0 8px 24px #14273d22}
+#searchResults .sr{padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+#searchResults .sr:last-child{border:0}
+#searchResults .sr:hover{background:#f4f6f8}
+#searchResults .sr b{font-size:15px;display:block}
+#searchResults .sr span{font-size:12px;color:var(--mut)}
+#searchEmpty{padding:14px;font-size:13px;color:var(--mut)}
+#geocodeBox{margin-bottom:12px}
+#geocodeQuery{font-size:15px;padding-left:12px;background:white;flex:1;min-height:44px}
+#geocodeResults{margin-top:6px;background:white;border:1px solid var(--line);border-radius:12px;max-height:320px;overflow:auto}
+#geocodeResults:empty{display:none}
+#geocodeResults>div{padding:8px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+#geocodeResults>div:last-child{border-bottom:0}
+#geocodeResults p{padding:10px 12px;font-size:13px;color:var(--mut);margin:0}
+#contact .grid{grid-template-columns:1fr 1fr}
+#contact .grid label.full{grid-column:1/-1}
+#contact .grid label.half{grid-column:span 1}
+#contactTags{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+#contactTags button{font-size:12px;padding:6px 10px;min-height:36px;border-radius:16px;border:1px solid #cdd7df;background:white;font-weight:600}
+#contactTags button.on{background:#e5f2f0;color:var(--green);border-color:var(--green)}
+#contactHistory{margin-top:6px;border-top:1px solid var(--line);padding-top:10px;max-height:180px;overflow:auto}
+#contactHistory .hv{padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+#contactHistory .hv:last-child{border:0}
+#contactHistory .hv b{font-size:13px}
+#contactHistory .hv span{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+#subzones{margin-top:12px}
+#subzones .sz{padding:10px 0;border-top:1px solid var(--line)}
+#subzones .sz:first-child{border-top:0}
+#subzones .sz b{font-size:13px}
+#subzones .sz input{font-size:14px;padding-block:7px;margin-top:4px}
+#encBox{margin-top:6px;padding:12px;background:#eef6f4;border:1px solid #cfe4dd;border-radius:12px}
+#encBox h3{font-size:14px;margin-bottom:4px}
+#encBox p{font-size:12px;color:#1d5b48}
+#encBox .encWarn{color:#8a3d0a;background:#fff3e2;border:1px solid #f2cfa0;padding:6px 8px;border-radius:8px;font-size:12px;margin-top:6px}
+#pwDialog{border:0;border-radius:20px;width:min(94vw,420px);color:var(--ink);padding:18px;max-height:90dvh}
+#pwDialog form{display:grid;gap:12px}
+#pwDialog h2{font-size:18px}
+#pwDialog input[type=password]{font-size:16px}
+#pwDialog .dialogActions{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+#pwDialog .dialogActions button{flex:1}
+#pwDialog .pwErr{color:#ab193a;font-size:13px;min-height:1.2em}
+#pwDialog .pwInfo{font-size:13px;color:var(--mut)}
+#migNotice{margin-top:10px;background:#e3f0fa;border:1px solid #b9d6ef;padding:10px;border-radius:10px;font-size:13px;color:#164265}
+#offlineBadge{display:none;font-size:11px;padding:3px 8px;background:#ffe8b3;color:#6a4a00;border-radius:8px;margin-left:6px}
+body.offline #offlineBadge{display:inline-block}
+#contactZoneHint{font-size:12px;color:#a35a00;background:#fff3e2;border:1px solid #f2cfa0;padding:6px 8px;border-radius:8px;margin-top:4px}
+#privacyNote{font-size:11px;color:var(--mut);margin:0 0 6px;line-height:1.35}
+#privacyNote code{background:#f0f4f8;padding:1px 4px;border-radius:4px;font-size:10px}
 @media(max-width:780px){
 header .wrap{min-height:52px}
 main{padding-inline:12px}
@@ -187,14 +229,13 @@ nav button{font-size:12px;padding:5px 2px}
 #tourGrid{display:flex;flex-direction:column;gap:10px}
 #left{display:contents}#mapBox,#itinerary,#placeBox{width:100%}
 #placeBox{order:3}#itinerary{order:2}
-#tour .mobile{display:block}
 #tour h1{font-size:23px}
 #chips button{font-size:12px;padding:6px 3px}
 #form.fast #entry>.actions{bottom:calc(65px + env(safe-area-inset-bottom))}
 #map{max-width:490px;margin:auto}
 #territory{font-size:16px}
 }
-@media(max-width:370px){#tour h1{font-size:20px}#chips button{font-size:11px}.stop button{min-width:32px}.stop .bubble{width:26px;height:26px}}
+@media(max-width:370px){#tour h1{font-size:20px}#chips button{font-size:11px}.stop button{min-width:32px}}
 @media(max-width:780px){
 #tour .intro{margin-bottom:8px}
 #tourGrid{gap:0}
@@ -223,7 +264,7 @@ nav button{font-size:12px;padding:5px 2px}
 }
 </style></head>
 <body>
-<header><div class="wrap"><div class="brand"><b>ISUZU</b> Terrain</div>
+<header><div class="wrap"><div class="brand"><b>ISUZU</b> Terrain <span id="offlineBadge">Hors ligne</span></div>
 <nav aria-label="Navigation principale">
 <button data-page="tour"><svg viewBox="0 0 24 24"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg>Tournée</button><button data-page="today"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15l3 3 5-5"/></svg>Équipe</button>
 <button data-page="form"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M7 12h10m-5-5v10"/></svg>Visite</button>
@@ -233,15 +274,25 @@ nav button{font-size:12px;padding:5px 2px}
 <div id="warning" hidden></div>
 <div class="row" id="tools"><span id="dateLabel"></span><button class="clear" id="gear" aria-expanded="false">Réglages</button></div>
 <form id="settings" hidden>
-<h2>Mon équipe</h2><p>Casablanca • Les quatre repères représentent les zones existantes. Modifiez uniquement leurs libellés. Aucun découpage géographique.</p>
+<h2>Mon équipe</h2><p>Casablanca • Les quatre repères représentent les zones existantes. Modifiez uniquement leurs libellés.</p>
 <div class="grid"><label>Heure de Casablanca<input type="text" readonly id="sim"></label><label>Alerter avant (jours)<input id="delay" required type="number" min="0" max="365" step="1"></label></div>
 <p>Les visites suivent la date de Casablanca. Le délai ajoute une liste de relances à venir.</p>
 <div id="team" class="grid"></div>
+<div id="subzones"></div>
 <div class="actions"><button class="ink">Appliquer</button><button type="button" id="cancelSettings">Fermer</button></div>
 </form>
 <div id="tour">
 <div class="row intro"><div><h1>Ma tournée</h1><p id="seller"></p></div><select id="territory" aria-label="Zone de la tournée"></select></div>
-<div class="row" style="margin-bottom:12px"><button class="primary" id="addCo">+ Ajouter un compte</button><button class="clear" id="setup">Configurer l’équipe</button></div>
+<div id="searchBar"><input id="search" type="search" placeholder="Rechercher un compte, un contact, une adresse…" autocomplete="off" aria-label="Recherche globale"><div id="searchResults" hidden></div></div>
+<div id="geocodeBox">
+<p id="privacyNote">🔒 <b>Confidentialité</b> : la recherche transmet votre requête (nom d'entreprise, adresse ou activité) à <code>nominatim.openstreetmap.org</code> (OpenStreetMap). Une requête Nominatim peut contenir un nom d'entreprise ou une adresse qui, combiné à d'autres requêtes, constitue une donnée commerciale sensible. Aucune donnée interne (téléphone client, montants, notes) n'est envoyée.</p>
+<div style="display:flex;gap:6px">
+<input id="geocodeQuery" type="search" placeholder="Entreprise, adresse, activité…" autocomplete="off" aria-label="Recherche d'entreprise">
+<button type="button" id="geocodeBtn" class="ink" style="flex:none;padding:0 14px">Rechercher</button>
+</div>
+<div id="geocodeResults"></div>
+</div>
+<div class="row" style="margin-bottom:12px"><button class="primary" id="addCo">+ Ajouter un compte</button><button class="clear" id="setup">Configurer l'équipe</button></div>
 <dialog id="contact" style="border:0;border-radius:20px;width:min(94vw,460px);color:var(--ink);padding:18px;max-height:90dvh">
 <form id="contactForm" autocomplete="off" class="grid">
 <h2 class="full" id="contactHead"></h2>
@@ -251,38 +302,46 @@ nav button{font-size:12px;padding:5px 2px}
 <label class="full">Adresse complète avec ville<input id="addr" maxlength="180"></label>
 <label class="full">GPS facultatif · latitude, longitude<input id="gps" placeholder="Coller les coordonnées depuis Maps"></label>
 <label class="full">Besoin ou usage<input id="purpose" maxlength="80"></label>
-<p class="full">L’adresse suffit au guidage. Pour afficher un repère sur la carte, ajoutez les coordonnées GPS.</p>
+<label>Secteur d'activité<input id="sector" maxlength="60" placeholder="Transport, BTP, Distribution…"></label>
+<label>Décideur<input id="decider" maxlength="60" placeholder="Nom du contact clé"></label>
+<label>Parc auto (nb véhicules)<input id="fleet" type="number" min="0" max="9999" step="1" inputmode="numeric"></label>
+<label>Marques actuelles<input id="brands" maxlength="100" placeholder="Ex. Mercedes, Hino…"></label>
+<label>Potentiel d'achat (nb)<input id="potential" type="number" min="0" max="999" step="1" inputmode="numeric"></label>
+<label>Carrosserie recherchée<input id="body" maxlength="60" placeholder="Benne, froid, plateau…"></label>
+<label>Mode de financement<input id="financing" maxlength="60" placeholder="Leasing, comptant, LOA…"></label>
+<label>Échéance projet<input id="projectDate" type="date"></label>
+<div class="full"><b style="font-size:13px">Segmentation (multi-tags)</b>
+<div id="contactTags"></div></div>
+<p class="full" id="contactZoneHint" hidden></p>
+<p class="full">L'adresse suffit au guidage. Pour afficher un repère sur la carte, ajoutez les coordonnées GPS.</p>
 <p class="full" role="alert" id="contactError" style="color:#ab193a"></p>
+<div class="full" id="contactHistory" hidden></div>
 <button type="button" onclick="document.getElementById('contact').close()">Annuler</button><button class="primary">Enregistrer</button>
-</form></dialog><div id="chips"><button data-kind="all">Tous</button><button data-kind="visit">À visiter</button><button data-kind="follow">À relancer</button><button data-kind="quote">Devis ouvert</button></div>
+</form></dialog>
+<div id="chips"><button data-kind="all">Tous</button><button data-kind="visit">À visiter</button><button data-kind="follow">À relancer</button><button data-kind="quote">Devis ouvert</button></div>
+<div class="grid filters" style="margin-bottom:11px">
+<select id="filterSector" aria-label="Filtrer par secteur">
+<option value="">Tous les secteurs</option>
+</select>
+<select id="filterPotential" aria-label="Filtrer par potentiel minimum">
+<option value="">Potentiel : tous</option>
+<option value="1">Potentiel ≥ 1 véhicule</option>
+<option value="3">Potentiel ≥ 3 véhicules</option>
+<option value="5">Potentiel ≥ 5 véhicules</option>
+<option value="10">Potentiel ≥ 10 véhicules</option>
+</select>
+</div>
 <div id="tourGrid"><div id="left"><div id="mapBox">
-<div id="map" aria-label="Carte schématique de Casablanca">
-<svg class="basemap" viewBox="0 0 360 264" aria-hidden="true">
-<defs><pattern id="city" width="27" height="19" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)"><rect width="27" height="19" fill="#edece5"/><path d="M0 0H27V19H0Z M11 0V19" stroke="#fff" stroke-width="1.4"/></pattern>
-<pattern id="blocks" width="22" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(24)"><rect width="22" height="16" fill="#e7e6df"/><path d="M0 0H22V16H0Z" stroke="#fff" stroke-width="1.7"/></pattern></defs>
-<rect width="360" height="264" fill="url(#city)"/><path d="M0 75L95 68L145 98L101 177L68 264H0Z" fill="url(#blocks)"/>
-<path d="M10 112L42 132L29 158L0 146ZM105 152L121 156L106 193L88 187ZM232 185L255 176L264 196L241 205Z" fill="#bcdcc4"/>
-<path d="M-5 84L33 74L54 62L72 63L100 45L112 53L138 58L161 67L183 57L220 51L254 32L277 25L287 8L310 3L329 -7H-6Z" fill="#b6dfea"/>
-<path d="M146 61L169 36L210 26M166 62L209 47L207 41L184 48" stroke="#edece5" stroke-width="5"/>
-<g stroke="#fff" stroke-width="4"><path d="M0 95L83 79L147 96L230 56L360 15M0 154L107 134L155 89L205 161L340 85M80 260L101 169L162 77L321 258M167 257L156 156L142 112L42 68M20 213L88 171L174 144L288 61L355 40M142 108L187 93L311 30M198 258L247 159L337 136M0 187L149 224L265 226L360 160"/></g>
-<path d="M-5 245C40 196 84 208 128 199S188 176 224 163S274 132 294 100L369 67" stroke="#fff" stroke-width="8"/>
-<path d="M-5 245C40 196 84 208 128 199S188 176 224 163S274 132 294 100L369 67" stroke="#eac395" stroke-width="4"/>
-<g fill="#5d717d" font-family="Arial,sans-serif" font-weight="bold" font-size="10">
-<text x="24" y="26" fill="#407a92" letter-spacing="2">ATLANTIQUE</text><text x="169" y="26">Port</text>
-<text x="115" y="108" font-size="14" fill="#384f60">Casablanca</text><text x="263" y="54">Aïn Sebaâ</text>
-<text x="20" y="118">Anfa</text><text x="189" y="142">Habous</text><text x="268" y="166">Hay Mohammadi</text>
-<text x="25" y="211">Hay Hassani</text><text x="166" y="237">Aïn Chock</text></g></svg>
-<div id="tiles"></div><svg class="line" viewBox="0 0 360 264" aria-hidden="true"><polyline id="trace"/></svg>
-<div id="markers"></div><span id="mapNote">Schéma indicatif · GPS renseignés</span>
-<a id="osmCredit" target="_blank" rel="noopener" hidden href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></div>
-<div id="mapTools"><p id="mapCount"></p><button class="clear" id="street">Fond de rues</button></div>
+<div id="map" aria-label="Carte interactive de Casablanca" style="height:360px;border-radius:16px;overflow:hidden;background:#eceae3"></div>
+<div id="mapTools"><p id="mapCount"></p><button class="clear" id="street">Ma position</button></div>
 </div>
 <div id="placeBox"><h2 class="section">Mes comptes</h2><div id="places" class="list"></div></div></div>
 <section id="itinerary"><div class="routeHead"><h2 id="routeTitle">Mes arrêts</h2><button class="clear" id="clearRoute">Vider</button></div>
+<div class="actions" style="padding:0 14px 10px"><button class="ink" id="optimizeRoute" style="width:100%">Optimiser l'ordre (OSRM)</button></div>
 <div id="advance"></div><div id="stopsList"></div>
-<p class="mini">Ordre manuel · Le trait relie les arrêts à vol d’oiseau. En ouvrant Plans ou Google Maps, vous partagez la destination avec le service choisi.</p></section></div>
+<p class="mini">Ordre manuel ou optimisé par OSRM (service public gratuit). En ouvrant Plans ou Google Maps, vous partagez la destination avec le service choisi.</p></section></div>
 </div><div id="today" hidden>
-<div class="row intro"><div><h1>Aujourd’hui</h1><p>Suivi des devis et des relances</p></div><button class="primary" data-page="form">+ Noter une visite</button></div>
+<div class="row intro"><div><h1>Aujourd'hui</h1><p>Suivi des devis et des relances</p></div><button class="primary" data-page="form">+ Noter une visite</button></div>
 <div class="grid filters"><select id="rep" aria-label="Filtrer par commercial"></select><select id="zone" aria-label="Filtrer par zone"></select></div>
 <div class="card" id="supervisor"></div><div id="dashboard"></div>
 <details class="card" id="history"><summary id="historyTitle">Historique des visites</summary><div id="journal"></div></details>
@@ -309,7 +368,7 @@ nav button{font-size:12px;padding:5px 2px}
 <div id="plan" class="grid spaced"><label class="full">Prochaine action<input id="action" maxlength="110" list="steps" placeholder="Ex. Appeler pour valider le devis"></label>
 <div class="full" id="actionKeys"><button type="button" data-pick="Relancer le devis">Relancer le devis</button><button type="button" data-pick="Préparer une offre">Préparer une offre</button><button type="button" data-pick="Organiser un essai">Essai</button></div><datalist id="steps"><option>Relancer le devis</option><option>Organiser un essai</option><option>Visiter le prospect</option><option>Valider le financement</option><option>Confirmer le délai carrossier</option></datalist>
 <label class="full">Échéance<input id="due" type="date"></label>
-<div class="choices full"><button type="button" data-days="0">Aujourd’hui</button><button type="button" data-days="1">Demain</button><button type="button" data-days="7">+ 7 jours</button></div></div>
+<div class="choices full"><button type="button" data-days="0">Aujourd'hui</button><button type="button" data-days="1">Demain</button><button type="button" data-days="7">+ 7 jours</button></div></div>
 <label id="stop" class="spaced" hidden>Motif obligatoire<input id="reason" maxlength="120" placeholder="Ex. Parc renouvelé cette année"></label>
 <p class="spaced" id="rule"></p>
 </div>
@@ -318,403 +377,1616 @@ nav button{font-size:12px;padding:5px 2px}
 <div id="week" hidden>
 <div class="intro"><h1>Point du lundi</h1><p id="period"></p></div>
 <div id="summary"></div>
-<div class="card"><div class="row"><h2>Résumé d’équipe</h2><button class="ink" id="copy">Copier le résumé</button></div><textarea id="memo" readonly aria-label="Résumé à copier"></textarea><p id="copyInfo"></p></div>
+<div class="card"><div class="row"><h2>Résumé d'équipe</h2><button class="ink" id="copy">Copier le résumé</button></div><textarea id="memo" readonly aria-label="Résumé à copier"></textarea><p id="copyInfo"></p></div>
 <details class="card"><summary>Règles de calcul</summary>
-<p>Visite utile = visite avec une action datée, une commande signée ou un arrêt motivé. Les simples pistes à visiter sont exclues. Une clôture ultérieure ne retire pas la visite du bilan.</p>
-<p class="spaced">Dossiers actifs au jour sélectionné, toutes dates de visite confondues. Seule la dernière visite par dossier fait foi. Les opportunités qualifiées incluent les devis avec prochaine action datée. Les devis bloqués peuvent donc aussi être qualifiés. Les commandes signées restent distinctes.</p>
-<p class="spaced">Décisions proposées par priorité sur les dossiers ouverts avec un frein ou un devis sans suite planifiée. Sans date, échéance proposée le jour du point. Les commandes et le CA ne sont jamais déduits des devis.</p></details>
+<p>Visite utile = visite avec une action datée, une commande signée ou un arrêt motivé. Les simples pistes à visiter sont exclues.</p>
+<p class="spaced">Dossiers actifs au jour sélectionné. Seule la dernière visite par dossier fait foi.</p>
+</details>
 </div>
-<footer id="foot"><div class="actions" style="justify-content:center"><button id="csv">Exporter le CSV</button><button id="backup">Sauvegarder</button><button id="restoreBtn">Restaurer</button><input id="restore" type="file" accept=".json" hidden></div>
-<p id="storage"></p></footer>
+<footer id="foot">
+<div class="actions" style="justify-content:center;flex-wrap:wrap">
+<button id="csv">Exporter le CSV</button>
+<button id="backup">Sauvegarder (JSON)</button>
+<button id="backupEnc">Sauvegarder chiffré</button>
+<button id="restoreBtn">Restaurer</button>
+<input id="restore" type="file" accept=".json,.enc" hidden>
+</div>
+<div id="encBox">
+<h3>🔐 Sauvegarde chiffrée</h3>
+<p>Fichier <code>.enc</code> protégé par mot de passe (AES-GCM 256 bits + PBKDF2 600 000 itérations).</p>
+<p class="encWarn">⚠️ Mot de passe perdu = données irrécupérables.</p>
+</div>
+<p id="storage"></p>
+</footer>
 <div role="status" hidden id="flash"></div>
+<dialog id="pwDialog" style="border:0">
+<form id="pwForm">
+<h2 id="pwTitle">Mot de passe</h2>
+<p class="pwInfo" id="pwInfo"></p>
+<input type="password" id="pwInput" autocomplete="off" minlength="8" required placeholder="8 caractères minimum">
+<input type="password" id="pwInput2" autocomplete="off" minlength="8" placeholder="Confirmer" hidden>
+<p class="pwErr" id="pwErr" role="alert"></p>
+<div class="dialogActions">
+<button type="button" id="pwCancel">Annuler</button>
+<button class="primary" type="submit" id="pwOk">Valider</button>
+</div>
+</form>
+</dialog>
 </main>
+
+<script src="leaflet-loader.js"></script>
+
 <script>
 'use strict';
-const $=id=>document.getElementById(id);
-const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const key='isuzu-terrain-local-3.0';
-const realDate=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Casablanca'}).format(new Date());
-const add=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
-const fmt=(d,long=false)=>new Date(d+'T12:00:00Z').toLocaleDateString('fr-FR',{timeZone:'UTC',day:'numeric',month:long?'long':'short',...(long?{year:'numeric'}:{})});
-const uid=()=>Array.from(crypto.getRandomValues(new Uint32Array(4)),v=>v.toString(16).padStart(8,'0')).join('');
-function seed(){return {version:3,team:[1,2,3,4].map(n=>({name:'Commercial '+n,zone:'Zone '+n})),delay:0,visits:[],contacts:{},routes:{},selected:0}}
-let db,local=true;
-try{db=JSON.parse(localStorage.getItem(key))||seed()}catch{db=seed();local=false}
-const today=realDate;
-function persist(){
- try{localStorage.setItem(key,JSON.stringify(db));local=true}catch{local=false}
- $('warning').hidden=local;$('warning').textContent=local?'':'Stockage bloqué. Sauvegardez avant de quitter.';
- $('storage').textContent=(local?'Données locales. Sauvegardez régulièrement le fichier JSON et conservez-le en lieu sûr.':'Stockage indisponible • Données temporaires perdues à la fermeture.')+' Aucune synchronisation entre téléphones.';
+
+// ============================================================================
+// ISUZU TERRAIN — Version 6.1.1
+// Correctifs : OSRM waypoint_index, validateDb legacy, filtres carte,
+//              échappement destRaw, CSP manifest-src, persist() préservation,
+//              Nominatim adresse complète + fallback Google Maps,
+//              confidentialité OSRM/Nominatim précisée
+// ============================================================================
+
+window.ISUZU_APP_VERSION = '6.1.2';
+window.ISUZU_EXPECTED_LEAFLET_LOADER = '1.0.1';
+window.ISUZU_EXPECTED_SW_CACHE = 'isuzu-terrain-v6.1.2';
+
+const $ = id => document.getElementById(id);
+const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[c]));
+
+const key = 'isuzu-terrain-local-3.0';
+const SCHEMA = 5;
+
+const realDate = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Africa/Casablanca' }).format(new Date());
+const add = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 86400000).toISOString().slice(0, 10);
+const fmt = (d, long = false) => new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', {
+  timeZone: 'UTC', day: 'numeric', month: long ? 'long' : 'short',
+  ...(long ? { year: 'numeric' } : {})
+});
+const uid = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), v => v.toString(16).padStart(8, '0')).join('');
+
+function seed() {
+  return {
+    version: SCHEMA,
+    team: [1, 2, 3, 4].map(n => ({ name: 'Commercial ' + n, zone: 'Zone ' + n })),
+    delay: 0, visits: [], contacts: {}, routes: {}, selected: 0,
+    subzones: [['', ''], ['', ''], ['', ''], ['', '']],
+    dossiers: {}, opportunities: []
+  };
 }
+
+function migrateSafe(d) {
+  const rawClone = JSON.stringify(d);
+  try {
+    if (!d || typeof d !== 'object') throw new Error('objet attendu');
+    const from = d.version || 0;
+    const m = migrate(JSON.parse(rawClone));
+    const check = validateDb(m);
+    if (!check.ok) throw new Error('validation post-migration: ' + check.reason);
+    return { db: m, migrated: from < SCHEMA, from, rawClone };
+  } catch (err) {
+    console.error('Migration échouée', err);
+    return { db: null, migrated: false, from: 0, rawClone, error: String(err.message || err) };
+  }
+}
+
+function migrate(d) {
+  const v = d.version || 0;
+  if (v < 4) {
+    if (!d.contacts) d.contacts = {};
+    for (const [id, c] of Object.entries(d.contacts)) {
+      if (typeof c !== 'object' || !c) continue;
+      for (const k of ['sector','decider','fleet','brands','potential','body','financing','projectDate']) {
+        if (!c[k]) c[k] = '';
+      }
+      if (!Array.isArray(c.tags)) c.tags = [];
+    }
+    if (!Array.isArray(d.subzones)) d.subzones = [['',''],['',''],['',''],['','']];
+    while (d.subzones.length < 4) d.subzones.push(['','']);
+    d.subzones = d.subzones.slice(0, 4).map(sz =>
+      Array.isArray(sz) ? [String(sz[0] || ''), String(sz[1] || '')] : ['','']
+    );
+    if (!Array.isArray(d.team) || d.team.length !== 4) d.team = seed().team;
+    if (typeof d.delay !== 'number' || !isFinite(d.delay) || d.delay < 0 || d.delay > 365) d.delay = 0;
+    if (!Array.isArray(d.visits)) d.visits = [];
+    if (!d.routes || typeof d.routes !== 'object') d.routes = {};
+    if (![0, 1, 2, 3].includes(d.selected)) d.selected = 0;
+    d.version = 4;
+  }
+  if (v < 5) {
+    if (!d.dossiers) d.dossiers = {};
+    if (!Array.isArray(d.opportunities)) d.opportunities = [];
+    const seenDossiers = new Map();
+    for (const vst of d.visits) {
+      if (!vst || typeof vst !== 'object') continue;
+      const did = vst.dossier;
+      if (!did) continue;
+      const prev = seenDossiers.get(did);
+      if (!prev || prev.when <= vst.when) seenDossiers.set(did, vst);
+    }
+    for (const [did, last] of seenDossiers) {
+      const c = d.contacts[did] || {};
+      d.dossiers[did] = {
+        id: did, owner: last.owner, title: last.title,
+        category: c.category || 'Prospect',
+        phone: c.phone || '', address: c.address || '', gps: c.gps || '',
+        sector: c.sector || '', decider: c.decider || '',
+        fleet: c.fleet || '', brands: c.brands || '',
+        potential: c.potential || '', body: c.body || '',
+        financing: c.financing || '', projectDate: c.projectDate || '',
+        tags: Array.isArray(c.tags) ? c.tags : [],
+        usage: last.usage || '',
+        createdAt: last.updated || new Date().toISOString()
+      };
+      const oppId = uid();
+      d.opportunities.push({
+        id: oppId, dossier: did, owner: last.owner,
+        title: last.title, usage: last.usage || '',
+        series: last.series || 'À préciser', stage: last.stage || 'Prospect',
+        amount: 0, vehicleCount: 0, probability: 0, expectedClose: '',
+        competitors: '', block: last.block || '', action: last.action || '',
+        due: last.due || '', mode: last.mode || 'plan',
+        reason: last.reason || '', closed: last.closed || '',
+        lead: !!last.lead,
+        createdAt: last.updated || new Date().toISOString(),
+        updated: last.updated || new Date().toISOString()
+      });
+      for (const v2 of d.visits) {
+        if (v2.dossier === did && !v2.oppId) v2.oppId = oppId;
+      }
+    }
+    d.version = 5;
+  }
+  return d;
+}
+
+// CORRECTIF #2 : validateDb accepte opts.legacy pour les vieilles sauvegardes
+function validateDb(d, opts) {
+  opts = opts || {};
+  const legacy = !!opts.legacy;
+  const isId = x => typeof x === 'string' && /^[a-f0-9]{32}$/.test(x);
+  const isDate = x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x);
+  const isOptDate = x => !x || isDate(x);
+  if (!d || typeof d !== 'object') return { ok: false, reason: 'racine invalide' };
+  if (!Array.isArray(d.team) || d.team.length !== 4) return { ok: false, reason: 'team: 4 attendus' };
+  for (const a of d.team) {
+    if (!a || typeof a.name !== 'string' || !a.name.trim()) return { ok: false, reason: 'team: nom vide' };
+    if (typeof a.zone !== 'string' || !a.zone.trim()) return { ok: false, reason: 'team: zone vide' };
+  }
+  if (typeof d.delay !== 'number' || !isFinite(d.delay) || d.delay < 0 || d.delay > 365)
+    return { ok: false, reason: 'delay invalide' };
+  if (!Array.isArray(d.visits)) return { ok: false, reason: 'visits: tableau attendu' };
+  for (const v of d.visits) {
+    if (!v || typeof v !== 'object') return { ok: false, reason: 'visite non-objet' };
+    if (!isId(v.id)) return { ok: false, reason: 'visite: id invalide' };
+    if (!isId(v.dossier)) return { ok: false, reason: 'visite: dossier invalide' };
+    if (![0, 1, 2, 3].includes(v.owner)) return { ok: false, reason: 'visite: owner invalide' };
+    if (!isDate(v.when)) return { ok: false, reason: 'visite: when invalide' };
+    if (typeof v.title !== 'string') return { ok: false, reason: 'visite: title invalide' };
+    if (v.oppId !== undefined && !isId(v.oppId)) return { ok: false, reason: 'visite: oppId invalide' };
+  }
+  if (!d.contacts || typeof d.contacts !== 'object') return { ok: false, reason: 'contacts: objet attendu' };
+  for (const [id, c] of Object.entries(d.contacts)) {
+    if (!isId(id)) return { ok: false, reason: 'contact: id invalide' };
+    if (!c || typeof c !== 'object') return { ok: false, reason: 'contact: non-objet' };
+    if (c.category !== undefined && !['Prospect', 'Client'].includes(c.category))
+      return { ok: false, reason: 'contact: category invalide' };
+    if (!legacy) {
+      if (c.tags !== undefined && !Array.isArray(c.tags))
+        return { ok: false, reason: 'contact: tags non-tableau' };
+      if (Array.isArray(c.tags) && c.tags.some(t => typeof t !== 'string'))
+        return { ok: false, reason: 'contact: tag non-string' };
+      if (c.projectDate !== undefined && !isOptDate(c.projectDate))
+        return { ok: false, reason: 'contact: projectDate invalide' };
+    }
+  }
+  if (!d.routes || typeof d.routes !== 'object') return { ok: false, reason: 'routes: objet attendu' };
+  for (const [k, rs] of Object.entries(d.routes)) {
+    if (!Array.isArray(rs)) return { ok: false, reason: 'routes: entrée non-tableau' };
+    for (const r of rs) {
+      if (!r || !isId(r.id)) return { ok: false, reason: 'route: id invalide' };
+      if (!legacy && typeof r.done !== 'boolean') return { ok: false, reason: 'route: done invalide' };
+    }
+  }
+  if (![0, 1, 2, 3].includes(d.selected)) return { ok: false, reason: 'selected invalide' };
+  if (!Array.isArray(d.subzones) || d.subzones.length !== 4)
+    return { ok: false, reason: 'subzones: 4 attendues' };
+  if (!legacy) {
+    if (d.dossiers !== undefined) {
+      if (!d.dossiers || typeof d.dossiers !== 'object')
+        return { ok: false, reason: 'dossiers: objet attendu' };
+      for (const [id, dd] of Object.entries(d.dossiers)) {
+        if (!isId(id)) return { ok: false, reason: 'dossier: id invalide' };
+        if (!dd || typeof dd !== 'object') return { ok: false, reason: 'dossier: non-objet' };
+      }
+    }
+    if (d.opportunities !== undefined) {
+      if (!Array.isArray(d.opportunities))
+        return { ok: false, reason: 'opportunities: tableau attendu' };
+      for (const o of d.opportunities) {
+        if (!o || typeof o !== 'object') return { ok: false, reason: 'opportunité: non-objet' };
+        if (!isId(o.id)) return { ok: false, reason: 'opportunité: id invalide' };
+        if (!isId(o.dossier)) return { ok: false, reason: 'opportunité: dossier invalide' };
+      }
+    }
+  }
+  return { ok: true };
+}
+
+let db, local = true, migrationNotice = '', dbReady = true;
+
+try {
+  const raw = localStorage.getItem(key);
+  const parsed = raw ? JSON.parse(raw) : null;
+  if (!parsed) {
+    db = seed();
+  } else {
+    const result = migrateSafe(parsed);
+    if (result.db) {
+      db = result.db;
+      dbReady = true;
+      if (result.migrated && result.from > 0) {
+        try {
+          localStorage.setItem('isuzu-terrain-v' + result.from + '-backup-' + Date.now(), result.rawClone);
+        } catch (e) {}
+        migrationNotice = 'Migration v' + result.from + ' → v' + SCHEMA
+          + ' effectuée. Tes données sont conservées. Pense à sauvegarder maintenant.';
+      }
+    } else {
+      db = seed();
+      local = false;
+      dbReady = false;
+      try { localStorage.setItem('isuzu-terrain-backup-failed-' + Date.now(), raw); } catch (e) {}
+      migrationNotice = '⚠️ Migration échouée (' + (result.error || 'inconnu')
+        + '). Écriture désactivée pour protéger vos données. Restaurez une sauvegarde.';
+    }
+  }
+} catch (e) {
+  console.error('Chargement échoué', e);
+  db = seed();
+  local = false;
+  dbReady = false;
+  migrationNotice = '⚠️ Données locales corrompues. Écriture désactivée. Restaurez une sauvegarde.';
+}
+
+const today = realDate;
+
+// CORRECTIF #6 : persist() préserve la notice de migration
+function persist() {
+  if (!dbReady) {
+    $('storage').textContent =
+      '⚠️ Migration échouée · écriture désactivée pour protéger vos données. '
+      + 'Restaurez une sauvegarde pour réactiver.';
+    return;
+  }
+  try {
+    localStorage.setItem(key, JSON.stringify(db));
+    local = true;
+  } catch (e) {
+    local = false;
+  }
+  $('warning').hidden = local;
+  const existingMig = $('warning').querySelector('#migNotice');
+  if (existingMig) {
+    const nodes = [...$('warning').childNodes].filter(n => n !== existingMig);
+    nodes.forEach(n => n.remove());
+    if (!local) {
+      const txt = document.createTextNode('Stockage bloqué. Sauvegardez avant de quitter.');
+      $('warning').insertBefore(txt, existingMig);
+    }
+  } else {
+    $('warning').textContent = local ? '' : 'Stockage bloqué. Sauvegardez avant de quitter.';
+  }
+  $('storage').textContent = (local
+    ? 'Données locales. Sauvegardez régulièrement.'
+    : 'Stockage indisponible • Données temporaires.')
+    + ' Aucune synchronisation entre téléphones.';
+}
+
 let timer;
-function flash(msg){$('flash').textContent=msg;$('flash').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('flash').hidden=true,3000)}
-// Un ID stable par visite. La dernière visite datée détermine la relance active.
-function latest(){
- const map=new Map();
- for(const r of db.visits){
-  if(r.when>today())continue;
-  const prev=map.get(r.dossier);
-  if(!prev||prev.when<=r.when)map.set(r.dossier,r);
- }
- return [...map.values()];
+function flash(msg) {
+  $('flash').textContent = msg;
+  $('flash').hidden = false;
+  clearTimeout(timer);
+  timer = setTimeout(() => { $('flash').hidden = true; }, 3000);
 }
-const closed=r=>!!r.closed&&r.closed<=today();
-const open=r=>r.mode!=='stop'&&!closed(r);
-const dated=r=>r.mode==='plan'&&!!r.due&&!!r.action;
-const useful=r=>!r.lead&&(dated(r)||r.stage==='Commande signée'||(r.mode==='stop'&&!!r.reason));
-const qualified=r=>open(r)&&dated(r)&&['Opportunité','Devis'].includes(r.stage);
-const blocked=r=>r.stage==='Devis'&&r.mode!=='stop'&&!!r.block;
-const order=(a,b)=>(a.due||today()).localeCompare(b.due||today())||a.when.localeCompare(b.when);
-const label=r=>r.title;
-const options=k=>db.team.map((a,i)=>'<option value="'+i+'">'+esc(a[k])+'</option>').join('');
-function filters(){
- for(const [id,field,text] of [['rep','name','Tous les commerciaux'],['zone','zone','Toutes les zones']]){
- const old=$(id).value;$(id).innerHTML='<option value="">'+text+'</option>'+options(field);$(id).value=old;
- }
-}
-const filter=r=>['rep','zone'].every(s=>$(s).value===''||+$(s).value===r.owner);
-function button(type,id,text,css=''){return '<button class="'+css+'" data-do="'+type+'" data-id="'+id+'">'+text+'</button>'}
-function item(r,history=false){
- const a=db.team[r.owner],d=today(),late=r.due&&r.due<d;
- const status=closed(r)&&!history?'Suivi à replanifier':history?'Visite du '+fmt(r.when):r.lead?'À visiter':!r.due?'Sans action':late?'Retard · '+fmt(r.due):r.due===d?'Aujourd’hui':fmt(r.due);
- const detail=r.mode==='stop'?'Pas de suite · '+r.reason:closed(r)?'Relance clôturée le '+fmt(r.closed)+(r.stage==='Devis'?' · Devis encore ouvert':''):[r.action,r.block||(!r.due?'Prochaine action à définir':'')].filter(Boolean).join(' · ');
- let actions=history?button('edit',r.id,'Corriger','clear'):button('visit',r.id,'Noter une visite','ink');
- if(!history&&!r.lead)actions+=button('edit',r.id,r.due&&!closed(r)?'Modifier':'Planifier','clear')+(r.due&&!closed(r)?button('close',r.id,'Clôturer','soft'):'');
- return '<article class="item"><span class="avatar">0'+(r.owner+1)+'</span><div class="body"><span class="pill '+(history?'':r.lead?'visit':late?'late':'now')+'">'+esc(status)+'</span><h3>'+esc(label(r))+'</h3><div class="meta">'+esc([a.name,a.zone,r.series,r.usage,r.stage].join(' · '))+'</div><p class="reason">'+esc(detail)+'</p></div><div class="actions">'+actions+'</div></article>';
-}
-const stats=items=>'<div class="stats">'+items.map(([n,l])=>'<div class="stat"><b>'+n+'</b><span>'+l+'</span></div>').join('')+'</div>';
 
-function prepare(){
- db.routes??={};db.contacts??={};db.selected??=0;db.coords={};
- for(const [id,c] of Object.entries(db.contacts)){
-  if(!c.gps)continue;
-  const [lat,lon]=c.gps.split(',').map(Number);
-  const x=(1+lon/180)*WIDTH/2-cx,y=WIDTH*(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2-cy;
-  if(x>=0&&x<=360&&y>=0&&y<=264)db.coords[id]=[x,y];
- }
+function latest() {
+  const map = new Map();
+  for (const r of db.visits) {
+    if (r.when > today()) continue;
+    const prev = map.get(r.dossier);
+    if (!prev || prev.when <= r.when) map.set(r.dossier, r);
+  }
+  return [...map.values()];
 }
-function info(id){return db.contacts[id]||{}}
-let editId='';
-function editContact(id=''){
- editId=id;
- const r=latest().find(v=>v.dossier===id),c=info(id);
- $('company').value=r?.title||'';$('addr').value=c.address||'';$('gps').value=c.gps||'';$('tel').value=c.phone||'';
- $('purpose').value=r?.usage||'';$('category').value=c.category||'Prospect';
- $('contactHead').textContent=(id?'Modifier le compte':'Ajouter un compte')+' · '+db.team[db.selected].zone;
- $('contact').showModal();
+
+const closed    = r => !!r.closed && r.closed <= today();
+const open      = r => r.mode !== 'stop' && !closed(r);
+const dated     = r => r.mode === 'plan' && !!r.due && !!r.action;
+const useful    = r => !r.lead && (dated(r) || r.stage === 'Commande signée' || (r.mode === 'stop' && !!r.reason));
+const qualified = r => open(r) && dated(r) && ['Opportunité', 'Devis'].includes(r.stage);
+const blocked   = r => r.stage === 'Devis' && r.mode !== 'stop' && !!r.block;
+const stuck     = r => !r.lead && r.mode !== 'stop' && !!r.block && (open(r) || r.stage === 'Devis');
+const order     = (a, b) => (a.due || today()).localeCompare(b.due || today()) || a.when.localeCompare(b.when);
+const label     = r => r.title;
+
+const options = k => db.team.map((a, i) => '<option value="' + i + '">' + esc(a[k]) + '</option>').join('');
+
+function filters() {
+  for (const [id, field, text] of [
+    ['rep', 'name', 'Tous les commerciaux'],
+    ['zone', 'zone', 'Toutes les zones']
+  ]) {
+    const old = $(id).value;
+    $(id).innerHTML = '<option value="">' + text + '</option>' + options(field);
+    $(id).value = old;
+  }
+  // CORRECTIF #3 : peupler les secteurs dynamiquement
+  const fs = $('filterSector');
+  if (fs) {
+    const oldVal = fs.value;
+    const sectors = [...new Set(
+      Object.values(db.contacts || {})
+        .map(c => (c.sector || '').trim())
+        .filter(Boolean)
+    )].sort((a, b) => a.localeCompare(b));
+    fs.innerHTML = '<option value="">Tous les secteurs</option>'
+      + sectors.map(s => '<option value="' + esc(s) + '">' + esc(s) + '</option>').join('');
+    fs.value = oldVal;
+    if (fs.value !== oldVal) fs.value = '';
+  }
 }
-$('addCo').onclick=()=>editContact();
-$('contactForm').onsubmit=e=>{
- e.preventDefault();
- const name=$('company').value.trim(),address=$('addr').value.trim(),phone=$('tel').value.trim(),usage=$('purpose').value.trim()||'À qualifier',category=$('category').value;
- let gps=$('gps').value.trim();
- function err(t){$('contactError').textContent=t;return false}
- if(!name)return err('Indiquez le compte.');
- if(db.visits.some(r=>r.owner===db.selected&&r.dossier!==editId&&r.title.toLowerCase()===name.toLowerCase()))return err('Compte déjà présent dans la zone.');
- if(gps){
-  const pts=gps.split(/[,;\s]+/);
-  if(pts.length!==2||!pts.every(t=>/^-?\d+(\.\d+)?$/.test(t))||Math.abs(+pts[0])>90||Math.abs(+pts[1])>180)return err('Saisissez latitude, longitude avec un point décimal.');
-  gps=pts.join(',');
- }
- const id=editId||uid(),now=new Date().toISOString();
- db.contacts[id]={phone,address,gps,category};
- if(editId){
-  for(const v of db.visits.filter(v=>v.dossier===id)){v.title=name;v.updated=now}
-  latest().find(r=>r.dossier===id).usage=usage;
- }else{
-  db.visits.push({id:uid(),dossier:id,owner:db.selected,title:name,when:today(),usage,stage:'Prospect',series:'À préciser',lead:true,action:'Visiter le compte',block:'Besoin à qualifier',reason:'',due:today(),mode:'plan',closed:'',updated:now});
- }
- $('contact').close();kind='all';prepare();persist();tour();flash(local?'Compte enregistré':'Stockage indisponible. Sauvegardez le fichier.');
-};
-$('contact').onclose=()=>$('contactError').textContent='';
-$('backup').onclick=()=>{
- const url=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));
- const link=document.createElement('a');link.href=url;link.download='Terrain_'+today()+'.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
-};
-$('restore').onchange=async e=>{
- const file=e.target.files[0];if(!file)return;
- try{
- const d=JSON.parse(await file.text()),id=x=>/^[a-f0-9]{32}$/.test(x);
- if(d.version!==3||d.team.length!==4||!Array.isArray(d.visits)||!d.visits.every(v=>id(v.id)&&id(v.dossier)&&[0,1,2,3].includes(v.owner))||!Object.values(d.routes).every(rs=>rs.every(r=>id(r.id)))||![0,1,2,3].includes(d.selected))throw Error();
- if(!confirm('Remplacer les données locales par cette sauvegarde de '+d.visits.length+' enregistrements ?'))return;
- const prev=db;
- try{db=d;prepare();filters();kind='all';show('tour');persist()}catch{db=prev;prepare();filters();show('tour');throw Error()}
- flash('Sauvegarde restaurée.');
- }catch{flash('Sauvegarde incompatible.')}finally{e.target.value=''}
+
+const filter = r => ['rep', 'zone'].every(s => $(s).value === '' || +$(s).value === r.owner);
+
+function button(type, id, text, css = '') {
+  return '<button class="' + css + '" data-do="' + type + '" data-id="' + id + '">' + text + '</button>';
+}
+
+function item(r, history = false) {
+  const a = db.team[r.owner], d = today(), late = r.due && r.due < d;
+  const status = closed(r) && !history
+    ? 'Suivi à replanifier'
+    : history
+      ? 'Visite du ' + fmt(r.when)
+      : r.lead
+        ? 'À visiter'
+        : !r.due
+          ? 'Sans action'
+          : late
+            ? 'Retard · ' + fmt(r.due)
+            : r.due === d
+              ? 'Aujourd\'hui'
+              : fmt(r.due);
+  const detail = r.mode === 'stop'
+    ? 'Pas de suite · ' + r.reason
+    : closed(r)
+      ? 'Relance clôturée le ' + fmt(r.closed) + (r.stage === 'Devis' ? ' · Devis encore ouvert' : '')
+      : [r.action, r.block || (!r.due ? 'Prochaine action à définir' : '')].filter(Boolean).join(' · ');
+  let actions = history
+    ? button('edit', r.id, 'Corriger', 'clear')
+    : button('visit', r.id, 'Noter une visite', 'ink');
+  if (!history && !r.lead) {
+    actions += button('edit', r.id, r.due && !closed(r) ? 'Modifier' : 'Planifier', 'clear');
+    if (r.due && !closed(r)) actions += button('close', r.id, 'Clôturer', 'soft');
+  }
+  return '<article class="item"><span class="avatar">0' + (r.owner + 1) + '</span>'
+    + '<div class="body"><span class="pill ' + (history ? '' : r.lead ? 'visit' : late ? 'late' : 'now') + '">' + esc(status) + '</span>'
+    + '<h3>' + esc(label(r)) + '</h3>'
+    + '<div class="meta">' + esc([a.name, a.zone, r.series, r.usage, r.stage].join(' · ')) + '</div>'
+    + '<p class="reason">' + esc(detail) + '</p></div>'
+    + '<div class="actions">' + actions + '</div></article>';
+}
+
+const stats = items => '<div class="stats">' + items.map(([n, l]) =>
+  '<div class="stat"><b>' + n + '</b><span>' + l + '</span></div>'
+).join('') + '</div>';
+
+function prepare() {
+  db.routes ??= {};
+  db.contacts ??= {};
+  db.selected ??= 0;
+}
+function info(id) { return db.contacts[id] || {}; }
+
+let editId = '';
+const TAGS = ['Grand compte','PME','Indépendant','Client actif','Client inactif','Prospect chaud','Prospect tiède','Prospect froid','À réactiver'];
+
+function renderTags(selected = []) {
+  $('contactTags').innerHTML = TAGS.map(t =>
+    '<button type="button" data-tag="' + esc(t) + '" class="' + (selected.includes(t) ? 'on' : '') + '">' + esc(t) + '</button>'
+  ).join('');
+}
+$('contactTags').onclick = e => {
+  const b = e.target.closest('button[data-tag]');
+  if (!b) return;
+  b.classList.toggle('on');
 };
 
-let kind='all',quick=null,street=false;
-const route=()=>db.routes[db.selected+'|'+today()]??=[];
-const matches=(r,k)=>k==='all'||(k==='visit'&&open(r)&&(r.lead||r.stage==='Prospect'||/visit/i.test(r.action)))||(k==='follow'&&open(r)&&!r.lead&&dated(r))||(k==='quote'&&r.stage==='Devis'&&r.mode!=='stop');
-const type=r=>matches(r,'quote')?'quote':matches(r,'visit')?'visit':'follow';
-const typeTitle=r=>info(r.dossier).category==='Client'?'Client':r.stage==='Commande signée'?'Client':r.stage==='Prospect'?'Prospect':r.stage;
-const cssTitle=r=>typeTitle(r)+' · '+r.usage;
-const WIDTH=256*2**11, cx=WIDTH*(1-7.615/180)/2-150,cy=WIDTH*(1-Math.asinh(Math.tan(33.59*Math.PI/180))/Math.PI)/2-100;
-function coord(id){const c=info(id);return encodeURIComponent(c.gps||c.address||'')}
-function streets(on){
- street=on;
- $('tiles').innerHTML='';$('osmCredit').hidden=!on;$('mapNote').hidden=on;$('street').textContent=on?'Revenir au schéma':'Fond de rues';
- if(!on)return;
- for(let x=Math.floor(cx/256);x<Math.ceil((cx+360)/256);x++)for(let y=Math.floor(cy/256);y<Math.ceil((cy+264)/256);y++){
-  const img=document.createElement('img');img.alt='';
-  img.style.cssText='width:'+25600/360+'%;height:'+25600/264+'%;left:'+(x*256-cx)*100/360+'%;top:'+(y*256-cy)*100/264+'%';
-  img.onerror=()=>{if(street){streets(false);flash('Rues indisponibles. Schéma conservé.')}};
-  img.src='https://tile.openstreetmap.org/11/'+x+'/'+y+'.png';$('tiles').appendChild(img);
- }
+function renderHistory(id) {
+  const hist = db.visits.filter(v => v.dossier === id).sort((a, b) => b.when.localeCompare(a.when));
+  if (!hist.length) { $('contactHistory').hidden = true; return; }
+  $('contactHistory').hidden = false;
+  $('contactHistory').innerHTML =
+    '<b style="font-size:12px;color:var(--mut)">Historique (' + hist.length + ')</b>' +
+    hist.slice(0, 20).map(v =>
+      '<div class="hv"><b>' + fmt(v.when, true) + '</b><span>' +
+      esc([v.stage, v.usage, v.series, v.action || v.reason].filter(Boolean).join(' · ')) +
+      '</span></div>'
+    ).join('') +
+    (hist.length > 20 ? '<p style="font-size:12px;margin-top:6px">… et ' + (hist.length - 20) + ' autres</p>' : '');
 }
-$('street').onclick=()=>{
- if(street)return streets(false);
- if(!/^https?:$/.test(location.protocol))return flash('Fond de rues disponible via une adresse HTTP ou HTTPS.');
- if(confirm('Charger la carte de Casablanca depuis OpenStreetMap ? Une connexion internet est nécessaire. Les comptes et les visites restent locaux.'))streets(true);
+
+function editContact(id = '') {
+  editId = id;
+  const r = latest().find(v => v.dossier === id), c = info(id);
+  const realOwner = r ? r.owner : db.selected;
+  const realZone = db.team[realOwner].zone;
+  const mismatch = id && r && r.owner !== db.selected;
+  $('company').value = r?.title || '';
+  $('addr').value = c.address || '';
+  $('gps').value = c.gps || '';
+  $('tel').value = c.phone || '';
+  $('purpose').value = r?.usage || '';
+  $('category').value = c.category || 'Prospect';
+  $('sector').value = c.sector || '';
+  $('decider').value = c.decider || '';
+  $('fleet').value = c.fleet || '';
+  $('brands').value = c.brands || '';
+  $('potential').value = c.potential || '';
+  $('body').value = c.body || '';
+  $('financing').value = c.financing || '';
+  $('projectDate').value = c.projectDate || '';
+  renderTags(c.tags || []);
+  renderHistory(id);
+  $('contactHead').textContent = (id ? 'Modifier le compte' : 'Ajouter un compte') + ' · ' + realZone;
+  if (mismatch) {
+    const cur = db.team[db.selected].zone;
+    $('contactZoneHint').hidden = false;
+    $('contactZoneHint').textContent = 'ℹ️ Ce client appartient à la zone « ' + realZone
+      + ' » (commercial ' + db.team[realOwner].name + '). Tu es actuellement sur « ' + cur
+      + ' ». L\'enregistrement respectera la zone d\'origine.';
+  } else $('contactZoneHint').hidden = true;
+  $('contact').showModal();
+}
+
+$('addCo').onclick = () => editContact();
+
+$('contactForm').onsubmit = e => {
+  e.preventDefault();
+  const name = $('company').value.trim();
+  const address = $('addr').value.trim();
+  const phone = $('tel').value.trim();
+  const usage = $('purpose').value.trim() || 'À qualifier';
+  const category = $('category').value;
+  let gps = $('gps').value.trim();
+  function err(t) { $('contactError').textContent = t; return false; }
+  if (!name) return err('Indiquez le compte.');
+  const realOwner = editId
+    ? ((latest().find(v => v.dossier === editId) || {}).owner ?? db.selected)
+    : db.selected;
+  if (db.visits.some(r =>
+    r.owner === realOwner && r.dossier !== editId &&
+    r.title.toLowerCase() === name.toLowerCase()
+  )) return err('Compte déjà présent dans la zone.');
+  if (gps) {
+    const pts = gps.split(/[,;\s]+/);
+    if (pts.length !== 2 || !pts.every(t => /^-?\d+(\.\d+)?$/.test(t)) ||
+        Math.abs(+pts[0]) > 90 || Math.abs(+pts[1]) > 180)
+      return err('Saisissez latitude, longitude avec un point décimal.');
+    gps = pts.join(',');
+  }
+  const id = editId || uid(), now = new Date().toISOString();
+  const tags = [...$('contactTags').querySelectorAll('button.on')].map(b => b.dataset.tag);
+  db.contacts[id] = {
+    phone, address, gps, category,
+    sector: $('sector').value.trim(),
+    decider: $('decider').value.trim(),
+    fleet: $('fleet').value.trim(),
+    brands: $('brands').value.trim(),
+    potential: $('potential').value.trim(),
+    body: $('body').value.trim(),
+    financing: $('financing').value.trim(),
+    projectDate: $('projectDate').value,
+    tags
+  };
+  if (editId) {
+    for (const v of db.visits.filter(v => v.dossier === id)) { v.title = name; v.updated = now; }
+    const live = latest().find(r => r.dossier === id);
+    if (live) live.usage = usage;
+    if (db.dossiers && db.dossiers[id]) {
+      Object.assign(db.dossiers[id], {
+        title: name, category, phone, address, gps,
+        sector: db.contacts[id].sector, decider: db.contacts[id].decider,
+        fleet: db.contacts[id].fleet, brands: db.contacts[id].brands,
+        potential: db.contacts[id].potential, body: db.contacts[id].body,
+        financing: db.contacts[id].financing, projectDate: db.contacts[id].projectDate,
+        tags
+      });
+    }
+  } else {
+    db.visits.push({
+      id: uid(), dossier: id, owner: db.selected, title: name, when: today(),
+      usage, stage: 'Prospect', series: 'À préciser', lead: true,
+      action: 'Visiter le compte', block: 'Besoin à qualifier',
+      reason: '', due: today(), mode: 'plan', closed: '', updated: now
+    });
+    if (!db.dossiers) db.dossiers = {};
+    db.dossiers[id] = {
+      id, owner: db.selected, title: name, category, phone, address, gps,
+      sector: db.contacts[id].sector, decider: db.contacts[id].decider,
+      fleet: db.contacts[id].fleet, brands: db.contacts[id].brands,
+      potential: db.contacts[id].potential, body: db.contacts[id].body,
+      financing: db.contacts[id].financing, projectDate: db.contacts[id].projectDate,
+      tags, usage, createdAt: now
+    };
+    const oppId = uid();
+    if (!db.opportunities) db.opportunities = [];
+    db.opportunities.push({
+      id: oppId, dossier: id, owner: db.selected, title: name, usage,
+      series: 'À préciser', stage: 'Prospect',
+      amount: 0, vehicleCount: 0, probability: 0, expectedClose: '',
+      competitors: '', block: 'Besoin à qualifier', action: 'Visiter le compte',
+      due: today(), mode: 'plan', reason: '', closed: '', lead: true,
+      createdAt: now, updated: now
+    });
+    const lastV = db.visits[db.visits.length - 1];
+    if (lastV) lastV.oppId = oppId;
+  }
+  $('contact').close();
+  kind = 'all';
+  prepare();
+  persist();
+  tour();
+  filters();
+  flash(local ? 'Compte enregistré' : 'Stockage indisponible. Sauvegardez.');
 };
-function tour(){
- const a=db.team[db.selected],list=latest().filter(r=>r.owner===db.selected);
- const stops=route(),display=list.filter(r=>matches(r,kind));
- const find=id=>list.find(v=>v.dossier===id);
- const next=stops.find(v=>!v.done&&find(v.id));
- $('territory').innerHTML=options('zone');$('territory').value=db.selected;
- $('seller').textContent=a.name+' · Casablanca';
- document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===kind));
- $('mapCount').textContent=display.length+(display.length===1?' compte · ':' comptes · ')+display.filter(r=>db.coords[r.dossier]).length+' sur la carte';
- $('markers').innerHTML='';$('places').innerHTML='';
- for(const r of display){
-  const id=r.dossier,[x,y]=db.coords[id]||[],idx=stops.findIndex(v=>v.id===id),done=stops[idx]?.done;
-  const cls=done?'finished':idx>=0?'chosen':type(r);
-  const mark=done?'✓':idx>=0?idx+1:String.fromCharCode(65+list.indexOf(r)%26)+(list.indexOf(r)>=26?Math.floor(list.indexOf(r)/26):'');
-  const msg=done?'Visité':idx>=0?'Retirer':'Ajouter';
-  const attr=' data-toggle="'+id+'" '+(done?'disabled':'')+' aria-label="'+msg+' '+esc(r.title)+'"';
-  if(db.coords[id])$('markers').insertAdjacentHTML('beforeend','<button class="pin '+cls+'" style="left:'+x/3.6+'%;top:'+y/2.64+'%" '+attr+'><b>'+mark+'</b></button>');
-  const reason=r.mode==='stop'?r.reason:closed(r)?'Dernière relance clôturée':r.lead?r.block:[r.action||'Sans prochaine action',r.due?fmt(r.due):'',r.block].filter(Boolean).join(' · ');
-  $('places').insertAdjacentHTML('beforeend','<div class="place"><span class="bubble '+cls+'">'+mark+'</span><div class="body"><h3>'+esc(r.title)+'</h3><p>'+esc(cssTitle(r))+'</p><p>'+esc(reason)+'</p><p>'+esc(info(id).address||'')+'</p><button class="clear" data-contact="'+id+'">Fiche</button>'+(info(id).phone?'<a href="tel:'+String(info(id).phone).replace(/[^+0-9]/g,'')+'">Appeler</a>':'')+'</div><button '+attr+' class="'+(idx>=0?'soft':'')+'">'+msg+'</button></div>');
- }
- 
- if(!display.length)$('places').innerHTML='<p style="padding:14px">Aucun compte pour ce filtre.</p>';
- $('trace').setAttribute('points',kind==='all'&&stops.every(v=>db.coords[v.id])?stops.map(v=>db.coords[v.id].join(',')).join(' '):'');
- $('clearRoute').hidden=!stops.length;
- $('routeTitle').textContent='Mes arrêts · '+stops.filter(s=>s.done).length+'/'+stops.length;
- if(next){
-  const r=find(next.id),pos=coord(next.id);
-  $('advance').innerHTML='<div class="kicker">PROCHAIN ARRÊT · '+(stops.indexOf(next)+1)+'</div><h3>'+esc(label(r))+'</h3><p>'+esc(cssTitle(r))+'</p><div class="grid"><a target="_blank" rel="noopener noreferrer" href="https://maps.apple.com/?daddr='+pos+'&amp;dirflg=d">Plans ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&amp;destination='+pos+'&amp;travelmode=driving">Google Maps ↗</a></div><button class="primary" id="noteStop">Noter cette visite</button>';
-  if(!pos)$('advance').querySelector('.grid').innerHTML='<button class="full" data-contact="'+r.dossier+'">Ajouter une adresse pour le guidage</button>';
- else $('advance').querySelector('.grid').insertAdjacentHTML('beforebegin','<p>'+esc(info(r.dossier).address||info(r.dossier).gps)+'</p>');
- $('noteStop').onclick=()=>{quick=next.id;show('form',r)};
- }else $('advance').innerHTML=stops.length?'<h3>Tournée terminée</h3><p>Les visites figurent dans le suivi d’équipe.</p><button data-page="week">Voir le point du lundi</button>':'<h3>Choisissez vos arrêts</h3><p>Touchez une lettre sur la carte ou ajoutez un compte dans la liste. Utilisez les flèches pour régler l’ordre.</p>';
- if(!list.length)$('advance').innerHTML='<h3>Préparez votre première tournée</h3><p>Vérifiez votre zone, puis ajoutez un prospect ou un client. La première visite créera son suivi.</p>';
- $('stopsList').innerHTML=stops.map((s,i)=>'<div class="stop"><b class="bubble '+(s.done?'finished':'chosen')+'">'+(s.done?'✓':i+1)+'</b><div class="body"><h3>'+esc(find(s.id)?.title)+'</h3><p>'+(s.done?'Visite enregistrée':esc(find(s.id)?.usage))+'</p></div>'+(s.done?'':[-1,1,0].map((dir,j)=>'<button aria-label="'+['Monter','Descendre','Retirer'][j]+' arrêt '+(i+1)+'" data-move="'+i+'" data-dir="'+dir+'" '+(dir&&(!stops[i+dir]||stops[i+dir].done)?'disabled':'')+'>'+['↑','↓','×'][j]+'</button>').join(''))+'</div>').join('');
+
+$('contact').onclose = () => {
+  $('contactError').textContent = '';
+  $('contactZoneHint').hidden = true;
+};
+
+$('backup').onclick = () => {
+  if (!dbReady) { flash('Écriture désactivée suite à migration échouée.'); return; }
+  const url = URL.createObjectURL(new Blob([JSON.stringify(db)], { type: 'application/json' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'Terrain_' + today() + '.json';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+};
+
+$('restore').onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    let payload = null;
+    try {
+      const parsed = JSON.parse(text);
+      if (parsed && parsed.encrypted === true) payload = await decryptBackup(parsed);
+      else payload = parsed;
+    } catch (e) { throw new Error('Fichier illisible'); }
+    if (!payload) throw new Error('Décryptage annulé');
+    // CORRECTIF #2 : validation legacy AVANT migration
+    if (!payload || typeof payload !== 'object' || !Array.isArray(payload.team) || !Array.isArray(payload.visits)) throw new Error('Structure invalide');
+    if (Number(payload.schema || 0) > SCHEMA) throw new Error('Sauvegarde de version plus récente');
+    const migrated = migrateSafe(payload);
+    if (!migrated.db) throw new Error('Migration impossible : ' + (migrated.error || 'inconnu'));
+    // Validation stricte APRÈS migration
+    const check2 = validateDb(migrated.db);
+    if (!check2.ok) throw new Error('Migration invalide : ' + check2.reason);
+    if (!confirm('Remplacer les données locales par cette sauvegarde de '
+      + migrated.db.visits.length + ' enregistrements ?')) return;
+    const prev = db, prevReady = dbReady;
+    try {
+      db = migrated.db;
+      dbReady = true;
+      prepare(); filters(); kind = 'all'; show('tour'); persist();
+      if (!local) throw new Error('Écriture locale impossible');
+      flash('Sauvegarde restaurée.');
+    } catch (err) {
+      db = prev; dbReady = prevReady;
+      prepare(); filters(); show('tour');
+      throw err;
+    }
+  } catch (err) {
+    flash('Restauration impossible : ' + String(err.message || err));
+  } finally {
+    e.target.value = '';
+  }
+};
+
+const ENC_ITER = 600000;
+const ENC_ITER_LEGACY = 100000;
+
+function b64(buf) {
+  const bytes = new Uint8Array(buf);
+  const chunk = 8192;
+  let str = '';
+  for (let i = 0; i < bytes.length; i += chunk) {
+    str += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(str);
 }
-$('territory').onchange=()=>{db.selected=+$('territory').value;kind='all';persist();tour()};
-$('clearRoute').onclick=()=>{if(confirm('Effacer la liste d’arrêts de cette zone pour aujourd’hui ? Les visites restent dans le suivi.')){route().length=0;persist();tour()}};
-document.addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return;
- const a=b.dataset;
- if(a.contact)editContact(a.contact);
- if(a.kind){kind=a.kind;tour()}
- if(a.toggle){
- const stops=route(),i=stops.findIndex(v=>v.id===a.toggle);
- if(i<0)stops.push({id:a.toggle,done:false});else if(!stops[i].done)stops.splice(i,1);
- persist();tour();flash(i<0?'Arrêt ajouté · '+stops.length:'Arrêt retiré');
- }
- if(a.move!==undefined){
- const stops=route(),i=+a.move,j=i+Number(a.dir);
- if(i===j)stops.splice(i,1);else [stops[i],stops[j]]=[stops[j],stops[i]];
- persist();tour();
- }
- if(a.pick)$('action').value=a.pick;
- if(a.team!==undefined){$('rep').value=a.team;$('zone').value='';dashboard()}
+function unb64(s) {
+  const bin = atob(s);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+async function deriveKey(pw, salt, iterations) {
+  const enc = new TextEncoder();
+  const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt, iterations: iterations || ENC_ITER, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
+  );
+}
+async function encryptBackup(data, pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const k = await deriveKey(pw, salt, ENC_ITER);
+  const ct = await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv }, k, new TextEncoder().encode(JSON.stringify(data))
+  );
+  return {
+    encrypted: true, version: 2, alg: 'AES-GCM', kdf: 'PBKDF2-SHA256',
+    iterations: ENC_ITER, salt: b64(salt), iv: b64(iv), ct: b64(ct)
+  };
+}
+async function decryptBackup(envelope) {
+  if (envelope.alg !== 'AES-GCM' || envelope.kdf !== 'PBKDF2-SHA256')
+    throw new Error('Format de chiffrement non reconnu');
+  const iters = envelope.iterations || ENC_ITER_LEGACY;
+  if (iters !== ENC_ITER && iters !== ENC_ITER_LEGACY)
+    throw new Error('Itérations PBKDF2 non supportées : ' + iters);
+  const pw = await askPassword('Mot de passe de la sauvegarde',
+    'Saisis le mot de passe utilisé lors de la sauvegarde chiffrée.', false);
+  if (!pw) return null;
+  try {
+    const salt = unb64(envelope.salt);
+    const iv = unb64(envelope.iv);
+    const ct = unb64(envelope.ct);
+    const k = await deriveKey(pw, salt, iters);
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, k, ct);
+    return JSON.parse(new TextDecoder().decode(pt));
+  } catch (e) {
+    throw new Error('Mot de passe incorrect ou fichier altéré');
+  }
+}
+
+let pwResolve = null;
+function askPassword(title, infoText, confirmMode) {
+  return new Promise(resolve => {
+    pwResolve = resolve;
+    $('pwTitle').textContent = title;
+    $('pwInfo').textContent = infoText;
+    $('pwInput').value = ''; $('pwInput2').value = ''; $('pwErr').textContent = '';
+    $('pwInput2').hidden = !confirmMode; $('pwInput2').required = confirmMode;
+    $('pwForm').dataset.confirm = confirmMode ? '1' : '0';
+    $('pwDialog').showModal();
+    setTimeout(() => $('pwInput').focus(), 50);
+  });
+}
+$('pwCancel').onclick = () => {
+  $('pwDialog').close();
+  if (pwResolve) { pwResolve(null); pwResolve = null; }
+};
+$('pwForm').onsubmit = e => {
+  e.preventDefault();
+  const v1 = $('pwInput').value, v2 = $('pwInput2').value;
+  const confirmMode = $('pwForm').dataset.confirm === '1';
+  if (v1.length < 8) { $('pwErr').textContent = '8 caractères minimum'; return; }
+  if (confirmMode && v1 !== v2) { $('pwErr').textContent = 'Les mots de passe ne correspondent pas'; return; }
+  $('pwDialog').close();
+  if (pwResolve) { pwResolve(v1); pwResolve = null; }
+};
+$('pwDialog').addEventListener('cancel', () => {
+  if (pwResolve) { pwResolve(null); pwResolve = null; }
 });
-function supervisor(all){
- const rows=db.team.map((a,i)=>{
-  const pool=all.filter(r=>r.owner===i);
-  const numbers=[pool.filter(r=>open(r)&&!r.lead&&dated(r)&&r.due<today()).length,pool.filter(r=>r.stage==='Devis'&&r.mode!=='stop'&&(!dated(r)||closed(r))).length,pool.filter(stuck).length];
-  return '<tr class="'+(filter({owner:i})?'on':'')+'"><td><button data-team="'+i+'">'+esc(a.name)+'</button></td>'+numbers.map(n=>'<td>'+n+'</td>').join('')+'</tr>';
- });
- $('supervisor').innerHTML='<div class="row"><h2>Alertes par commercial</h2><button data-team="">Tous</button></div><table><thead><tr><th>Équipe</th><th>En retard</th><th>Devis sans action</th><th>À débloquer</th></tr></thead><tbody>'+rows.join('')+'</tbody></table><p>Choisissez un commercial pour filtrer les dossiers. Une même affaire peut cumuler plusieurs alertes.</p>';
-}
-const stuck=r=>!r.lead&&r.mode!=='stop'&&!!r.block&&(open(r)||r.stage==='Devis');
 
-function dashboard(){
- supervisor(latest());
- const selected=latest().filter(filter),issues=selected.filter(stuck).sort(order);
- const d=today(),all=latest().filter(filter).filter(open).sort(order);
- const tasks=all.filter(r=>!r.lead&&dated(r));
- const late=tasks.filter(r=>r.due<d),now=tasks.filter(r=>r.due===d),no=selected.filter(r=>r.stage==='Devis'&&r.mode!=='stop'&&(!dated(r)||closed(r))),leads=all.filter(r=>r.lead&&r.due<=d);
- const next=tasks.filter(r=>r.due>d&&r.due<=add(d,db.delay)),future=tasks.filter(r=>r.due>add(d,db.delay));
- const other=all.filter(r=>!r.lead&&!dated(r)&&r.stage!=='Devis');
- const groups=[['Relances en retard',late],['Devis sans prochaine action',no],['Dossiers à débloquer',issues],['Relances du jour',now],['Prospects à visiter',leads],['À venir sous '+db.delay+' j',next],['Suivis à préciser',other]];
- $('dashboard').innerHTML=stats([[late.length,'En retard'],[no.length,'Devis sans action'],[leads.length,'À visiter']])+groups.map(([t,rs])=>rs.length?'<h2 class="section">'+t+' · '+rs.length+'</h2><div class="list">'+rs.map(r=>item(r)).join('')+'</div>':'').join('')+(!groups.some(g=>g[1].length)?'<div class="card">Aucune priorité pour cette sélection.</div>':'')+(future.length?'<details class="card"><summary>Relances ultérieures · '+future.length+'</summary>'+future.map(r=>item(r)).join('')+'</details>':'');
- const journal=db.visits.filter(r=>!r.lead&&r.when<=d&&filter(r)).reverse().sort((a,b)=>b.when.localeCompare(a.when));
- $('historyTitle').textContent='Historique des visites · '+journal.length;
- $('journal').innerHTML=journal.map(r=>item(r,true)).join('')||'<p>Aucune visite enregistrée.</p>';
-}
+$('backupEnc').onclick = async () => {
+  if (!dbReady) { flash('Écriture désactivée suite à migration échouée.'); return; }
+  if (!window.crypto || !crypto.subtle) { flash('Chiffrement indisponible (HTTPS requis).'); return; }
+  try {
+    const pw = await askPassword('Mot de passe de la sauvegarde',
+      'Choisis un mot de passe (8 caractères minimum). 600 000 itérations PBKDF2.', true);
+    if (!pw) return;
+    flash('Chiffrement en cours… (peut prendre quelques secondes)');
+    const env = await encryptBackup(db, pw);
+    const blob = new Blob([JSON.stringify(env)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url; link.download = 'Terrain_' + today() + '.json.enc';
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    flash('Sauvegarde chiffrée créée.');
+  } catch (err) {
+    flash('Chiffrement impossible : ' + String(err.message || err));
+  }
+};
 
-let page='today',editing='',mode='plan';
-function dateText(){
- $('dateLabel').textContent=fmt(today(),true);
+function runSearch() {
+  const q = $('search').value.trim().toLowerCase();
+  const out = $('searchResults');
+  if (q.length < 2) { out.hidden = true; return; }
+  const list = latest();
+  const matches = [];
+  for (const r of list) {
+    const c = info(r.dossier);
+    const hay = [r.title, c.decider, c.address, c.phone, c.sector, r.usage, c.brands]
+      .filter(Boolean).join(' ').toLowerCase();
+    if (hay.includes(q)) matches.push({ r, c });
+  }
+  if (!matches.length) {
+    out.innerHTML = '<div id="searchEmpty">Aucun compte pour « ' + esc(q) + ' »</div>';
+    out.hidden = false;
+    return;
+  }
+  out.innerHTML = matches.slice(0, 15).map(({ r, c }) => {
+    const zone = db.team[r.owner].zone;
+    return '<div class="sr" data-open="' + r.dossier + '"><b>' + esc(r.title) + '</b>'
+      + '<span>' + esc([zone, c.decider, c.sector, c.phone, r.usage].filter(Boolean).join(' · ')) + '</span></div>';
+  }).join('');
+  out.hidden = false;
 }
-function show(p,record=null,edit=false){
- page=p;
- if(p!=='form'||!record||edit)quick=null;
- $('form').classList.toggle('fast',!!quick);$('tools').classList.toggle('compact',!!quick);
- if(p==='tour')tour();
- $('settings').hidden=true;$('gear').setAttribute('aria-expanded','false');
- for(const id of ['tour','today','form','week'])$(id).hidden=id!==p;
- document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));
- dateText();
- if(p==='today')dashboard();
- if(p==='form')initForm(record,edit);
- if(p==='week')weekly();
- window.scrollTo(0,0);
-}
-function setMode(value){
- mode=value;
- document.querySelectorAll('[data-mode]').forEach(b=>{b.classList.toggle('selected',b.dataset.mode===mode);b.setAttribute('aria-pressed',b.dataset.mode===mode)});
- $('plan').hidden=mode!=='plan';$('stop').hidden=mode!=='stop';
- for(const k of ['due','action','reason']){
- const on=k==='reason'?mode==='stop':mode==='plan';$(k).disabled=!on;$(k).required=on;
- }
- $('rule').textContent=mode==='plan'?'Seuls les statuts Opportunité et Devis avec action datée sont qualifiés.':mode==='stop'?'Le dossier sort des priorités. Son motif reste dans l’historique.':'Aucune relance créée. Le dossier reste à préciser et ne sera pas qualifié.';
-}
-function accounts(id=''){
- $('area').value=db.team[+$('owner').value].zone;
- $('account').innerHTML='<option value="">Nouveau compte</option>'+latest().filter(r=>r.owner===+$('owner').value).map(r=>'<option value="'+r.dossier+'">'+esc(label(r))+'</option>').join('');
- $('account').value=id;
- if(!editing)prefill();
-}
-function prefill(){
- const r=latest().find(x=>x.dossier===$('account').value);
- $('newLabel').hidden=!!r;$('title').required=!r;
- for(const k of ['title','usage','series','stage','block'])$(k).value=r?r[k]:k==='stage'?'Prospect':k==='series'?'À préciser':'';
- $('action').value=$('due').value=$('reason').value='';setMode('plan');
-}
-function initForm(r,edit){
- $('entry').reset();editing=edit?r.id:'';
- $('owner').innerHTML=options('name');
- $('owner').value=r?String(r.owner):$('rep').value||$('zone').value||String(db.selected);
- $('when').max=today();$('when').value=edit?r.when:today();
- $('formTitle').textContent=edit?'Corriger une visite':'Noter une visite';
- $('save').textContent=edit?'Enregistrer la correction':'Enregistrer la visite';
- $('owner').disabled=edit;$('account').parentElement.hidden=edit;
- accounts(r?r.dossier:'');
- if(edit){
-  $('newLabel').hidden=false;$('title').required=true;
-  for(const k of ['title','usage','series','stage','block','action','due','reason'])$(k).value=r[k];
-  setMode(r.mode);
-  if(closed(r)&&r.stage==='Devis'){ $('due').value='';$('action').value='';$('rule').textContent='Relance terminée. Fixez une nouvelle étape ou indiquez le motif de fin.'; }
- }
- if(quick){
- $('formTitle').textContent=label(r);
- $('save').textContent='Enregistrer et continuer';
- if(r.lead)$('block').value='';
- 
- }
- $('due').min=$('when').value;
-}
-$('owner').onchange=()=>accounts();$('account').onchange=prefill;
-$('when').onchange=()=>{$('due').min=$('when').value};
-$('entry').onsubmit=e=>{
- e.preventDefault();
- const old=db.visits.find(r=>r.id===editing);
- const data={};
- for(const k of ['title','usage','series','stage','block','action','due','reason','when'])data[k]=$(k).disabled?'':$(k).value.trim();
- if(!data.title||!data.usage||(mode==='plan'&&!data.action)||(mode==='stop'&&!data.reason))return flash('Complétez les champs obligatoires.');
- const owner=+$('owner').value;
- const dossier=old?.dossier||$('account').value||uid();
- if(db.visits.some(v=>v.owner===owner&&v.dossier!==dossier&&v.title.toLowerCase()===data.title.toLowerCase()))return flash('Compte déjà présent. Sélectionnez le dossier existant.');
- 
- const closedAt=old&&old.stage!=='Devis'&&old.action===data.action&&old.due===data.due&&old.when===data.when?old.closed:'';
- const now=new Date().toISOString();
- const r={...data,owner,dossier,id:old?.id||uid(),mode,lead:false,closed:closedAt,updated:now};
- if(old){
- for(const v of db.visits)if(v.dossier===dossier&&v.title!==data.title){v.title=data.title;v.updated=now}
- Object.assign(old,r)
- }else db.visits.push(r);
- prepare();
- if(!old&&r.when===today()){
- const s=db.routes[owner+'|'+today()]?.find(v=>v.id===dossier);
- if(s)s.done=true;
- }
- persist();$('rep').value=$('zone').value='';
- const live=latest().some(v=>v.id===r.id);
- show(quick?'tour':'today');flash(!live?'Historique corrigé · une visite plus récente reste active.':closedAt?'Correction enregistrée · relance déjà clôturée.':dated(r)?'Relance fixée au '+fmt(r.due,true):'Visite enregistrée sans relance.');
+$('search').oninput = runSearch;
+$('searchResults').onclick = e => {
+  const d = e.target.closest('[data-open]');
+  if (!d) return;
+  $('search').value = '';
+  $('searchResults').hidden = true;
+  editContact(d.dataset.open);
 };
-function decision(r){
- const block=r.block||'Devis sans prochaine action';
- const what=/leas|financ/i.test(block)?'Choisir la solution de financement':/carross|montage/i.test(block)?'Valider le délai du carrossier':/prix|remise/i.test(block)?'Arbitrer la remise ou maintenir le prix':!dated(r)?'Fixer la prochaine relance':'Décider comment lever le frein';
- return what+' — '+label(r)+' · '+block+' · '+db.team[r.owner].name+' · '+(r.due&&!closed(r)?fmt(r.due,true)+(r.due<today()?' (en retard)':''):'échéance proposée le '+fmt(today(),true));
-}
-function weekly(){
- const end=today(),start=add(end,-6);
- const active=latest().filter(r=>!r.lead);
- const visits=db.visits.filter(r=>r.when>=start&&r.when<=end&&useful(r));
- const count=(fn,rs=active)=>rs.filter(fn).length;
- const rows=db.team.map((a,i)=>[a.name,count(r=>r.owner===i,visits),count(r=>r.owner===i&&qualified(r)),count(r=>r.owner===i&&blocked(r))]);
- const decisions=active.filter(r=>r.mode!=='stop'&&r.stage!=='Commande signée'&&((open(r)&&r.block)||(r.stage==='Devis'&&(!dated(r)||closed(r))))).sort(order).slice(0,3).map(decision);
- const period='Équipe entière · du '+fmt(start,true)+' au '+fmt(end,true);
- $('period').textContent=period;
- const deals=count(r=>r.stage==='Devis'&&r.mode!=='stop'),signed=count(r=>r.stage==='Commande signée');
- const info=deals+' devis '+(deals===1?'ouvert':'ouverts')+' · '+signed+(signed===1?' commande signée':' commandes signées')+' · CA réalisé non renseigné';
- const dossiers=active.filter(qualified).sort(order).map(r=>label(r)+' · '+db.team[r.owner].name+' · '+r.action+' · '+fmt(r.due,true));
- const otherTasks=active.filter(r=>open(r)&&dated(r)&&!qualified(r)).sort(order).map(r=>label(r)+' · '+r.stage+' · '+db.team[r.owner].name+' · '+r.action+' · '+fmt(r.due,true));
- const blockedList=active.filter(blocked).map(r=>label(r)+' · '+db.team[r.owner].name+' · '+r.block);
- const lines=rs=>rs.length?rs.map(t=>'• '+t).join('\n'):'Aucun';
- const choices=decisions.map((t,i)=>(i+1)+'. '+t);
- $('memo').value=['ISUZU TERRAIN — POINT DU LUNDI',period,'','Visites utiles sur 7 jours · dossiers actifs à la date du point',...rows.map(([a,v,q,b])=>a+' — visites utiles '+v+' · opportunités datées '+q+' · devis bloqués '+b),'',info,'','Opportunités avec prochaine action ('+dossiers.length+')',lines(dossiers),'','Autres relances datées hors opportunités',lines(otherTasks),'','Devis bloqués ('+blockedList.length+')',lines(blockedList),'','Décisions prioritaires ('+decisions.length+'/3)',choices.join('\n')||'Aucune décision en attente.'].join('\n');
- $('summary').innerHTML=stats([[visits.length,'Visites utiles'],[dossiers.length,'Opportunités datées'],[blockedList.length,'Devis bloqués']])+
- '<div class="card"><h2>Activité par commercial</h2><table><thead><tr><th>Équipe</th><th>Visites<br>utiles</th><th>Opp.<br>datées</th><th>Devis<br>bloqués</th></tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table><p class="spaced">'+info+'</p></div><div class="card"><h2>Décisions prioritaires · '+decisions.length+'/3</h2><div>'+ (choices.map(t=>'<div class="decision">'+esc(t)+'</div>').join('')||'<p>Aucun arbitrage en attente.</p>')+'</div></div>';
- $('copyInfo').textContent='';
-}
-$('copy').onclick=async()=>{
- try{await navigator.clipboard.writeText($('memo').value);flash('Résumé copié.')}
- catch{$('memo').focus();$('memo').select();$('memo').setSelectionRange(0,$('memo').value.length);$('copyInfo').textContent='Texte sélectionné. Choisissez Copier dans le menu de sélection.'}
-};
-document.addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return;
- const a=b.dataset;
- if(a.page)show(quick&&b.textContent==='Annuler'?'tour':a.page);
- if(a.mode)setMode(a.mode);
- if(a.days!==undefined)$('due').value=add(today(),+a.days);
- if(a.do){
- const r=db.visits.find(x=>x.id===a.id);if(!r)return;
- if(a.do==='close'){
- r.closed=today();r.updated=new Date().toISOString();persist();dashboard();flash('Relance clôturée · visite conservée.');
- }else show('form',r,a.do==='edit');
- }
+document.addEventListener('click', e => {
+  if (!$('searchBar').contains(e.target)) $('searchResults').hidden = true;
 });
-for(const id of ['rep','zone'])$(id).onchange=()=>{if($(id).value!=='')$(id==='rep'?'zone':'rep').value='';dashboard()};
-$('gear').onclick=()=>{
- $('settings').hidden=!$('settings').hidden;
- $('gear').setAttribute('aria-expanded',String(!$('settings').hidden));
- $('sim').value=fmt(today(),true);$('delay').value=db.delay;
- $('team').innerHTML=db.team.map((a,i)=>'<label>Commercial '+(i+1)+'<input required maxlength="32" id="n'+i+'" value="'+esc(a.name)+'"></label><label>Zone attribuée '+(i+1)+'<input required maxlength="32" id="z'+i+'" value="'+esc(a.zone)+'"></label>').join('');
+
+let lastNominatimCall = 0;
+const NOMINATIM_MIN_MS = 1100;
+
+async function searchCompany(q) {
+  const query = (q || '').trim();
+  if (query.length < 3) {
+    $('geocodeResults').innerHTML = '<p>Tapez au moins 3 caractères.</p>';
+    return;
+  }
+  const now = Date.now();
+  const wait = Math.max(0, NOMINATIM_MIN_MS - (now - lastNominatimCall));
+  if (wait > 0) {
+    $('geocodeResults').innerHTML = '<p>Patientez ' + Math.ceil(wait / 1000) + ' s…</p>';
+    setTimeout(() => searchCompany(query), wait);
+    return;
+  }
+  lastNominatimCall = Date.now();
+  $('geocodeResults').innerHTML = '<p>Recherche en cours…</p>';
+  try {
+    const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=5'
+      + '&countrycodes=ma&q=' + encodeURIComponent(query + ', Casablanca, Maroc');
+    const resp = await fetch(url, {
+      headers: { 'Accept': 'application/json', 'User-Agent': 'IsuzuTerrain/1.0 (local offline CRM)' }
+    });
+    if (!resp.ok) throw new Error('Nominatim HTTP ' + resp.status);
+    const results = await resp.json();
+    if (!results.length) {
+      // CORRECTIF #7 : fallback Google Maps si aucun résultat
+      const gmapsUrl = 'https://www.google.com/maps/search/'
+        + encodeURIComponent(query + ', Casablanca, Maroc');
+      $('geocodeResults').innerHTML =
+        '<p>Aucun résultat Nominatim pour « ' + esc(query) + ' ».</p>'
+        + '<p><button type="button" data-gmaps="' + esc(gmapsUrl) + '" data-gmaps-label="' + esc(query)
+        + '" style="padding:8px 12px;border-radius:8px;border:0;background:#14273d;color:#fff;font-weight:600;font-size:13px">'
+        + 'Rechercher directement dans Google Maps ↗</button></p>';
+      return;
+    }
+    // CORRECTIF #7 : conserver l'adresse complète
+    $('geocodeResults').innerHTML = results.map(r => {
+      const name = r.display_name.split(',')[0];
+      const safeName = esc(name);
+      const safeAddr = esc(r.display_name);
+      return '<div><div style="min-width:0;flex:1">'
+        + '<b style="font-size:13px;display:block">' + safeName + '</b>'
+        + '<p style="font-size:11px;margin:2px 0;overflow:hidden;text-overflow:ellipsis;'
+        + 'white-space:nowrap;color:var(--mut)">' + safeAddr + '</p>'
+        + '</div>'
+        + '<button data-geo="' + r.lat + ',' + r.lon + '" data-name="' + safeName + '" data-addr="' + safeAddr + '" '
+        + 'style="padding:6px 10px;border-radius:8px;border:0;background:#c7283d;'
+        + 'color:#fff;font-weight:600;font-size:12px;flex:none">Ajouter</button></div>';
+    }).join('');
+  } catch (err) {
+    $('geocodeResults').innerHTML = '<p style="color:#ab193a">Recherche impossible : '
+      + esc(String(err.message || err)) + '</p>';
+  }
+}
+
+$('geocodeBtn').onclick = () => searchCompany($('geocodeQuery').value);
+$('geocodeQuery').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); searchCompany($('geocodeQuery').value); }
+});
+$('geocodeResults').onclick = e => {
+  // CORRECTIF #7 : fallback Google Maps
+  const g = e.target.closest('[data-gmaps]');
+  if (g) {
+    if (confirm('Ouvrir Google Maps pour rechercher « ' + g.dataset.gmapsLabel + ' » ?\n\nLa requête sera transmise à Google.')) {
+      window.open(g.dataset.gmaps, '_blank');
+    }
+    return;
+  }
+  const b = e.target.closest('[data-geo]');
+  if (!b) return;
+  const [lat, lon] = b.dataset.geo.split(',');
+  if (!confirm('Ajouter ce lieu à votre portefeuille ?\n\nLe nom, l\'adresse complète et les coordonnées seront enregistrés localement sur cet appareil.')) return;
+  editContact();
+  $('company').value = b.dataset.name;
+  // CORRECTIF #7 : conserver l'adresse complète
+  if (b.dataset.addr) $('addr').value = b.dataset.addr;
+  $('gps').value = lat + ',' + lon;
+  $('geocodeQuery').value = '';
+  $('geocodeResults').innerHTML = '';
 };
 
-$('cancelSettings').onclick=()=>$('gear').click();
-$('settings').onsubmit=e=>{
- e.preventDefault();
- const team=db.team.map((_,i)=>({name:$('n'+i).value.trim(),zone:$('z'+i).value.trim()}));
- if(team.some(a=>!a.name||!a.zone)||['name','zone'].some(k=>new Set(team.map(a=>a[k].toLowerCase())).size<4))return flash('Utilisez quatre noms et quatre zones distincts.');
- if(page==='form'&&!confirm('Appliquer ces réglages et quitter la visite non enregistrée ?'))return;
- db.team=team;db.delay=+$('delay').value;persist();filters();show(page==='form'?'today':page);flash('Réglages appliqués.');
-};
-$('setup').onclick=()=>{$('gear').click();window.scrollTo(0,0)};
-$('restoreBtn').onclick=()=>$('restore').click();
-$('csv').onclick=()=>{
- const latestIds=new Set(latest().map(v=>v.id));
- const data=[['Source','Arrêté au','ID visite','ID dossier','ID commercial','Commercial','Zone','Revue','Compte','Usage','Gamme','État','Frein principal','Prochaine action','Échéance','Suite','Motif','Clôturée le','Dernière visite','Visite utile','Qualifié actif','Devis bloqué actif','Alerte','Modifié UTC']];
- for(const v of db.visits.filter(v=>!v.lead&&v.when<=today())){
- const a=db.team[v.owner],live=latestIds.has(v.id);
- data.push(['Terrain',today(),v.id,v.dossier,v.owner+1,a.name,a.zone,v.when,label(v),v.usage,v.series,v.stage,v.block,v.action,v.due,{stop:'Pas de suite',wait:'À définir',plan:'Relance'}[v.mode],v.reason,closed(v)?v.closed:'',+live,+useful(v),+(live&&qualified(v)),+(live&&blocked(v)),!live||!open(v)?'':!v.due?'À définir':v.due<today()?'En retard':v.due===today()?'Aujourd’hui':'À venir',v.updated]);
- }
- const cell=t=>'"'+String(t).replace(/^([\s]*[=+@-])/,"'$1").replace(/"/g,'""')+'"';
- const blob=new Blob(['\uFEFF'+data.map(r=>r.map(cell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});
- const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='Isuzu_Terrain_'+today()+'.csv';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
-};
-let last=today();
-function rollover(){
- if(last!==today()&&page!=='form'&&$('settings').hidden){last=today();dateText();dashboard();weekly();tour()}
+let kind = 'all', quick = null;
+
+function route() {
+  if (!db.routes || typeof db.routes !== 'object') db.routes = {};
+  const k = db.selected + '|' + today();
+  if (!Array.isArray(db.routes[k])) db.routes[k] = [];
+  return db.routes[k];
 }
-window.addEventListener('focus',rollover);setInterval(rollover,60000);
-prepare();persist();filters();show('tour');
+
+const matches = (r, k) =>
+  k === 'all'
+  || (k === 'visit' && open(r) && (r.lead || r.stage === 'Prospect' || /visit/i.test(r.action)))
+  || (k === 'follow' && open(r) && !r.lead && dated(r))
+  || (k === 'quote' && r.stage === 'Devis' && r.mode !== 'stop');
+
+const type = r => matches(r, 'quote') ? 'quote' : matches(r, 'visit') ? 'visit' : 'follow';
+const typeTitle = r => info(r.dossier).category === 'Client'
+  ? 'Client'
+  : r.stage === 'Commande signée'
+    ? 'Client'
+    : r.stage === 'Prospect'
+      ? 'Prospect'
+      : r.stage;
+const cssTitle = r => typeTitle(r) + ' · ' + r.usage;
+
+function accounts(id = '') {
+  $('area').value = db.team[+$('owner').value].zone;
+  $('account').innerHTML = '<option value="">Nouveau compte</option>'
+    + latest()
+      .filter(r => r.owner === +$('owner').value)
+      .map(r => '<option value="' + r.dossier + '">' + esc(label(r)) + '</option>')
+      .join('');
+  $('account').value = id;
+  if (!editing) prefill();
+}
+
+function prefill() {
+  const r = latest().find(x => x.dossier === $('account').value);
+  $('newLabel').hidden = !!r;
+  $('title').required = !r;
+  for (const k of ['title', 'usage', 'series', 'stage', 'block']) {
+    $(k).value = r ? r[k] : k === 'stage' ? 'Prospect' : k === 'series' ? 'À préciser' : '';
+  }
+  $('action').value = $('due').value = $('reason').value = '';
+  setMode('plan');
+}
+
+function initForm(r, edit) {
+  $('entry').reset();
+  editing = edit ? r.id : '';
+  $('owner').innerHTML = options('name');
+  $('owner').value = r ? String(r.owner) : $('rep').value || $('zone').value || String(db.selected);
+  $('when').max = today();
+  $('when').value = edit ? r.when : today();
+  $('formTitle').textContent = edit ? 'Corriger une visite' : 'Noter une visite';
+  $('save').textContent = edit ? 'Enregistrer la correction' : 'Enregistrer la visite';
+  $('owner').disabled = edit;
+  $('account').parentElement.hidden = edit;
+  accounts(r ? r.dossier : '');
+  if (edit) {
+    $('newLabel').hidden = false;
+    $('title').required = true;
+    for (const k of ['title', 'usage', 'series', 'stage', 'block', 'action', 'due', 'reason']) {
+      $(k).value = r[k];
+    }
+    setMode(r.mode);
+    if (closed(r) && r.stage === 'Devis') {
+      $('due').value = ''; $('action').value = '';
+      $('rule').textContent = 'Relance terminée. Fixez une nouvelle étape ou indiquez le motif de fin.';
+    }
+  }
+  if (quick) {
+    $('formTitle').textContent = label(r);
+    $('save').textContent = 'Enregistrer et continuer';
+    if (r.lead) $('block').value = '';
+  }
+  $('due').min = $('when').value;
+}
+
+$('owner').onchange = () => accounts();
+$('account').onchange = prefill;
+$('when').onchange = () => { $('due').min = $('when').value; };
+
+$('entry').onsubmit = e => {
+  e.preventDefault();
+  const old = db.visits.find(r => r.id === editing);
+  const data = {};
+  for (const k of ['title', 'usage', 'series', 'stage', 'block', 'action', 'due', 'reason', 'when']) {
+    data[k] = $(k).disabled ? '' : $(k).value.trim();
+  }
+  if (!data.title || !data.usage || (mode === 'plan' && !data.action) || (mode === 'stop' && !data.reason)) {
+    return flash('Complétez les champs obligatoires.');
+  }
+  const owner = +$('owner').value;
+  const dossier = old?.dossier || $('account').value || uid();
+  if (db.visits.some(v =>
+    v.owner === owner && v.dossier !== dossier &&
+    v.title.toLowerCase() === data.title.toLowerCase()
+  )) return flash('Compte déjà présent. Sélectionnez le dossier existant.');
+  const closedAt = old && old.stage !== 'Devis' &&
+    old.action === data.action && old.due === data.due && old.when === data.when
+    ? old.closed : '';
+  const now = new Date().toISOString();
+  const r = {
+    ...data, owner, dossier, id: old?.id || uid(),
+    mode, lead: false, closed: closedAt, updated: now, oppId: old?.oppId
+  };
+  if (old) {
+    for (const v of db.visits) {
+      if (v.dossier === dossier && v.title !== data.title) {
+        v.title = data.title; v.updated = now;
+      }
+    }
+    Object.assign(old, r);
+  } else {
+    if (!r.oppId && db.opportunities) {
+      const oppsForDossier = db.opportunities.filter(o => o.dossier === dossier);
+      const active = oppsForDossier.find(o => !o.closed && o.mode !== 'stop');
+      if (active) {
+        r.oppId = active.id;
+        Object.assign(active, {
+          title: data.title, usage: data.usage, series: data.series,
+          stage: data.stage, block: data.block, action: data.action,
+          due: data.due, mode: data.mode, reason: data.reason, updated: now
+        });
+      } else {
+        const oppId = uid();
+        db.opportunities.push({
+          id: oppId, dossier, owner, title: data.title, usage: data.usage,
+          series: data.series, stage: data.stage,
+          amount: 0, vehicleCount: 0, probability: 0, expectedClose: '',
+          competitors: '', block: data.block, action: data.action,
+          due: data.due, mode: data.mode, reason: data.reason,
+          closed: closedAt, lead: false, createdAt: now, updated: now
+        });
+        r.oppId = oppId;
+      }
+    }
+    db.visits.push(r);
+  }
+  prepare();
+  if (!old && r.when === today()) {
+    const s = route().find(v => v.id === dossier);
+    if (s) s.done = true;
+  }
+  persist();
+  $('rep').value = $('zone').value = '';
+  const live = latest().some(v => v.id === r.id);
+  show(quick ? 'tour' : 'today');
+  flash(!live
+    ? 'Historique corrigé · une visite plus récente reste active.'
+    : closedAt
+      ? 'Correction enregistrée · relance déjà clôturée.'
+      : dated(r)
+        ? 'Relance fixée au ' + fmt(r.due, true)
+        : 'Visite enregistrée sans relance.');
+};
+
+function decision(r) {
+  const block = r.block || 'Devis sans prochaine action';
+  const what = /leas|financ/i.test(block) ? 'Choisir la solution de financement'
+    : /carross|montage/i.test(block) ? 'Valider le délai du carrossier'
+    : /prix|remise/i.test(block) ? 'Arbitrer la remise ou maintenir le prix'
+    : !dated(r) ? 'Fixer la prochaine relance'
+    : 'Décider comment lever le frein';
+  return what + ' — ' + label(r) + ' · ' + block + ' · ' + db.team[r.owner].name + ' · '
+    + (r.due && !closed(r)
+      ? fmt(r.due, true) + (r.due < today() ? ' (en retard)' : '')
+      : 'échéance proposée le ' + fmt(today(), true));
+}
+
+function weekly() {
+  const end = today(), start = add(end, -6);
+  const active = latest().filter(r => !r.lead);
+  const visits = db.visits.filter(r => r.when >= start && r.when <= end && useful(r));
+  const count = (fn, rs = active) => rs.filter(fn).length;
+  const rows = db.team.map((a, i) => [
+    a.name,
+    count(r => r.owner === i, visits),
+    count(r => r.owner === i && qualified(r)),
+    count(r => r.owner === i && blocked(r))
+  ]);
+  const decisions = active
+    .filter(r => r.mode !== 'stop' && r.stage !== 'Commande signée' &&
+      ((open(r) && r.block) || (r.stage === 'Devis' && (!dated(r) || closed(r)))))
+    .sort(order).slice(0, 3).map(decision);
+  const period = 'Équipe entière · du ' + fmt(start, true) + ' au ' + fmt(end, true);
+  $('period').textContent = period;
+  const deals = count(r => r.stage === 'Devis' && r.mode !== 'stop');
+  const signed = count(r => r.stage === 'Commande signée');
+  const infoTxt = deals + ' devis ' + (deals === 1 ? 'ouvert' : 'ouverts')
+    + ' · ' + signed + (signed === 1 ? ' commande signée' : ' commandes signées')
+    + ' · CA réalisé non renseigné';
+  const dossiers = active.filter(qualified).sort(order)
+    .map(r => label(r) + ' · ' + db.team[r.owner].name + ' · ' + r.action + ' · ' + fmt(r.due, true));
+  const otherTasks = active.filter(r => open(r) && dated(r) && !qualified(r)).sort(order)
+    .map(r => label(r) + ' · ' + r.stage + ' · ' + db.team[r.owner].name + ' · ' + r.action + ' · ' + fmt(r.due, true));
+  const blockedList = active.filter(blocked)
+    .map(r => label(r) + ' · ' + db.team[r.owner].name + ' · ' + r.block);
+  const lines = rs => rs.length ? rs.map(t => '• ' + t).join('\n') : 'Aucun';
+  const choices = decisions.map((t, i) => (i + 1) + '. ' + t);
+  $('memo').value = [
+    'ISUZU TERRAIN — POINT DU LUNDI', period, '',
+    'Visites utiles sur 7 jours · dossiers actifs à la date du point',
+    ...rows.map(([a, v, q, b]) =>
+      a + ' — visites utiles ' + v + ' · opportunités datées ' + q + ' · devis bloqués ' + b),
+    '', infoTxt, '',
+    'Opportunités avec prochaine action (' + dossiers.length + ')',
+    lines(dossiers), '',
+    'Autres relances datées hors opportunités', lines(otherTasks), '',
+    'Devis bloqués (' + blockedList.length + ')', lines(blockedList), '',
+    'Décisions prioritaires (' + decisions.length + '/3)',
+    choices.join('\n') || 'Aucune décision en attente.'
+  ].join('\n');
+  $('summary').innerHTML =
+    stats([[visits.length, 'Visites utiles'], [dossiers.length, 'Opportunités datées'], [blockedList.length, 'Devis bloqués']]) +
+    '<div class="card"><h2>Activité par commercial</h2>'
+    + '<table><thead><tr><th>Équipe</th><th>Visites<br>utiles</th><th>Opp.<br>datées</th><th>Devis<br>bloqués</th></tr></thead><tbody>'
+    + rows.map(row => '<tr>' + row.map(v => '<td>' + esc(v) + '</td>').join('') + '</tr>').join('')
+    + '</tbody></table><p class="spaced">' + infoTxt + '</p></div>'
+    + '<div class="card"><h2>Décisions prioritaires · ' + decisions.length + '/3</h2><div>'
+    + (choices.map(t => '<div class="decision">' + esc(t) + '</div>').join('') || '<p>Aucun arbitrage en attente.</p>')
+    + '</div></div>';
+  $('copyInfo').textContent = '';
+}
+
+$('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('memo').value);
+    flash('Résumé copié.');
+  } catch {
+    $('memo').focus(); $('memo').select();
+    $('memo').setSelectionRange(0, $('memo').value.length);
+    $('copyInfo').textContent = 'Texte sélectionné. Choisissez Copier dans le menu.';
+  }
+};
+
+let page = 'today', editing = '', mode = 'plan';
+
+function dateText() { $('dateLabel').textContent = fmt(today(), true); }
+
+function show(p, record = null, edit = false) {
+  page = p;
+  if (p !== 'form' || !record || edit) quick = null;
+  $('form').classList.toggle('fast', !!quick);
+  $('tools').classList.toggle('compact', !!quick);
+  if (p === 'tour') tour();
+  $('settings').hidden = true;
+  $('gear').setAttribute('aria-expanded', 'false');
+  for (const id of ['tour', 'today', 'form', 'week']) $(id).hidden = id !== p;
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.page === p));
+  dateText();
+  if (p === 'today') dashboard();
+  if (p === 'form') initForm(record, edit);
+  if (p === 'week') weekly();
+  window.scrollTo(0, 0);
+}
+
+function setMode(value) {
+  mode = value;
+  document.querySelectorAll('[data-mode]').forEach(b => {
+    b.classList.toggle('selected', b.dataset.mode === mode);
+    b.setAttribute('aria-pressed', b.dataset.mode === mode);
+  });
+  $('plan').hidden = mode !== 'plan';
+  $('stop').hidden = mode !== 'stop';
+  for (const k of ['due', 'action', 'reason']) {
+    const on = k === 'reason' ? mode === 'stop' : mode === 'plan';
+    $(k).disabled = !on; $(k).required = on;
+  }
+  $('rule').textContent = mode === 'plan'
+    ? 'Seuls les statuts Opportunité et Devis avec action datée sont qualifiés.'
+    : mode === 'stop'
+      ? 'Le dossier sort des priorités. Son motif reste dans l\'historique.'
+      : 'Aucune relance créée. Le dossier reste à préciser et ne sera pas qualifié.';
+}
+
+// CORRECTIF #3 : refreshMap respecte tous les filtres
+function matchesMapFilters(r) {
+  const sector = $('filterSector')?.value || '';
+  const potential = $('filterPotential')?.value || '';
+  const c = info(r.dossier);
+  return (!sector || (c.sector || '') === sector) && (!potential || +(c.potential || 0) >= +potential);
+}
+function refreshMap() {
+  if (!window.isuzuMapReady || !window.isuzuMapReady()) return;
+  const list = latest().filter(r => r.owner === db.selected && matches(r, kind) && matchesMapFilters(r));
+  const items = [];
+  for (const r of list) {
+    const c = info(r.dossier);
+    if (!c.gps) continue;
+    const [lat, lon] = c.gps.split(',').map(Number);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat)>90 || Math.abs(lon)>180) continue;
+    let color = '#2b5992';
+    if (r.stage === 'Devis') color = '#b5520d';
+    if (r.stage === 'Commande signée') color = '#006959';
+    if (r.lead) color = '#007969';
+    if (r.mode === 'stop') color = '#627782';
+    items.push({
+      lat, lon, color,
+      title: r.title,
+      sub: [c.sector, r.usage, r.stage].filter(Boolean).join(' · '),
+      dossierId: r.dossier
+    });
+  }
+  window.refreshIsuzuMarkers(items, id => editContact(id));
+}
+
+function tour() {
+  const a = db.team[db.selected];
+  const list = latest().filter(r => r.owner === db.selected);
+  const stops = route();
+  const display = list.filter(r => matches(r, kind) && matchesMapFilters(r));
+  const find = id => list.find(v => v.dossier === id);
+  const next = stops.find(v => !v.done && find(v.id));
+  $('territory').innerHTML = options('zone');
+  $('territory').value = db.selected;
+  $('seller').textContent = a.name + ' · Casablanca';
+  document.querySelectorAll('[data-kind]').forEach(b => b.setAttribute('aria-pressed', b.dataset.kind === kind));
+  if (!window.isuzuMapReady || !window.isuzuMapReady()) {
+    if (typeof window.initIsuzuMap === 'function') {
+      window.initIsuzuMap('map', {
+        onReady: () => { refreshMap(); },
+        onError: () => { $('mapCount').textContent = 'Carte indisponible'; }
+      });
+    } else {
+      $('mapCount').textContent = 'Chargeur carte non chargé';
+    }
+  } else {
+    refreshMap();
+  }
+  $('places').innerHTML = '';
+  for (const r of display) {
+    const id = r.dossier;
+    const idx = stops.findIndex(v => v.id === id), done = stops[idx]?.done;
+    const cls = done ? 'finished' : idx >= 0 ? 'chosen' : type(r);
+    const mark = done ? '✓' : idx >= 0 ? idx + 1
+      : String.fromCharCode(65 + list.indexOf(r) % 26) + (list.indexOf(r) >= 26 ? Math.floor(list.indexOf(r) / 26) : '');
+    const msg = done ? 'Visité' : idx >= 0 ? 'Retirer' : 'Ajouter';
+    const attr = ' data-toggle="' + id + '" ' + (done ? 'disabled' : '') + ' aria-label="' + msg + ' ' + esc(r.title) + '"';
+    const reason = r.mode === 'stop' ? r.reason
+      : closed(r) ? 'Dernière relance clôturée'
+      : r.lead ? r.block
+      : [r.action || 'Sans prochaine action', r.due ? fmt(r.due) : '', r.block].filter(Boolean).join(' · ');
+    $('places').insertAdjacentHTML('beforeend',
+      '<div class="place"><span class="bubble ' + cls + '">' + mark + '</span>'
+      + '<div class="body"><h3>' + esc(r.title) + '</h3>'
+      + '<p>' + esc(cssTitle(r)) + '</p>'
+      + '<p>' + esc(reason) + '</p>'
+      + '<p>' + esc(info(id).address || '') + '</p>'
+      + '<button class="clear" data-contact="' + id + '">Fiche</button>'
+      + (info(id).phone ? '<a href="tel:' + String(info(id).phone).replace(/[^+0-9]/g, '') + '">Appeler</a>' : '')
+      + '</div><button ' + attr + ' class="' + (idx >= 0 ? 'soft' : '') + '">' + msg + '</button></div>');
+  }
+  if (!display.length) $('places').innerHTML = '<p style="padding:14px">Aucun compte pour ce filtre.</p>';
+  $('mapCount').textContent = display.length + (display.length === 1 ? ' compte' : ' comptes');
+  $('clearRoute').hidden = !stops.length;
+  $('routeTitle').textContent = 'Mes arrêts · ' + stops.filter(s => s.done).length + '/' + stops.length;
+  if (next) {
+    const r = find(next.id);
+    const c = info(next.id);
+    const destRaw = c.gps || c.address || '';
+    // CORRECTIF #4 : échapper destRaw dans les attributs HTML
+    const destAttr = esc(destRaw);
+    const labelAttr = esc(label(r));
+    $('advance').innerHTML =
+      '<div class="kicker">PROCHAIN ARRÊT · ' + (stops.indexOf(next) + 1) + '</div>'
+      + '<h3>' + esc(label(r)) + '</h3>'
+      + '<p>' + esc(cssTitle(r)) + '</p>'
+      + (c.address || c.gps ? '<p>' + esc(c.address || c.gps) + '</p>' : '')
+      + (destRaw
+        ? '<div class="grid">'
+          + '<a href="#" data-nav-apple="' + destAttr + '" data-nav-label="' + labelAttr + '">Plans ↗</a>'
+          + '<a href="#" data-nav-google="' + destAttr + '" data-nav-label="' + labelAttr + '">Google Maps ↗</a>'
+          + '</div>'
+        : '<button class="full" data-contact="' + r.dossier + '">Ajouter une adresse pour le guidage</button>')
+      + '<button class="primary" id="noteStop">Noter cette visite</button>';
+    $('noteStop').onclick = () => { quick = next.id; show('form', r); };
+  } else if (stops.length) {
+    $('advance').innerHTML =
+      '<h3>Tournée terminée</h3>'
+      + '<p>Les visites figurent dans le suivi d\'équipe.</p>'
+      + '<button data-page="week">Voir le point du lundi</button>';
+  } else if (!list.length) {
+    $('advance').innerHTML =
+      '<h3>Préparez votre première tournée</h3>'
+      + '<p>Vérifiez votre zone, puis ajoutez un prospect ou un client.</p>';
+  } else {
+    $('advance').innerHTML =
+      '<h3>Choisissez vos arrêts</h3>'
+      + '<p>Touchez un compte dans la liste ou utilisez la recherche.</p>';
+  }
+  $('stopsList').innerHTML = stops.map((s, i) =>
+    '<div class="stop"><b class="bubble ' + (s.done ? 'finished' : 'chosen') + '">' + (s.done ? '✓' : i + 1) + '</b>'
+    + '<div class="body"><h3>' + esc(find(s.id)?.title) + '</h3>'
+    + '<p>' + (s.done ? 'Visite enregistrée' : esc(find(s.id)?.usage)) + '</p></div>'
+    + (s.done ? '' : [-1, 1, 0].map((dir, j) =>
+      '<button aria-label="' + ['Monter', 'Descendre', 'Retirer'][j] + ' arrêt ' + (i + 1) + '" '
+      + 'data-move="' + i + '" data-dir="' + dir + '" '
+      + (dir && (!stops[i + dir] || stops[i + dir].done) ? 'disabled' : '') + '>'
+      + ['↑', '↓', '×'][j] + '</button>').join(''))
+    + '</div>'
+  ).join('');
+}
+
+$('territory').onchange = () => {
+  db.selected = +$('territory').value;
+  kind = 'all';
+  persist();
+  tour();
+};
+
+$('clearRoute').onclick = () => {
+  if (confirm('Effacer la liste d\'arrêts de cette zone pour aujourd\'hui ? Les visites restent.')) {
+    route().length = 0;
+    persist();
+    tour();
+  }
+};
+
+$('street').onclick = () => {
+  if (!confirm('Autoriser l\'application à accéder à votre position ?\n\nLa position reste sur cet appareil.')) return;
+  if (!window.isuzuMapReady || !window.isuzuMapReady()) {
+    flash('Carte non initialisée. Rechargez la page.');
+    return;
+  }
+  window.locateIsuzuUser((err, lat, lon) => {
+    if (err) flash(err);
+    else flash('Position mise à jour.');
+  });
+};
+
+// CORRECTIF #1 : OSRM waypoint_index tri direct + source/destination/roundtrip
+$('optimizeRoute').onclick = async () => {
+  const stops = route();
+  const doneStops = stops.filter(s => s.done);
+  const todoStops = stops.filter(s => !s.done);
+  if (todoStops.length < 2) {
+    flash('Ajoutez au moins 2 arrêts à optimiser (non visités).');
+    return;
+  }
+  const coords = [];
+  for (const s of todoStops) {
+    const c = info(s.id);
+    if (!c.gps) {
+      flash('Arrêt sans GPS : ' + (latest().find(r => r.dossier === s.id)?.title || s.id));
+      return;
+    }
+    const [lat, lon] = c.gps.split(',').map(Number);
+    if (isNaN(lat) || isNaN(lon)) { flash('GPS invalide pour un arrêt.'); return; }
+    coords.push(lon + ',' + lat);
+  }
+  // CORRECTIF #8 : message de confidentialité précis
+  if (!confirm(
+    'Optimiser l\'ordre des arrêts restants ?\n\n'
+    + 'Confidentialité : les coordonnées GPS de ces ' + todoStops.length + ' arrêts\n'
+    + 'seront transmises à OSRM (router.project-osrm.org), service public gratuit.\n'
+    + 'Une coordonnée GPS peut révéler l\'emplacement d\'un client ou d\'un prospect :\n'
+    + 'considérez cette séquence comme une donnée commerciale confidentielle.\n'
+    + 'Aucune autre donnée (nom, téléphone, adresse textuelle, notes) n\'est envoyée.'
+  )) return;
+  try {
+    flash('Optimisation en cours…');
+    const url = 'https://router.project-osrm.org/trip/v1/driving/'
+      + coords.join(';') + '?source=any&destination=any&roundtrip=false';
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error('OSRM indisponible');
+    const data = await resp.json();
+    if (data.code !== 'Ok') throw new Error('OSRM : ' + data.code);
+    // CORRECTIF #1 : waypoint_index = position finale, tri direct
+    const reorderedTodo = todoStops
+      .map((s, i) => ({ s, pos: data.waypoints[i].waypoint_index }))
+      .sort((a, b) => a.pos - b.pos)
+      .map(x => x.s);
+    stops.length = 0;
+    stops.push(...doneStops, ...reorderedTodo);
+    persist();
+    tour();
+    flash('Itinéraire optimisé · ' + todoStops.length + ' arrêts réordonnés.');
+  } catch (err) {
+    flash('Optimisation impossible : ' + String(err.message || err));
+  }
+};
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button, a');
+  if (!b) return;
+  const a = b.dataset;
+
+  if (a.navApple) {
+    e.preventDefault();
+    if (confirm('Ouvrir la navigation vers « ' + a.navLabel + ' » dans Plans ?\n\nLa destination sera transmise à Apple.')) {
+      window.open('https://maps.apple.com/?daddr=' + encodeURIComponent(a.navApple) + '&dirflg=d', '_blank');
+    }
+    return;
+  }
+  if (a.navGoogle) {
+    e.preventDefault();
+    if (confirm('Ouvrir la navigation vers « ' + a.navLabel + ' » dans Google Maps ?\n\nLa destination sera transmise à Google.')) {
+      window.open('https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(a.navGoogle) + '&travelmode=driving', '_blank');
+    }
+    return;
+  }
+
+  if (a.contact) editContact(a.contact);
+  if (a.kind) { kind = a.kind; tour(); }
+  if (a.page) { show(quick && b.textContent === 'Annuler' ? 'tour' : a.page); }
+  if (a.do) {
+    const r = db.visits.find(x => x.id === a.id);
+    if (!r) return;
+    if (a.do === 'close') {
+      r.closed = today();
+      r.updated = new Date().toISOString();
+      persist();
+      dashboard();
+      flash('Relance clôturée · visite conservée.');
+    } else show('form', r, a.do === 'edit');
+  }
+  if (a.mode) setMode(a.mode);
+  if (a.days !== undefined) $('due').value = add(today(), +a.days);
+  if (a.toggle) {
+    const stops = route(), i = stops.findIndex(v => v.id === a.toggle);
+    if (i < 0) stops.push({ id: a.toggle, done: false });
+    else if (!stops[i].done) stops.splice(i, 1);
+    persist(); tour();
+    flash(i < 0 ? 'Arrêt ajouté · ' + stops.length : 'Arrêt retiré');
+  }
+  if (a.move !== undefined) {
+    const stops = route(), i = +a.move, j = i + Number(a.dir);
+    if (i === j) stops.splice(i, 1);
+    else [stops[i], stops[j]] = [stops[j], stops[i]];
+    persist(); tour();
+  }
+  if (a.pick) $('action').value = a.pick;
+  if (a.team !== undefined) { $('rep').value = a.team; $('zone').value = ''; dashboard(); }
+});
+
+function supervisor(all) {
+  const rows = db.team.map((a, i) => {
+    const pool = all.filter(r => r.owner === i);
+    const numbers = [
+      pool.filter(r => open(r) && !r.lead && dated(r) && r.due < today()).length,
+      pool.filter(r => r.stage === 'Devis' && r.mode !== 'stop' && (!dated(r) || closed(r))).length,
+      pool.filter(stuck).length
+    ];
+    return '<tr class="' + (filter({ owner: i }) ? 'on' : '') + '">'
+      + '<td><button data-team="' + i + '">' + esc(a.name) + '</button></td>'
+      + numbers.map(n => '<td>' + n + '</td>').join('') + '</tr>';
+  });
+  $('supervisor').innerHTML =
+    '<div class="row"><h2>Alertes par commercial</h2><button data-team="">Tous</button></div>'
+    + '<table><thead><tr><th>Équipe</th><th>En retard</th><th>Devis sans action</th><th>À débloquer</th></tr></thead>'
+    + '<tbody>' + rows.join('') + '</tbody></table>'
+    + '<p>Choisissez un commercial pour filtrer les dossiers.</p>';
+}
+
+function dashboard() {
+  supervisor(latest());
+  const selected = latest().filter(filter), issues = selected.filter(stuck).sort(order);
+  const d = today(), all = latest().filter(filter).filter(open).sort(order);
+  const tasks = all.filter(r => !r.lead && dated(r));
+  const late = tasks.filter(r => r.due < d), now = tasks.filter(r => r.due === d);
+  const no = selected.filter(r => r.stage === 'Devis' && r.mode !== 'stop' && (!dated(r) || closed(r)));
+  const leads = all.filter(r => r.lead && r.due <= d);
+  const next = tasks.filter(r => r.due > d && r.due <= add(d, db.delay));
+  const future = tasks.filter(r => r.due > add(d, db.delay));
+  const other = all.filter(r => !r.lead && !dated(r) && r.stage !== 'Devis');
+  const groups = [
+    ['Relances en retard', late], ['Devis sans prochaine action', no],
+    ['Dossiers à débloquer', issues], ['Relances du jour', now],
+    ['Prospects à visiter', leads], ['À venir sous ' + db.delay + ' j', next],
+    ['Suivis à préciser', other]
+  ];
+  $('dashboard').innerHTML =
+    stats([[late.length, 'En retard'], [no.length, 'Devis sans action'], [leads.length, 'À visiter']])
+    + groups.map(([t, rs]) => rs.length
+      ? '<h2 class="section">' + t + ' · ' + rs.length + '</h2><div class="list">' + rs.map(r => item(r)).join('') + '</div>'
+      : '').join('')
+    + (!groups.some(g => g[1].length) ? '<div class="card">Aucune priorité pour cette sélection.</div>' : '')
+    + (future.length ? '<details class="card"><summary>Relances ultérieures · ' + future.length + '</summary>' + future.map(r => item(r)).join('') + '</details>' : '');
+  const journal = db.visits
+    .filter(r => !r.lead && r.when <= d && filter(r))
+    .reverse().sort((a, b) => b.when.localeCompare(a.when));
+  $('historyTitle').textContent = 'Historique des visites · ' + journal.length;
+  $('journal').innerHTML = journal.map(r => item(r, true)).join('') || '<p>Aucune visite enregistrée.</p>';
+}
+
+for (const id of ['rep', 'zone']) $(id).onchange = () => {
+  if ($(id).value !== '') $(id === 'rep' ? 'zone' : 'rep').value = '';
+  dashboard();
+  if (page === 'tour') refreshMap();
+};
+
+// CORRECTIF #3 : handlers pour filtres carte
+for (const id of ['filterSector', 'filterPotential']) {
+  const el = $(id);
+  if (el) el.onchange = () => {
+    if (page === 'tour') { refreshMap(); tour(); }
+  };
+}
+
+$('gear').onclick = () => {
+  $('settings').hidden = !$('settings').hidden;
+  $('gear').setAttribute('aria-expanded', String(!$('settings').hidden));
+  $('sim').value = fmt(today(), true);
+  $('delay').value = db.delay;
+  $('team').innerHTML = db.team.map((a, i) =>
+    '<label>Commercial ' + (i + 1) + '<input required maxlength="32" id="n' + i + '" value="' + esc(a.name) + '"></label>'
+    + '<label>Zone attribuée ' + (i + 1) + '<input required maxlength="32" id="z' + i + '" value="' + esc(a.zone) + '"></label>'
+  ).join('');
+  $('subzones').innerHTML =
+    '<h2 style="margin-top:16px">Sous-zones (optionnel)</h2>'
+    + '<p>Définissez jusqu\'à 2 secteurs par zone.</p>'
+    + db.team.map((a, i) => {
+      const sz = db.subzones[i] || ['', ''];
+      return '<div class="sz"><b>' + esc(a.zone) + '</b>'
+        + '<div class="grid">'
+        + '<input placeholder="Secteur 1" id="sz' + i + 'a" maxlength="40" value="' + esc(sz[0]) + '">'
+        + '<input placeholder="Secteur 2" id="sz' + i + 'b" maxlength="40" value="' + esc(sz[1]) + '">'
+        + '</div></div>';
+    }).join('');
+};
+$('cancelSettings').onclick = () => $('gear').click();
+$('settings').onsubmit = e => {
+  e.preventDefault();
+  const team = db.team.map((_, i) => ({ name: $('n' + i).value.trim(), zone: $('z' + i).value.trim() }));
+  if (team.some(a => !a.name || !a.zone) ||
+      ['name', 'zone'].some(k => new Set(team.map(a => a[k].toLowerCase())).size < 4)) {
+    return flash('Utilisez quatre noms et quatre zones distincts.');
+  }
+  if (page === 'form' && !confirm('Appliquer ces réglages et quitter la visite non enregistrée ?')) return;
+  db.team = team;
+  db.delay = +$('delay').value;
+  db.subzones = team.map((_, i) => [$('sz' + i + 'a').value.trim(), $('sz' + i + 'b').value.trim()]);
+  persist(); filters();
+  show(page === 'form' ? 'today' : page);
+  flash('Réglages appliqués.');
+};
+$('setup').onclick = () => { $('gear').click(); window.scrollTo(0, 0); };
+$('restoreBtn').onclick = () => $('restore').click();
+
+$('csv').onclick = () => {
+  const latestIds = new Set(latest().map(v => v.id));
+  const data = [[
+    'Source', 'Arrêté au', 'ID visite', 'ID dossier', 'ID commercial', 'Commercial',
+    'Zone', 'Revue', 'Compte', 'Usage', 'Gamme', 'État', 'Frein principal',
+    'Prochaine action', 'Échéance', 'Suite', 'Motif', 'Clôturée le',
+    'Dernière visite', 'Visite utile', 'Qualifié actif', 'Devis bloqué actif',
+    'Alerte', 'Modifié UTC'
+  ]];
+  for (const v of db.visits.filter(v => !v.lead && v.when <= today())) {
+    const a = db.team[v.owner], live = latestIds.has(v.id);
+    data.push([
+      'Terrain', today(), v.id, v.dossier, v.owner + 1, a.name, a.zone, v.when,
+      label(v), v.usage, v.series, v.stage, v.block, v.action, v.due,
+      { stop: 'Pas de suite', wait: 'À définir', plan: 'Relance' }[v.mode],
+      v.reason, closed(v) ? v.closed : '', +live, +useful(v),
+      +(live && qualified(v)), +(live && blocked(v)),
+      !live || !open(v) ? '' : !v.due ? 'À définir' : v.due < today() ? 'En retard' : v.due === today() ? 'Aujourd\'hui' : 'À venir',
+      v.updated
+    ]);
+  }
+  const cell = t => '"' + String(t).replace(/^([\s]*[=+@-])/, "'$1").replace(/"/g, '""') + '"';
+  const blob = new Blob(['\uFEFF' + data.map(r => r.map(cell).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'Isuzu_Terrain_' + today() + '.csv';
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+};
+
+let last = today();
+function rollover() {
+  if (last !== today() && page !== 'form' && $('settings').hidden) {
+    last = today(); dateText(); dashboard(); weekly(); tour();
+  }
+}
+window.addEventListener('focus', rollover);
+setInterval(rollover, 60000);
+
+(function () {
+  try {
+    const manifest = {
+      name: 'Isuzu Terrain', short_name: 'Isuzu', start_url: '.',
+      display: 'standalone', background_color: '#14273d', theme_color: '#14273d',
+      icons: [{
+        src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%2314273d'/%3E%3Ctext x='96' y='130' text-anchor='middle' font-family='Arial' font-weight='900' font-size='100' fill='white'%3EI%3C/text%3E%3C/svg%3E",
+        sizes: '192x192', type: 'image/svg+xml'
+      }]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = URL.createObjectURL(blob);
+    document.head.appendChild(link);
+  } catch (e) {}
+})();
+
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        if (nw) nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+            if (confirm('Nouvelle version disponible. Recharger maintenant ?')) {
+              nw.postMessage({ type: 'SKIP_WAITING' });
+              window.location.reload();
+            }
+          }
+        });
+      });
+    }).catch(() => {});
+    navigator.serviceWorker.ready.then(reg => {
+      if (reg.active) {
+        const channel = new MessageChannel();
+        channel.port1.onmessage = e => {
+          if (e.data && e.data.type === 'VERSION') {
+            console.log('[Isuzu] App: ' + window.ISUZU_APP_VERSION
+              + ' | SW: ' + e.data.cache + ' (attendu: ' + window.ISUZU_EXPECTED_SW_CACHE + ')'
+              + ' | Loader: ' + (window.ISUZU_LEAFLET_LOADER_VERSION || 'absent'));
+            if (e.data.cache !== window.ISUZU_EXPECTED_SW_CACHE) {
+              console.warn('[Isuzu] Désynchronisation SW. Rechargez complètement.');
+            }
+            if (window.ISUZU_LEAFLET_LOADER_VERSION &&
+                window.ISUZU_LEAFLET_LOADER_VERSION !== window.ISUZU_EXPECTED_LEAFLET_LOADER) {
+              console.warn('[Isuzu] Loader version mismatch. Attendu: '
+                + window.ISUZU_EXPECTED_LEAFLET_LOADER + ', trouvé: '
+                + window.ISUZU_LEAFLET_LOADER_VERSION);
+            }
+          }
+        };
+        reg.active.postMessage({ type: 'GET_VERSION' }, [channel.port2]);
+      }
+    }).catch(() => {});
+  });
+}
+
+if (migrationNotice) {
+  const d = document.createElement('div');
+  d.id = 'migNotice';
+  d.textContent = migrationNotice;
+  $('warning').hidden = false;
+  $('warning').appendChild(d);
+}
+
+function updateOnline() {
+  document.body.classList.toggle('offline', !navigator.onLine);
+}
+window.addEventListener('online', updateOnline);
+window.addEventListener('offline', updateOnline);
+updateOnline();
+
+prepare();
+persist();
+filters();
+show('tour');
 </script></body></html>
-
-
