@@ -1,4 +1,4 @@
-Field Prospecting 2.9.1
+Field Prospecting 2.9.2
 Prospects → entreprise ou secteur → ville et Rechercher, ou rayon GPS et Près de moi.
 Jusqu’à 20 résultats Google Places avant filtrage. Distances à vol d’oiseau. Le rayon concerne uniquement le GPS.
 Ajouter prospect crée une fiche liée par identifiant Google. Donne-lui un nom personnel pour la reconnaître hors ligne. Les coordonnées Google se consultent en ligne.

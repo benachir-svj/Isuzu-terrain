@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Field Prospecting">
-<title>Field Prospecting 2.9.1</title>
+<title>Field Prospecting 2.9.2</title>
 <link rel="icon" href="icon-192.png">
 <style>
 :root{
@@ -572,6 +572,9 @@ body.fpTyping #importFP .hint{display:none}
 .fpLinks{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .fpLinks a{display:inline-flex;align-items:center;justify-content:center;flex:auto;min-height:44px;border:1px solid var(--line);border-radius:12px;font-size:14px;font-weight:600;padding:4px 9px;color:var(--ink);text-decoration:none}
 .fpDist{float:right;margin-left:6px;color:var(--red);font-size:14px}
+.reviewBox{background:#fff2d9;color:#6b3f05;border-radius:10px;padding:10px}
+.reviewBox p{margin:0 0 8px}.reviewBox div{display:flex;gap:8px}.reviewBox button{flex:1}.reviewBox .hint{margin:8px 0 0;color:inherit}
+.nameBox{margin-top:10px}.nameBox button{width:100%;margin-top:6px}
 </style></head>
 <body class="auto-dark">
 <div id="app">
@@ -593,7 +596,7 @@ body.fpTyping #importFP .hint{display:none}
       <h1 id="pageTitle">Accueil</h1>
     </div>
     <div class="tbRight"><button class="menuButton" id="drawerBtn" type="button" aria-label="Ouvrir le menu" aria-expanded="false">Menu</button>
-      <span class="badge" id="versionBadge">2.9.1</span>
+      <span class="badge" id="versionBadge">2.9.2</span>
       <span class="badge" id="offlineBadge" hidden>Hors ligne</span>
     </div>
   </div>
@@ -952,6 +955,7 @@ body.fpTyping #importFP .hint{display:none}
 <dialog id="dlgVisit">
   <div class="dlgHead"><h2 id="visitTitle">Nouvelle visite</h2><button class="clear" id="visitClose">✕</button></div>
   <form id="visitForm" class="dlgBody" autocomplete="off">
+    <p id="contactNoteHint" class="hint" hidden>Indique ce qui s’est passé. Rien n’est enregistré sans « Enregistrer ».</p>
     <div class="grid">
       <label class="full">Entreprise<select id="vfCompany" required></select></label>
       <label>Statut<select id="vfMode"><option value="done">Interaction réalisée</option><option value="plan">Interaction planifiée</option></select></label>
@@ -964,6 +968,7 @@ body.fpTyping #importFP .hint{display:none}
         <option value="rdv">Rendez-vous</option>
       </select></label>
       <label>Résultat<select id="vfResult">
+        <option value="">Non précisé</option>
         <option value="positif">Positif</option>
         <option value="neutre">Neutre</option>
         <option value="negatif">Négatif</option>
@@ -991,6 +996,7 @@ body.fpTyping #importFP .hint{display:none}
     <div class="grid">
       <label class="full">Entreprise<select id="ofCompany" required></select></label>
       <label class="full">Titre<input id="ofTitle" required maxlength="120"></label>
+      <div id="probReview" class="full reviewBox" hidden><p>Cette affaire est à 0 %. Valeur voulue, ou jamais renseignée ?</p><div><button type="button" id="probApply" class="primary"></button><button type="button" id="probKeep">Garder 0 %</button></div><p class="hint">Puis touche Enregistrer.</p></div>
       
       <label>Étape<select id="ofStage">
         <option value="1">Prospect identifié</option>
@@ -1087,16 +1093,16 @@ body.fpTyping #importFP .hint{display:none}
 <script>
 'use strict';
 
-window.ISUZU_APP_VERSION = '2.9.1';
+window.ISUZU_APP_VERSION = '2.9.2';
 window.ISUZU_EXPECTED_LEAFLET_LOADER = '2.0.0';
-window.ISUZU_EXPECTED_SW_CACHE = 'isuzu-terrain-v2.9.1';
+window.ISUZU_EXPECTED_SW_CACHE = 'isuzu-terrain-v2.9.2';
 
 const $ = id => document.getElementById(id);
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY_OLD = 'isuzu-terrain-local-3.0';
 const KEY = 'isuzu-terrain-local-v7';
 const SCHEMA = 6;
-const VERSION = '2.9.1';
+const VERSION = '2.9.2';
 
 const realDate = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Africa/Casablanca' }).format(new Date());
 const today = realDate;
@@ -1226,7 +1232,7 @@ function migrateV5ToV6(d) {
     quantite: o.vehicleCount || 0, prixUnitaire: Number(o.vehicleCount)>0 ? Number(o.amount||0)/Number(o.vehicleCount) : 0,
     montantHT: o.amount || 0, remise: 0, marge: '',
     concurrent: o.competitors || '', modeleConcurrent: '', prixConcurrent: '',
-    financement: '', probabilite: o.probability || 0,
+    financement: '', probabilite: o.probability,
     dateCommandePrevue: o.expectedClose || '', dateLivraisonPrevue: '',
     objections: o.reason || '', risques: o.block || '',
     prochaineAction: o.action || '', prochaineDate: o.due || '',
@@ -1509,6 +1515,8 @@ function renderHome() {
   if (devisNoAction) alerts.push('<div class="decision"><b>' + devisNoAction + ' devis sans prochaine action</b> — <button class="clear" data-page="opps">Voir</button></div>');
   const age=backupAge();
   if(Object.keys(db.companies).length&&(age===null||age>7))alerts.unshift('<div class="decision"><b>'+(age===null?'Aucune sauvegarde enregistrée':'Dernière sauvegarde : il y a '+age+' jours')+'</b> — <button class="clear" data-page="backup">Sauvegarder</button></div>');
+  const toReview=db.opportunities.filter(needsProbReview).length;
+  if(toReview)alerts.push('<div class="decision"><b>'+toReview+' affaire(s) à 0 % à vérifier</b> — <button class="clear" data-page="opps">Voir</button></div>');
   $('homeAlert').hidden=!alerts.length;
   $('homeAlert').innerHTML = alerts.length ? '<h2>⚠️ Alertes</h2>' + alerts.join('') : '<p class="hint">Aucune alerte.</p>';
   const prio = computePriorities();
@@ -1779,7 +1787,8 @@ function openCompanyDialog(id) {pendingDirectory='';
   companyGoogleId = validGoogleId(c?.googlePlaceId) ? c.googlePlaceId : '';
   renderCompanyGoogleHint();
   $('fpLive').innerHTML=companyGoogleId?'<div id="fpLiveDetails"></div>':'';
-  if(companyGoogleId)void googleDetails(companyGoogleId,'fpLiveDetails',{disabled:false});
+  if(companyGoogleId){const b=document.createElement('button');b.type='button';b.className='wide';b.textContent='Voir les coordonnées Google';
+   b.onclick=()=>{b.hidden=true;googleDetails(companyGoogleId,'fpLiveDetails',{disabled:false}).then(()=>{if(!$('fpLiveDetails')?.querySelector('h3,.fpLinks'))b.hidden=false;});};$('fpLive').prepend(b);}
   $('companyTitle').textContent = id ? (c?.name||'Fiche client') : 'Nouvelle fiche';
   $('companyExtra').open=false;$('companyAdvanced').open=false;$('companyDiscovery').open=false;
   for(const [field,key] of DISCOVERY)$(field).value=c?.discovery?.[key]||'';
@@ -1849,7 +1858,7 @@ function openVisitDialog(id, presetCompanyId) {
   $('vfCompany').value = v?.companyId || presetCompanyId || '';
   $('vfWhen').value = v?.when || today(); $('vfMode').value=v ? (v.mode==='plan'?'plan':'done') : 'done'; $('vfInterlocutor').value=v?.interlocutor||''; $('vfType').value = v?.type || 'visite';
   $('vfObjective').value = v?.objectif || ''; $('vfNeed').value = v?.besoin || '';
-  $('vfResult').value = v?.resultat || 'neutre'; $('vfNext').value = v?.nextAction || v?.action || '';
+  $('vfResult').value = v ? (v.resultat || '') : 'neutre'; $('contactNoteHint').hidden=true; $('vfNext').value = v?.nextAction || v?.action || '';
   $('vfDue').value = v?.due || ''; $('vfNotes').value = v?.notes || '';
   $('visitError').textContent = '';
   $('visitExtra').open=false;syncDueChips();
@@ -1890,7 +1899,7 @@ function openOppDialog(id, presetCompanyId) {
   $('ofCompetitor').value = o?.concurrent || ''; $('ofNext').value = o?.prochaineAction || '';
   $('ofObjections').value = o?.objections || '';
   $('oppError').textContent = '';
-  $('oppExtra').open=false; updateOppFields(); syncDueChips(); updateDiscountHint();
+  $('oppExtra').open=false; zeroConfirmed=!!o?.probZeroConfirmed; showProbReview(o); updateOppFields(); syncDueChips(); updateDiscountHint();
   $('dlgOpp').showModal();
 }
 $('oppClose').onclick = () => $('dlgOpp').close();
@@ -1914,6 +1923,7 @@ $('oppForm').onsubmit = e => {
   o.concurrent = $('ofCompetitor').value.trim(); o.prochaineAction = $('ofNext').value.trim();
   o.objections = $('ofObjections').value.trim(); o.updatedAt = now; o.modele=$('ofModel').value.trim(); o.financement=$('ofFinance').value; o.quoteRef=$('ofQuote').value.trim(); o.dateCommandeReelle=$('ofOrder').value; o.dateLivraisonPrevue=$('ofDelivery').value; o.lossReason=$('ofLoss').value.trim();
   if([8,9].includes(o.stage)){if(!o.dateCommandeReelle||o.dateCommandeReelle>today()){$('oppError').textContent='Indique la date réelle de commande (au plus tard aujourd’hui).';return;} o.probabilite=100;} if(o.stage===10){if(!o.lossReason){$('oppError').textContent='Indique le motif de perte.';return;}o.probabilite=0;}
+  o.probZeroConfirmed=!o.probAuto&&o.probabilite===0&&zeroConfirmed;
   if (saveOpportunity(o)) {
     $('dlgOpp').close(); flash('Opportunité enregistrée.');
     if (currentPage === 'opps') renderOpps(); else if (currentPage === 'home') renderHome();
@@ -2424,6 +2434,13 @@ $('drawerClose').onclick=closeSimpleMenu;
 $('drawer').onclick=e=>{if(e.target.id==='drawer')closeSimpleMenu();};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSimpleMenu();});
 $('clearCrmFilters').onclick=()=>{for(const id of ['crmFilterStatus','crmFilterType','crmFilterPriority','crmFilterZone'])$(id).value='';renderCrm();};
+// Un 0 % ancien est ambigu (champ vide ou saisie volontaire) : on le signale sans le modifier.
+function needsProbReview(o){return !!o&&isOpen(o)&&o.probabilite===0&&!o.probAuto&&!o.probZeroConfirmed;}
+let zeroConfirmed=false;
+function showProbReview(o){const show=needsProbReview(o);$('probReview').hidden=!show;if(show)$('probApply').textContent='Appliquer '+STAGE_PROB[o.stage]+' % (étape)';}
+$('probApply').onclick=()=>{$('ofProb').value='';$('probReview').hidden=true;};
+$('probKeep').onclick=()=>{$('ofProb').value='0';zeroConfirmed=true;$('probReview').hidden=true;};
+$('ofProb').addEventListener('input',()=>{zeroConfirmed=$('ofProb').value!==''&&Number($('ofProb').value)===0;});
 function updateOppFields(){
  const stage=Number($('ofStage').value);
  $('orderDateField').hidden=!(stage===8||stage===9||$('ofOrder').value);
@@ -2452,7 +2469,7 @@ $('pwForm').onsubmit = e => {
 };
 $('dlgBackup').addEventListener('cancel', () => { if (pwResolve) { pwResolve(null); pwResolve = null; } });
 
-// Modules personnels — Field Prospecting 2.9.1. Google Places en mode démonstration.
+// Modules personnels — Field Prospecting 2.9.2. Google Places en mode démonstration.
 function validCoords(lat,lon){return Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180;}
 function parseGPS(value){const parts=String(value||'').split(','); if(parts.length!==2||parts.some(v=>!v.trim()))return null;const [lat,lon]=parts.map(Number);return validCoords(lat,lon)?{lat,lon}:null;}
 function normalizeDb(d){
@@ -2477,7 +2494,9 @@ function normalizeDb(d){
   for(const v of d.visits){for(const k of ['when','due','closed','action','type','mode','notes','objectif','besoin','nextAction','resultat','interlocutor'])v[k]=String(v[k]??'');}
   for(const o of d.opportunities){
     for(const k of ['title','serie','dateCommandePrevue','dateCommandeReelle','dateLivraisonPrevue','prochaineDate','prochaineAction','concurrent','objections','modele','carrosserie','financement','quoteRef','lossReason','createdAt','updatedAt'])o[k]=String(o[k]??'');
-    if(o.probAuto===undefined)o.probAuto=o.probabilite==null||o.probabilite==='';
+    const pv=o.probabilite, pn=Number(String(pv??'').replace(',','.'));
+    if(pv==null||String(pv).trim()===''||!Number.isFinite(pn)||pn<0||pn>100)o.probAuto=true;
+    else{o.probabilite=pn;if(o.probAuto===undefined)o.probAuto=false;}
     for(const k of ['quantite','prixUnitaire','montantHT','remise','probabilite'])o[k]=Math.max(0,num(o[k]));
     o.remise=Math.min(100,o.remise);o.probabilite=Math.min(100,o.probabilite);
     // Anciennes affaires ouvertes sans probabilité saisie.
@@ -2586,7 +2605,7 @@ function renderOpps(){
  $('oppsList').classList.toggle('pipelineBoard',boardMode);
  const card=o=>'<button class="pipelineCard" data-open-opp="'+o.id+'"><b>'+esc(o.title)+'</b><small>'+esc(companyLabel(o.companyId))+'</small><small>'+fmtMAD(netAmount(o))+' · '+num(o.probabilite)+' %</small>'+(o.prochaineDate?'<small>Relance '+esc(o.prochaineDate)+'</small>':'')+'</button>';
  if(boardMode){$('oppsList').innerHTML=Object.entries(STAGE_LABELS).filter(([key])=>f==='all'||f==='open'&&+key<=7||f==='won'&&[8,9].includes(+key)||f==='lost'&&+key===10).map(([key,label])=>{const arr=list.filter(o=>o.stage===+key);return '<div class="pipelineCol"><h3>'+esc(label)+' · '+arr.length+'</h3>'+arr.map(card).join('')+'</div>';}).join('');return;}
- $('oppsList').innerHTML=list.length?list.map(o=>'<div class="item"><div class="body"><h3>'+esc(o.title)+'</h3><div class="meta">'+esc(companyLabel(o.companyId))+' · '+esc(STAGE_LABELS[o.stage])+'</div><div class="meta">'+fmtMAD(netAmount(o))+' · '+num(o.probabilite)+' %'+(o.prochaineDate?' · '+esc(o.prochaineDate):'')+'</div></div><button data-open-opp="'+o.id+'">Ouvrir</button></div>').join(''):'<p class="hint" style="padding:14px">Aucune opportunité.</p>';
+ $('oppsList').innerHTML=list.length?list.map(o=>'<div class="item"><div class="body"><h3>'+esc(o.title)+'</h3><div class="meta">'+esc(companyLabel(o.companyId))+' · '+esc(STAGE_LABELS[o.stage])+'</div><div class="meta">'+fmtMAD(netAmount(o))+' · '+num(o.probabilite)+' %'+(needsProbReview(o)?' à vérifier':'')+(o.prochaineDate?' · '+esc(o.prochaineDate):'')+'</div></div><button data-open-opp="'+o.id+'">Ouvrir</button></div>').join(''):'<p class="hint" style="padding:14px">Aucune opportunité.</p>';
 }
 function renderDashboard(){
  const month=$('dashMonth').value||today().slice(0,7);$('dashMonth').value=month;const st=monthStats(month),obj=db.objectives;
@@ -2605,15 +2624,35 @@ function contactLinks(c){
  const n=dialNumber(c);if(n.replace(/\D/g,'').length<8)return '';
  return '<div class="contactRow"><a data-contact="Appel" href="tel:'+esc(n)+'">Appeler</a><a data-contact="WhatsApp" class="wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+esc(waNumber(n))+'?text='+esc(encodeURIComponent(waText(c)))+'">WhatsApp</a></div>';
 }
-// Après un appel ou un message, la note est prête au retour dans l'application.
-$('companyQuickActions').addEventListener('click',e=>{
- const link=e.target.closest('[data-contact]');if(!link)return;
- const id=editingCompanyId,channel=link.dataset.contact;
- if(companyFields()!==initialCompanyFields){e.preventDefault();alert('Enregistre tes modifications avant de contacter cette personne.');return;}
- const session=companySession;
- setTimeout(()=>{
- if(session!==companySession||!$('dlgCompany').open||editingCompanyId!==id||companyFields()!==initialCompanyFields)return;
- $('dlgCompany').close();openVisitDialog(null,id);$('vfType').value=channel==='WhatsApp'?'whatsapp':'appel';$('vfNotes').value=channel==='WhatsApp'?'Message WhatsApp':'';},700);
+// Après un appel ou un message, la note est préparée ; rien n'est enregistré sans validation.
+let fpCurrentPlace=null;
+function openContactNote(id,channel){
+ openVisitDialog(null,id);$('vfType').value=channel==='WhatsApp'?'whatsapp':'appel';$('vfResult').value='';
+ $('vfNotes').value=channel==='WhatsApp'?'Message WhatsApp':'';$('contactNoteHint').hidden=false;
+}
+document.addEventListener('click',e=>{
+ const link=e.target.closest('a[data-contact]');if(!link)return;
+ const channel=link.dataset.contact;
+ if(link.closest('#dlgCompany')){
+  const id=editingCompanyId,session=companySession;
+  if(companyFields()!==initialCompanyFields){e.preventDefault();alert('Enregistre tes modifications avant de contacter cette personne.');return;}
+  setTimeout(()=>{if(session!==companySession||!$('dlgCompany').open||editingCompanyId!==id||companyFields()!==initialCompanyFields)return;$('dlgCompany').close();openContactNote(id,channel);},700);
+  return;
+ }
+ const pid=link.dataset.pid,dlg=link.closest('dialog');if(!pid)return;
+ const known=googleCompany(pid);
+ if(known){setTimeout(()=>{if((!dlg||dlg.open)&&!$('dlgVisit').open)openContactNote(known.id,channel);},700);return;}
+ if(!dlg)return;
+ const links=link.closest('.fpLinks');if(links.nextElementSibling?.matches('[data-add-note]'))return;
+ const add=document.createElement('button');add.type='button';add.className='wide';add.dataset.addNote='';add.textContent='Ajouter prospect et noter';links.after(add);
+ add.onclick=()=>{
+  const p=googlePlaces.find(x=>x.id===pid)||(fpCurrentPlace?.id===pid?fpCurrentPlace:null);
+  if(!p||!saveQuick(p)){add.textContent='Échec · Réessayer';return;}
+  add.remove();
+  if(dlg.id==='fpPlaceDialog')markPlaceSaved(pid);
+  else{const save=links.parentElement.querySelector('button[data-gi]');save.disabled=true;save.textContent='✓ Ajouté dans Clients';save.classList.remove('primary');save.insertAdjacentHTML('afterend',nameBox(googleCompany(pid)));}
+  openContactNote(googleCompany(pid).id,channel);
+ };
 });
 function renderCompanyHistory(c){
  const next=c&&agendaItems().find(item=>item.companyId===c.id);
@@ -2674,9 +2713,11 @@ document.addEventListener('click',e=>{
 function csvEscape(value){let s=String(value??'');if(/^[\s]*[=+\-@]/.test(s)||/^[\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
 function downloadFile(name,data,mime){const url=URL.createObjectURL(new Blob([data],{type:mime}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
 function exportCsv(name,headers,rows){downloadFile(name,'\ufeff'+[headers,...rows].map(r=>r.map(csvEscape).join(';')).join('\r\n'),'text/csv;charset=utf-8');}
-const COMPANY_COLUMNS=['nom','catégorie','statut','type','priorité','activité','secteur','adresse','ville','zone','gps','téléphone','email','site','ice','interlocuteur','fonction','téléphone interlocuteur','notes','osmid','segments'];
+const COMPANY_COLUMNS=['nom','catégorie','statut','type','priorité','activité','secteur','adresse','ville','zone','gps','téléphone','email','site','ice','interlocuteur','fonction','téléphone interlocuteur','notes','osmid','segments','favori','solution actuelle','problème à résoudre','volume','budget','mode de paiement','décideur','date renouvellement'];
+const CSV_DISCOVERY=[['solution actuelle','current'],['problème à résoudre','pain'],['volume','size'],['budget','budget'],['mode de paiement','payment'],['décideur','decider'],['date renouvellement','renewal']];
+function csvDate(v){const m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);const d=m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):v;return /^\d{4}-\d{2}-\d{2}$/.test(d)&&!Number.isNaN(Date.parse(d))?d:'';}
 $('btnCsvTemplate').onclick=()=>exportCsv('Modele_import_prospects.csv',COMPANY_COLUMNS,[]);
-$('btnExportCompanies').onclick=()=>exportCsv('Entreprises_'+today()+'.csv',COMPANY_COLUMNS,Object.values(db.companies).map(c=>[c.name,c.category,c.status,c.type,c.priority,c.activity,c.sector,c.address,c.city,c.zone,c.gps,c.phone,c.email,c.website,c.ice,c.contactPerson,c.contactRole,c.contactPhone,c.notes,c.osmId,(c.segments||[]).join('|')]));
+$('btnExportCompanies').onclick=()=>exportCsv('Entreprises_'+today()+'.csv',COMPANY_COLUMNS,Object.values(db.companies).map(c=>[c.name,c.category,c.status,c.type,c.priority,c.activity,c.sector,c.address,c.city,c.zone,c.gps,c.phone,c.email,c.website,c.ice,c.contactPerson,c.contactRole,c.contactPhone,c.notes,c.osmId,(c.segments||[]).join('|'),c.favorite?'oui':'',...CSV_DISCOVERY.map(([,k])=>c.discovery?.[k]||'')]));
 $('btnExportVisits').onclick=()=>exportCsv('Visites_'+today()+'.csv',['Entreprise','Date','Type','Statut','Interlocuteur','Objectif','Besoin','Résultat','Relance','Échéance','Clôture','Notes'],db.visits.map(v=>[companyLabel(v.companyId),v.when,v.type,v.mode,v.interlocutor,v.objectif,v.besoin,v.resultat,v.nextAction||v.action,v.due,v.closed,v.notes]));
 $('btnExportOpps').onclick=()=>exportCsv('Opportunites_'+today()+'.csv',['Entreprise','Titre','Produit ou service','Étape','Quantité','Prix HT','Remise %','Montant HT net','Probabilité','Pondéré','Référence devis','Commande prévue','Commande réelle','Livraison prévue','Financement','Concurrent','Action','Date relance','Objections','Motif perte'],db.opportunities.map(o=>[companyLabel(o.companyId),o.title,o.modele,STAGE_LABELS[o.stage],o.quantite,o.prixUnitaire,o.remise,netAmount(o),o.probabilite,netAmount(o)*num(o.probabilite)/100,o.quoteRef,o.dateCommandePrevue,o.dateCommandeReelle,o.dateLivraisonPrevue,o.financement,o.concurrent,o.prochaineAction,o.prochaineDate,o.objections,o.lossReason]));
 $('dashExport').onclick=()=>{const month=$('dashMonth').value||today().slice(0,7), st=monthStats(month);exportCsv('Reporting_'+month+'.csv',['Indicateur','Mois','Valeur'],Object.entries(st).map(([k,v])=>[k,month,v===null?'Non défini':v]));};
@@ -2711,7 +2752,7 @@ $('importFile').onchange=async e=>{
    seen.add(normStr(name));const id=uid(),date=new Date().toISOString();
    let status=get('statut','status');if(!Object.hasOwn(STATUS_LABELS,status))status=Object.keys(STATUS_LABELS).find(k=>normStr(STATUS_LABELS[k])===normStr(status))||'non_qualifie';
    const category=get('catégorie','category')==='Client'?'Client':'Prospect';
-   list.push({id,name,createdAt:date,updatedAt:date,category,status,priority:['A','B','C'].includes(get('priorité','priority'))?get('priorité','priority'):'',type:get('type'),sector:get('secteur','sector'),activity:get('activité','activity'),address:get('adresse','address'),city:get('ville','city'),zone:get('zone'),gps,phone:p.phone,email:get('email','e-mail'),website:get('site','website'),ice:get('ice'),osmId:p.osmId,source:'import',notes:get('notes'),segments:get('segments').split('|').filter(Boolean),contactPerson:get('interlocuteur'),contactRole:get('fonction'),contactPhone:get('téléphone interlocuteur'),fleet:{vehicleCount:get('parc'),brands:get('marques'),bodyTypes:get('carrosseries')},commercial:{potentialN:get('potentiel N'),potentialF:get('potentiel F'),financing:get('financement')},contacts:[],lastVisit:''});
+   list.push({id,name,createdAt:date,updatedAt:date,category,status,priority:['A','B','C'].includes(get('priorité','priority'))?get('priorité','priority'):'',type:get('type'),sector:get('secteur','sector'),activity:get('activité','activity'),address:get('adresse','address'),city:get('ville','city'),zone:get('zone'),gps,phone:p.phone,email:get('email','e-mail'),website:get('site','website'),ice:get('ice'),osmId:p.osmId,source:'import',notes:get('notes'),segments:get('segments').split('|').filter(Boolean),contactPerson:get('interlocuteur'),contactRole:get('fonction'),contactPhone:get('téléphone interlocuteur'),fleet:{vehicleCount:get('parc'),brands:get('marques'),bodyTypes:get('carrosseries')},commercial:{potentialN:get('potentiel N'),potentialF:get('potentiel F'),financing:get('financement')},contacts:[],lastVisit:'',favorite:normStr(get('favori'))==='oui',discovery:Object.fromEntries(CSV_DISCOVERY.map(([h,k])=>[k,k==='renewal'?csvDate(get(h)):get(h)]))});
   }
   if(!list.length)throw Error('Aucun compte valide : '+skips.invalid+' invalide(s), '+skips.duplicate+' doublon(s).');
   if(confirm('Importer '+list.length+' nouveaux comptes ? '+skips.invalid+' invalide(s), '+skips.duplicate+' doublon(s) ignoré(s).')&&withRollback(()=>{list.forEach(c=>db.companies[c.id]=c);})){showPage('crm');flash(list.length+' comptes importés.');}
@@ -2841,6 +2882,16 @@ const liveNames=new Map(),distances=new Map();
 function localTitle(c){return c.source==='google_reference'&&c.name==='Prospect '+c.id.slice(0,8)?liveNames.get(c.googlePlaceId)||c.name:c.name}
 function findGoogleLead(id){return (db.googleLeads||[]).find(x=>x.id===id)}
 function googleCompany(id){return Object.values(db.companies).find(x=>x.googlePlaceId===id)}
+function isProvisionalName(c){return !!c&&c.source==='google_reference'&&c.name==='Prospect '+c.id.slice(0,8);}
+function nameBox(c){return isProvisionalName(c)?'<div class="nameBox" data-name-for="'+esc(c.id)+'"><label>Nom confirmé par toi (facultatif, visible hors ligne)<input maxlength="120" autocomplete="off"></label><button type="button" data-save-name>Enregistrer le nom</button><p class="hint" role="status"></p></div>':'';}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-save-name]');if(!b)return;
+ const box=b.closest('[data-name-for]'),c=findCompany(box.dataset.nameFor),name=box.querySelector('input').value.trim(),msg=box.querySelector('[role=status]');
+ if(!c)return;if(!name){msg.textContent='Saisis un nom, ou laisse tel quel.';return;}
+ if(Object.values(db.companies).some(x=>x.id!==c.id&&normStr(x.name)===normStr(name))){msg.textContent='Un compte porte déjà ce nom.';return;}
+ if(withRollback(()=>{c.name=name;c.updatedAt=new Date().toISOString();})){box.innerHTML='<p class="hint">Nom enregistré : '+esc(name)+'</p>';if(currentPage==='crm')renderCrm();}
+ else msg.textContent='Échec de l’enregistrement.';
+});
 function saveQuick(p){
  if(!validGoogleId(p.id))return false;
  if(googleCompany(p.id))return true;
@@ -2860,7 +2911,7 @@ function placeBody(p){
  const route='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(p.displayName||'Entreprise')+'&destination_place_id='+encodeURIComponent(p.id);
  return (p.formattedAddress?'<p>'+esc(p.formattedAddress)+'</p>':'')+
  (phone?'<p>Contact · '+esc(phone)+'</p>':'')+
- '<div class="fpLinks">'+(/^\+?\d{8,15}$/.test(n)?'<a href="tel:'+n+'">Appeler</a>'+link('https://wa.me/'+waNumber(n),'WhatsApp'):'')+
+ '<div class="fpLinks">'+(/^\+?\d{8,15}$/.test(n)?'<a data-contact="Appel" data-pid="'+esc(p.id)+'" href="tel:'+n+'">Appeler</a><a data-contact="WhatsApp" data-pid="'+esc(p.id)+'" target="_blank" rel="noopener noreferrer" href="'+esc('https://wa.me/'+waNumber(n)+'?text='+encodeURIComponent(waText({name:p.displayName||''})))+'">WhatsApp</a>':'')+
  (/^https?:\/\//i.test(web)?link(web,'Site web'):'')+link(route,'Itinéraire')+'</div>'+
  (p.attributions||[]).map(a=>'<small>'+(/^https?:\/\//i.test(a.providerURI||'')?link(a.providerURI,a.provider||'Source'):esc(a.provider||''))+'</small>').join('');
 }
@@ -2913,13 +2964,13 @@ function renderGoogleResults(suffix=''){
  const d=distances.get(p.id),saved=googleCompany(p.id);
  return '<article class="gPlace">'+(d==null?'':'<strong class="fpDist">'+(d<1000?Math.round(d)+' m':(d/1000).toFixed(1).replace('.',',')+' km')+'</strong>')+
  '<h3>'+esc(p.displayName||'Entreprise')+'</h3>'+placeBody(p)+
- '<button class="wide '+(saved?'':'primary')+'" data-gi="'+i+'" '+(saved?'disabled':'')+'>'+(saved?'Déjà dans mes fiches':'Ajouter prospect')+'</button></article>';
+ '<button class="wide '+(saved?'':'primary')+'" data-gi="'+i+'" '+(saved?'disabled':'')+'>'+(saved?'Déjà dans mes fiches':'Ajouter prospect')+'</button>'+nameBox(saved)+'</article>';
  }).join('')||'<p>Aucun résultat. Essaie une autre activité ou élargis la zone.</p>';
 }
 $('googleResultsList').onclick=e=>{
  const b=e.target.closest('button[data-gi]');if(!b||b.disabled)return;
  const p=googlePlaces[Number(b.dataset.gi)];if(!p)return;
- if(saveQuick(p)){b.disabled=true;b.textContent='✓ Ajouté dans Clients';b.classList.remove('primary')}
+ if(saveQuick(p)){b.disabled=true;b.textContent='✓ Ajouté dans Clients';b.classList.remove('primary');b.insertAdjacentHTML('afterend',nameBox(googleCompany(p.id)))}
  else b.textContent='Échec · Réessayer';
 };
 $('googleResultsBox').addEventListener('close',()=>{if(!$('googleResultsBox').open)clearGoogleTransient()});
@@ -2948,13 +2999,14 @@ function connectGoogleCompany(id){
  openCompanyDialog(exists?.id||null);
  if(!exists){companyGoogleId=id;renderCompanyGoogleHint();}
 }
+const fetchedPlaces=new WeakSet();
 async function googleDetails(id,targetId,button,place=null){
  if(button.disabled)return;
  button.disabled=true;const target=$(targetId);if(!target){button.disabled=false;return;}
  target.textContent='Chargement des coordonnées…';
  try{
   const Place=await loadGooglePlaces(),p=place||new Place({id,requestedLanguage:'fr',requestedRegion:'ma'});
-  await googleDeadline(p.fetchFields({fields:['displayName','attributions','formattedAddress','nationalPhoneNumber','internationalPhoneNumber','websiteURI']}));
+  if(!fetchedPlaces.has(p)){await googleDeadline(p.fetchFields({fields:['displayName','attributions','formattedAddress','nationalPhoneNumber','internationalPhoneNumber','websiteURI']}));fetchedPlaces.add(p);}
   // The original element may have been detached by a new search; do not use a stale index.
   if($(targetId)!==target)return;
   if(p.displayName)liveNames.set(id,p.displayName);
@@ -3194,15 +3246,18 @@ document.addEventListener('visibilitychange',()=>{
  else initFieldMap();
 });
 
-$('fieldSearch').onclick=async()=>{if(fieldBusy||gpsPending)return;const term=$('fieldMapQuery').value.trim();if(!term){fieldStatus('Saisis une entreprise ou une activité.');return;}if(!fieldMap){await initFieldMap();if(!fieldMap||gpsPending||currentPage!=='gmap')return;}const gen=++fieldGeneration;fieldBusy=true;$('fieldSearch').disabled=true;fieldStatus('Recherche Google…');fieldMarkers.forEach(m=>m.setMap(null));fieldMarkers=[];$('fieldSelection').replaceChildren();try{const Place=await loadGooglePlaces();const {Marker}=await google.maps.importLibrary('marker');if(gen!==fieldGeneration)return;const center=fieldMap.getCenter().toJSON(),radius=Number($('fieldRadius').value);const {places}=await googleDeadline(Place.searchByText({textQuery:term,fields:['id','displayName','formattedAddress','location'],locationBias:{center,radius},maxResultCount:20,language:'fr',region:'ma'}));if(gen!==fieldGeneration||currentPage!=='gmap')return;let count=0;for(const place of places||[]){if(!place.location||!validGoogleId(place.id))continue;const pos=place.location.toJSON();const rad=Math.PI/180, a=Math.sin((pos.lat-center.lat)*rad/2)**2+Math.cos(center.lat*rad)*Math.cos(pos.lat*rad)*Math.sin((pos.lng-center.lng)*rad/2)**2;if(6371000*2*Math.asin(Math.sqrt(Math.min(1,a)))>radius)continue;const c=googleCompany(place.id),kind=fpKind(c);if(!fpMapMatch(kind))continue;const marker=new Marker({map:fieldMap,position:place.location,title:place.displayName,icon:fpIcon(kind)});marker.addListener('click',()=>selectFieldPlace(place));fieldMarkers.push(marker);count++;}fieldStatus(count+' entreprise(s) dans le rayon. Sélectionne un repère.');}catch(e){if(gen===fieldGeneration)fieldStatus(googleError(e));}finally{fieldBusy=false;syncGPSButtons();}};
+$('fieldSearch').onclick=async()=>{if(fieldBusy||gpsPending)return;const term=$('fieldMapQuery').value.trim();if(!term){fieldStatus('Saisis une entreprise ou une activité.');return;}if(!fieldMap){await initFieldMap();if(!fieldMap||gpsPending||currentPage!=='gmap')return;}const gen=++fieldGeneration;fieldBusy=true;$('fieldSearch').disabled=true;fieldStatus('Recherche Google…');fieldMarkers.forEach(m=>m.setMap(null));fieldMarkers=[];$('fieldSelection').replaceChildren();try{const Place=await loadGooglePlaces();const {Marker}=await google.maps.importLibrary('marker');if(gen!==fieldGeneration)return;const center=fieldMap.getCenter().toJSON(),radius=Number($('fieldRadius').value);const {places}=await googleDeadline(Place.searchByText({textQuery:term,fields:['id','displayName','formattedAddress','location'],locationBias:{center,radius},maxResultCount:20,language:'fr',region:'ma'}));if(gen!==fieldGeneration||currentPage!=='gmap')return;let count=0;for(const place of places||[]){if(!place.location||!validGoogleId(place.id))continue;const pos=place.location.toJSON();const rad=Math.PI/180, a=Math.sin((pos.lat-center.lat)*rad/2)**2+Math.cos(center.lat*rad)*Math.cos(pos.lat*rad)*Math.sin((pos.lng-center.lng)*rad/2)**2;if(6371000*2*Math.asin(Math.sqrt(Math.min(1,a)))>radius)continue;const c=googleCompany(place.id),kind=fpKind(c);const marker=new Marker({map:fieldMap,position:place.location,title:place.displayName,icon:fpIcon(kind)});marker.fpPlace=place.id;marker.setVisible(fpMapMatch(kind));marker.addListener('click',()=>selectFieldPlace(place));fieldMarkers.push(marker);if(fpMapMatch(kind))count++;}fieldStatus(count+' entreprise(s) dans le rayon. Sélectionne un repère.');}catch(e){if(gen===fieldGeneration)fieldStatus(googleError(e));}finally{fieldBusy=false;syncGPSButtons();}};
 $('fieldMapQuery').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('fieldSearch').click();}});
+function markPlaceSaved(id){const b=$('fpPlaceProspect');b.textContent='Déjà dans mes fiches';b.disabled=true;if(!$('fpPlaceBody').querySelector('[data-name-for]'))$('fpPlaceBody').insertAdjacentHTML('beforeend',nameBox(googleCompany(id)));}
 function selectFieldPlace(place){
+ fpCurrentPlace=place;
  const dlg=$('fpPlaceDialog'),body=$('fpPlaceBody');$('fpPlaceTitle').textContent=place.displayName||'Entreprise';body.innerHTML='<div id="fpPlaceDetails"></div>';if(!dlg.open)dlg.showModal();
  $('fpPlaceOpen').onclick=()=>window.open('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(place.displayName||'Entreprise')+'&destination_place_id='+encodeURIComponent(place.id),'_blank','noopener,noreferrer');
  for(const [id,cat] of [['fpPlaceProspect','Prospect'],['fpPlaceClient','Client']])$(id).onclick=()=>{dlg.close();const exists=googleCompany(place.id);connectGoogleCompany(place.id);if(!exists){$('cfCategory').value=cat;$('cfStatus').value=cat==='Client'?'client_actif':'non_qualifie';}};
  $('fpPlaceProspect').textContent=googleCompany(place.id)?'Déjà dans mes fiches':'Ajouter prospect';
  $('fpPlaceProspect').disabled=!!googleCompany(place.id);
- $('fpPlaceProspect').onclick=()=>{if(saveQuick(place)){dlg.close();flash('Prospect ajouté dans Clients.')}else $('fpPlaceProspect').textContent='Échec · Réessayer'};
+ $('fpPlaceProspect').onclick=()=>{if(saveQuick(place)){markPlaceSaved(place.id);flash('Prospect ajouté dans Clients.')}else $('fpPlaceProspect').textContent='Échec · Réessayer'};
+ if(isProvisionalName(googleCompany(place.id)))body.insertAdjacentHTML('beforeend',nameBox(googleCompany(place.id)));
  googleDetails(place.id,'fpPlaceDetails',{disabled:false},place);
 }
 
@@ -3251,16 +3306,16 @@ function selectFieldPlace(place){
 let fpPosition=null,fpDeleted=null;
 function phoneKey(v){return String(v||'').replace(/\D/g,'').replace(/^00212|^212|^0/,'');}
 function rememberSearch(q){try{const a=JSON.parse(localStorage.getItem('fp-recent')||'[]');localStorage.setItem('fp-recent',JSON.stringify([q,...a.filter(x=>x!==q)].slice(0,5)));renderRecentFP();}catch{}}
-function renderRecentFP(){let a=[];try{a=JSON.parse(localStorage.getItem('fp-recent')||'[]');}catch{}$('fpRecent').replaceChildren();for(const q of a){const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>{$('searchMap').value=q;$('googleArea').value='';};$('fpRecent').append(b);}}
-function fpDistance(c){const p=parseGPS(c.gps);if(!p||!fpPosition)return Infinity;const r=Math.PI/180,a=Math.sin((p.lat-fpPosition.lat)*r/2)**2+Math.cos(p.lat*r)*Math.cos(fpPosition.lat*r)*Math.sin((p.lon-fpPosition.lng)*r/2)**2;return 6371*2*Math.asin(Math.sqrt(Math.min(1,a)));}
+function renderRecentFP(){let a=[];try{a=JSON.parse(localStorage.getItem('fp-recent')||'[]');}catch{}$('fpRecent').replaceChildren();for(const q of a){const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>{$('searchMap').value=q;};$('fpRecent').append(b);}}
+function fpDistance(c,from=fpPosition){const p=parseGPS(c.gps);if(!p||!from)return Infinity;const r=Math.PI/180,a=Math.sin((p.lat-from.lat)*r/2)**2+Math.cos(p.lat*r)*Math.cos(from.lat*r)*Math.sin((p.lon-from.lng)*r/2)**2;return 6371*2*Math.asin(Math.sqrt(Math.min(1,a)));}
 function filterFP(list){const f=$('fpFilter').value;if(f==='fav')return list.filter(c=>c.favorite);if(f==='near')return list.filter(c=>fpDistance(c)<=10);if(!f)return list;return list.filter(c=>{if(c.category!=='Client')return false;const last=[c.createdAt?.slice(0,10),c.lastVisit,...db.visits.filter(v=>v.companyId===c.id&&v.mode==='done').map(v=>v.when)].filter(Boolean).sort().at(-1);return last&&last<=addDays(today(),-Number(f));});}
 $('fpFilter').onchange=()=>{if($('fpFilter').value==='near'&&!fpPosition){$('fpNear').click();return;}renderCrm();};
 $('fpNear').onclick=()=>{if(!navigator.geolocation){flash('GPS indisponible');return;}navigator.geolocation.getCurrentPosition(p=>{fpPosition={lat:p.coords.latitude,lng:p.coords.longitude};$('fpFilter').value='near';renderCrm();flash('Comptes dans un rayon de 10 km.');},()=>{ $('fpFilter').value='';renderCrm();flash('Position indisponible.');},{timeout:15000});};
 function fpKind(c){return !c?'new':agendaItems().some(a=>a.companyId===c.id&&a.date<today())?'late':c.category==='Client'?'client':'prospect';}
 function fpMapMatch(k){const f=$('fpMapFilter').value;return f==='all'||f===k||(f==='saved'&&k!=='new');}
 function fpIcon(k){return {path:google.maps.SymbolPath.CIRCLE,scale:8,fillColor:({new:'#64748b',prospect:'#eab308',client:'#16a34a',late:'#dc2626'})[k],fillOpacity:1,strokeColor:'#fff',strokeWeight:2};}
-$('fpMapFilter').onchange=()=>{if($('fieldMapQuery').value.trim())$('fieldSearch').click();};
-$('fpMapNearby').onclick=async()=>{if(fieldBusy)return;if(!fieldMap){flash('Carte indisponible');return;}const {Marker}=await google.maps.importLibrary('marker');fieldGeneration++;fieldMarkers.forEach(m=>m.setMap(null));fieldMarkers=[];const center=fieldMap.getCenter().toJSON();fpPosition=lastGPS||center;for(const c of Object.values(db.companies)){const p=parseGPS(c.gps);if(!p||fpDistance(c)>Number($('fieldRadius').value)/1000||!fpMapMatch(fpKind(c)))continue;const m=new Marker({map:fieldMap,position:{lat:p.lat,lng:p.lon},title:c.name,icon:fpIcon(fpKind(c))});m.addListener('click',()=>openCompanyDialog(c.id));fieldMarkers.push(m);}fieldStatus(fieldMarkers.length+' comptes avec GPS enregistré.');};
+$('fpMapFilter').onchange=()=>{let n=0;for(const m of fieldMarkers){const c=m.fpCompany?findCompany(m.fpCompany):googleCompany(m.fpPlace),k=fpKind(c),show=fpMapMatch(k);m.setIcon(fpIcon(k));m.setVisible(show);if(show)n++;}if(fieldMarkers.length)fieldStatus(n+' repère(s) affiché(s).');};
+$('fpMapNearby').onclick=async()=>{if(fieldBusy)return;if(!fieldMap){flash('Carte indisponible');return;}const {Marker}=await google.maps.importLibrary('marker');fieldGeneration++;fieldMarkers.forEach(m=>m.setMap(null));fieldMarkers=[];const center=fieldMap.getCenter().toJSON();const origin=lastGPS||center;for(const c of Object.values(db.companies)){const p=parseGPS(c.gps);if(!p||fpDistance(c,origin)>Number($('fieldRadius').value)/1000)continue;const m=new Marker({map:fieldMap,position:{lat:p.lat,lng:p.lon},title:c.name,icon:fpIcon(fpKind(c))});m.fpCompany=c.id;m.setVisible(fpMapMatch(fpKind(c)));m.addListener('click',()=>openCompanyDialog(c.id));fieldMarkers.push(m);}fieldStatus(fieldMarkers.filter(m=>m.getVisible()).length+' comptes avec GPS enregistré.');};
 $('fpPlaceClose').onclick=()=>$('fpPlaceDialog').close();
 function rememberDeleted(kind,item){if(item)fpDeleted={kind,item:JSON.parse(JSON.stringify(item)),routes:kind==='company'?Object.entries(db.routes).flatMap(([date,arr])=>arr.filter(x=>x.companyId===item.id).map(x=>({date,stop:x}))):[]};}
 $('fpUndo').onclick=()=>{if(!fpDeleted){flash('Aucune suppression à annuler dans cette session.');return;}const {kind,item,routes}=fpDeleted;if(kind==='company'?db.companies[item.id]:!findCompany(item.companyId)||(kind==='visit'?db.visits:db.opportunities).some(x=>x.id===item.id)){flash('Restauration impossible : conflit de données.');return;}if(withRollback(()=>{if(kind==='company'){db.companies[item.id]=item;for(const {date,stop} of routes)routeForDate(date).push(stop);}else (kind==='visit'?db.visits:db.opportunities).push(item);})){fpDeleted=null;showPage(currentPage);flash('Suppression annulée.');}};
@@ -3291,4 +3346,4 @@ renderRecentFP();
   showPage('home');
 })();
 </script></body></html>
-<!-- FIN index.html 2.9.1 -->
+<!-- FIN index.html 2.9.2 -->
