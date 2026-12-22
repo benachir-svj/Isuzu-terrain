@@ -1,9 +1,9 @@
-Field Prospecting 2.6.1
+Field Prospecting 2.7.0
 
 Mise à jour depuis la 2.5.1 ou la 2.6.0. Conserve les autres fichiers du dépôt.
 1. Fais une sauvegarde chiffrée et garde-la hors du dépôt.
 2. Remplace 3 fichiers à la racine du dépôt : index.html, sw.js, README.txt. Ne vide pas les données du site.
-3. Ferme puis rouvre l’application (au besoin deux fois). Vérifie le numéro 2.6.1.
+3. Ferme puis rouvre l’application (au besoin deux fois). Vérifie le numéro 2.7.0.
 
 Les probabilités existantes, y compris 0 %, sont conservées. Pour activer le calcul automatique, vide le champ de probabilité et enregistre.
 Enregistre tes modifications avant de lancer un appel ou WhatsApp. Confirme la note uniquement si le contact a eu lieu.
@@ -26,3 +26,12 @@ Prospects > Importer un prospect
 Partager depuis l’iPhone
 Dans Safari ou Photos, Partager > Copier, puis reviens dans le raccourci habituel de Field Prospecting > Prospects > Importer un prospect > Coller et analyser. Pour une image non prise en charge par le presse-papiers, utilise Capture.
 Option pour créer une action nommée dans Partager : dans Raccourcis, crée « Vers Field Prospecting », active l’affichage dans la feuille de partage, choisis URL, texte et images en entrée et ajoute l’action Copier dans le presse-papiers avec l’entrée du raccourci. Reviens ensuite dans Field Prospecting et touche Coller et analyser. Le raccourci n’est pas installé par le ZIP. Il ne transfère pas directement une fiche au CRM.
+
+2.7.0 — Google Web et recherches ciblées par annuaire (ouverture externe),
+carte Google distincte, favoris, filtres, rapport journalier, annulation de la
+ dernière suppression en mémoire de session. Scanner : OCR existant, modèle anglais.
+Optimisation locale : distance à vol d'oiseau, pas temps de trajet.
+Comptes proches : coordonnées GPS enregistrées indépendamment nécessaires.
+Conserver la même adresse GitHub et sauvegarder avant mise à jour.
+Tests : syntaxe JavaScript vérifiée ; navigation navigateur bloquée dans le
+banc de test, intégrations Google et iPhone non validées.
