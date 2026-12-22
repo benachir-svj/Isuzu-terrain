@@ -1,8 +1,8 @@
 // Cache cohérent de l'application. Aucun appel de prospection, donnée client ou tuile mis en cache.
-const APP_VERSION='2.7.0';
-const CACHE_NAME='isuzu-terrain-v2.7.0';
+const APP_VERSION='2.9.0';
+const CACHE_NAME='isuzu-terrain-v2.9.0';
 const READER=['tesseract.min.js','worker.min.js','tesseract-core-lstm.js','tesseract-core-lstm.wasm','eng.traineddata'];
-const SHELL=['./','./index.html','./leaflet-loader.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const SHELL=['./','./index.html','./annuaires.html','./leaflet-loader.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const responses=await Promise.all(SHELL.map(async path=>{const r=await fetch(path,{cache:'reload'});if(!r.ok)throw Error('Préchargement '+path);return r;}));
  const c=await caches.open(CACHE_NAME);await Promise.all(SHELL.map((path,i)=>c.put(path,responses[i])));

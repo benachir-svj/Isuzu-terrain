@@ -1,0 +1,28 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Résultats des annuaires</title>
+<style>body{margin:0;font:15px system-ui;background:white;color:#241e1e}button{background:#b7202d;color:white;font:600 14px system-ui;border:0;border-radius:12px;padding:13px;width:100%;margin:6px 0 14px}</style>
+<div class="gcse-searchresults-only" data-autoSearchOnLoad="true" data-queryParameterName="q"></div>
+<script>
+const cx=new URLSearchParams(location.search).get('cx');
+let batch=[];
+function send(data){parent.postMessage(data,'*')}
+window.__gcse={searchCallbacks:{web:{
+ ready(name,q,promos,results){batch=results||[];return false},
+ rendered(name,q,promos,nodes){
+ let n=0;
+ (nodes||[]).forEach((node,i)=>{
+ const hit=batch[i]||{}, url=hit.unescapedUrl||hit.url||node.querySelector('a[href]')?.href;
+ if(!url)return;
+ let u;try{u=new URL(url)}catch{return}
+ if(!/(^|\.)(telecontact\.ma|kerix\.net|marocannuaire\.org)$/i.test(u.hostname))return;
+ const title=hit.titleNoFormatting||node.querySelector('a')?.textContent||'';
+ const snippet=hit.contentNoFormatting||node.querySelector('.gs-snippet')?.textContent||'';
+ const b=document.createElement('button');b.textContent='Voir la fiche · '+u.hostname.replace(/^www\./,'');
+ b.onclick=()=>send({type:'pick',url,title,snippet});const group=document.createElement('button');group.textContent='＋ Ajouter à la sélection';group.style.cssText='background:#f9eeee;color:#97202d;margin:0 0 18px';
+ group.onclick=()=>{send({type:'queue',url,title,snippet});group.textContent='Sélection demandée · voir sous les résultats';};
+ node.append(b,group);n++;
+ });
+ send({type:'done',n});
+ }
+}}};
+if(/^[\w:-]{5,90}$/.test(cx||'')){const s=document.createElement('script');s.src='https://cse.google.com/cse.js?cx='+encodeURIComponent(cx);s.onerror=()=>send({type:'error'});document.head.append(s)}
+</script></html>

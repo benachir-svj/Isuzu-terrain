@@ -3,13 +3,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#272421">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://tile.openstreetmap.org https://maps.gstatic.com https://maps.googleapis.com https://*.googleusercontent.com data: blob:; script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline' https://unpkg.com https://maps.googleapis.com https://maps.gstatic.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; connect-src 'self' blob: https://nominatim.openstreetmap.org https://router.project-osrm.org https://overpass-api.de https://overpass.kumi.systems https://*.googleapis.com https://*.gstatic.com https://*.google.com; font-src https://fonts.gstatic.com; manifest-src 'self' blob:; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self'; img-src 'self' https://tile.openstreetmap.org https://maps.gstatic.com https://maps.googleapis.com https://*.googleusercontent.com data: blob:; script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline' https://unpkg.com https://maps.googleapis.com https://maps.gstatic.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; connect-src 'self' blob: https://nominatim.openstreetmap.org https://router.project-osrm.org https://overpass-api.de https://overpass.kumi.systems https://*.googleapis.com https://*.gstatic.com https://*.google.com; font-src https://fonts.gstatic.com; manifest-src 'self' blob:; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Field Prospecting">
-<title>Field Prospecting 2.7.0</title>
+<title>Field Prospecting 2.9.0</title>
 <link rel="icon" href="icon-192.png">
 <style>
 :root{
@@ -585,7 +585,7 @@ body.fpTyping #importFP .hint{display:none}
       <h1 id="pageTitle">Accueil</h1>
     </div>
     <div class="tbRight"><button class="menuButton" id="drawerBtn" type="button" aria-label="Ouvrir le menu" aria-expanded="false">Menu</button>
-      <span class="badge" id="versionBadge">2.7.0</span>
+      <span class="badge" id="versionBadge">2.9.0</span>
       <span class="badge" id="offlineBadge" hidden>Hors ligne</span>
     </div>
   </div>
@@ -622,14 +622,18 @@ body.fpTyping #importFP .hint{display:none}
 <section id="page-map" data-page-content="map" hidden>
     <div class="card prospectCard">
       <h2>Rechercher un prospect</h2>
-<div class="sourcesFP" role="group" aria-label="Source de recherche">
-<button type="button" id="srcMaps" aria-pressed="true">Google</button>
-<button type="button" id="srcTel" aria-pressed="false">Télécontact</button>
-<button type="button" id="srcKerix" aria-pressed="false">Kerix</button><button type="button" id="srcMaroc" aria-pressed="false">Maroc Annuaire</button>
-</div>
-<div id="directoryFP" hidden><a class="goDir" id="openDir" target="_blank" rel="noopener noreferrer"></a></div>
+<p class="hint">Télécontact · Kerix · Maroc Annuaire</p><div id="mapsFP">
+      <label>Entreprise ou secteur<input id="searchMap" type="search" placeholder="Ex. grossiste, clinique, BTP…" autocomplete="off" enterkeyhint="search"></label>
+      <label>Ville ou quartier<input id="googleArea" type="text" placeholder="Ex. Aïn Sebaâ, Casablanca" value="Casablanca" autocomplete="off"></label>
+
+      <div id="fpRecent" class="actions"></div><div class="searchActions"><button type="button" id="searchMapBtn" class="primary">Rechercher</button>
+      <button type="button" id="btnGoogleSearch">Maps · près de moi</button></div>
+      <p id="dirState" role="status" class="hint"></p><button id="cxSetup" data-page="settings">Configurer les annuaires</button>
+<details hidden id="existing29" class="fold"></details><div id="dirBox"></div><a id="dirFallback" hidden class="clear" style="overflow-wrap:anywhere" target="_blank" rel="noopener noreferrer">Voir les trois annuaires sur Google ↗</a>
+<button class="wide" style="margin-top:12px" id="fpSafari">Coller depuis Safari</button>
+<section hidden id="pendingList"><h3 id="pendingCount"></h3><p class="hint">Sélection temporaire. Vérifie les coordonnées et les droits de réutilisation.</p><div id="pendingRows"></div><button class="primary wide" id="saveChecked">Enregistrer la sélection</button><button class="clear wide" id="forgetList">Vider la liste temporaire</button></section>
 <details id="importFP" class="fold">
-<summary>Importer un prospect</summary>
+<summary>Importer un lien, du texte ou une image</summary>
 <div class="importChoice">
 <button id="pasteImport" type="button">Coller et analyser</button>
 <button id="readImage" type="button">Capture / carte de visite</button>
@@ -639,14 +643,8 @@ body.fpTyping #importFP .hint{display:none}
 <button id="directoryImport" type="button" class="primary wide">Analyser et préremplir</button>
 <div id="readStatus" role="status"></div>
 <p class="hint">Un lien fournit seulement les éléments présents dans son adresse. Utilise une capture ou du texte que tu peux réutiliser.</p>
-</details><div id="mapsFP">
-      <label>Entreprise ou secteur<input id="searchMap" type="search" placeholder="Ex. grossiste, clinique, BTP…" autocomplete="off" enterkeyhint="search"></label>
-      <label>Ville ou quartier<input id="googleArea" type="text" placeholder="Ex. Aïn Sebaâ, Casablanca" value="Casablanca" autocomplete="off"></label>
-
-      <div id="fpRecent" class="actions"></div><div class="searchActions"><button type="button" id="searchMapBtn" class="primary">Rechercher</button>
-      <button type="button" id="btnGoogleSearch">Près de moi</button></div>
-      <div id="googleKeyPrompt" class="keyPrompt" hidden style="display:none"><button type="button" id="googleSetup" class="primary wide">Configurer la clé Google</button></div>
-      <p id="googleStatus" style="display:none" role="status" aria-live="polite"></p>
+</details><div id="googleKeyPrompt" class="keyPrompt" hidden style="display:none"><button type="button" id="googleSetup" class="primary wide">Configurer la clé Google</button></div>
+      <p id="googleStatus" role="status" aria-live="polite"></p>
       <div id="googleResultsBox" class="gResults" hidden>
         <header><b id="googleResultCount">Résultats</b><span class="gAttribution">Google Maps</span></header>
         <div id="googleResultsList"></div>
@@ -792,7 +790,7 @@ body.fpTyping #importFP .hint{display:none}
     </div>
   </section>
 
-  <section id="page-settings" data-page-content="settings" hidden>
+  <section id="page-settings" data-page-content="settings" hidden><div class="card"><h2>Recherche dans les annuaires</h2><p>Crée un <a target="_blank" rel="noopener noreferrer" href="https://programmablesearchengine.google.com/about/">moteur Google</a> limité aux trois sites suivants.</p><p>telecontact.ma/*<br>kerix.net/*<br>marocannuaire.org/*</p><label>Identifiant du moteur (cx)<input placeholder="Identifiant ou code fourni par Google" id="cxId" autocomplete="off" autocapitalize="none" spellcheck="false"></label><button id="cxSave" class="primary wide">Enregistrer le moteur</button><p id="cxMsg" role="status"></p><p class="hint">Google reçoit la recherche et la ville. Les résultats reflètent les pages indexées et peuvent inclure des annonces. Vérifie les données et les droits de réutilisation.</p></div>
     <div class="card">
       <h2>Google Places — mode test</h2>
       <p class="hint">Utilise uniquement ta Maps Demo Key gratuite. Ne colle jamais une clé liée à un compte de facturation. La clé reste dans ce navigateur, hors des sauvegardes et de GitHub. Elle n’est pas cachée à un utilisateur ayant accès à ton navigateur.</p>
@@ -1085,16 +1083,16 @@ body.fpTyping #importFP .hint{display:none}
 <script>
 'use strict';
 
-window.ISUZU_APP_VERSION = '2.7.0';
+window.ISUZU_APP_VERSION = '2.9.0';
 window.ISUZU_EXPECTED_LEAFLET_LOADER = '2.0.0';
-window.ISUZU_EXPECTED_SW_CACHE = 'isuzu-terrain-v2.7.0';
+window.ISUZU_EXPECTED_SW_CACHE = 'isuzu-terrain-v2.9.0';
 
 const $ = id => document.getElementById(id);
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY_OLD = 'isuzu-terrain-local-3.0';
 const KEY = 'isuzu-terrain-local-v7';
 const SCHEMA = 6;
-const VERSION = '2.7.0';
+const VERSION = '2.9.0';
 
 const realDate = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Africa/Casablanca' }).format(new Date());
 const today = realDate;
@@ -1537,7 +1535,7 @@ function companyColor(c) {
 }
 
 function renderMap() {
-  renderGoogleSaved(); updateGoogleStatus();
+  renderGoogleSaved(); $('cxSetup').hidden=!!engine();
   if (!$('localMapCard').hidden) renderLocalMap();
   renderMapAccounts();
   renderRoute();
@@ -1769,7 +1767,7 @@ let companyGoogleId = '';
 const DISCOVERY=[['dcCurrent','current'],['dcPain','pain'],['dcSize','size'],['dcBudget','budget'],['dcPayment','payment'],['dcDecider','decider'],['dcRenewal','renewal']];
 let initialCompanyFields, companySession=0;
 function companyFields(){return JSON.stringify(Array.from($('companyForm').querySelectorAll('input,textarea,select'),field=>[field.value,field.checked]));}
-function openCompanyDialog(id) {
+function openCompanyDialog(id) {pendingDirectory='';
   if(id&&!findCompany(id)){flash('Compte introuvable.');return;}
   $('fpImportHint').hidden=true;
   editingCompanyId = id || null;
@@ -1807,6 +1805,7 @@ $('companyForm').onsubmit = e => {
   if (Object.values(db.companies).some(x => x.id!==editingCompanyId && normStr(x.name)===normStr(name))) { $('companyError').textContent = 'Un compte avec ce nom existe déjà.'; return; }
   const duplicate=Object.values(db.companies).find(x=>x.id!==editingCompanyId&&((phoneKey($('cfPhone').value)&&phoneKey(x.phone)===phoneKey($('cfPhone').value))||($('cfEmail').value.trim()&&x.email.toLowerCase()===$('cfEmail').value.trim().toLowerCase())));if(duplicate&&!confirm('Coordonnées déjà présentes chez '+duplicate.name+'. Créer ou modifier quand même ?'))return;
   const data = c ? JSON.parse(JSON.stringify(c)) : { id: uid(), createdAt: new Date().toISOString(), contacts: [], fleet: { vehicleCount: '', brands: '', models: '', tonnage: '', ageYears: '', bodyTypes: '', usage: '', renewalFrequency: '', projects: '', issues: '', costPerKm: '', satisfaction: '' }, commercial: { potentialN: '', potentialF: '', budget: '', financing: '', competitors: [], decisionCriteria: '', objections: '', confidence: '', purchaseHistory: '', openOpportunities: '' }, lastVisit: '', nextAction: { date: '', description: '' }, source: 'manual' };
+  if(pendingDirectory){data.directoryURL=pendingDirectory;data.source='directory';}
   data.name = name;
   if(!c)data.segments=[];
   data.googlePlaceId = companyGoogleId;
@@ -1823,6 +1822,7 @@ $('companyForm').onsubmit = e => {
   data.contactPerson=$('cfContact').value.trim(); data.contactRole=$('cfRole').value.trim(); data.contactPhone=$('cfContactPhone').value.trim();
   data.discovery={...data.discovery};for(const [field,key] of DISCOVERY)data.discovery[key]=$(field).value.trim();
   if (saveCompany(data)) {
+    if(pendingDirectory){shortlist=shortlist.filter(x=>x.url!==pendingDirectory);drawList()}
     if(!$('fpImportHint').hidden){$('directoryText').value='';directoryDrafts[sourceIndex]='';importNote('');}
     $('dlgCompany').close(); flash('Compte enregistré.');
     if (currentPage === 'crm') renderCrm();
@@ -2296,7 +2296,130 @@ function googleQuery(near=false){
  if(!term){flash('Saisis une entreprise ou un secteur.');$('searchMap').focus();return '';}
  return [term,near?'près de moi':area].filter(Boolean).join(' ');
 }
-function launchGoogle(near=false){const q=googleQuery(near);if(!q)return;const domains=['','telecontact.ma','kerix.net','marocannuaire.org'];rememberSearch(q);window.open('https://www.google.com/search?q='+encodeURIComponent(q+(domains[sourceIndex]?' site:'+domains[sourceIndex]:'')),'_blank','noopener,noreferrer');}
+let shortlist=[];
+function trustedDirectory(value){
+ try{const u=new URL(value);if(!/^https?:$/.test(u.protocol)||u.username||u.password||u.href.length>1500)return null;
+ const domain=Object.keys(sites).find(k=>u.hostname===k||u.hostname.endsWith('.'+k));if(!domain)return null;
+ u.hash='';for(const k of [...u.searchParams.keys()])if(/^utm_|^fbclid$/i.test(k))u.searchParams.delete(k);
+ return {url:u.href,source:sites[domain]}}catch{return null}
+}
+function readSafari(raw,fromSearch=false){
+ if(!/^\s*\{/.test(raw))return false;
+ let input;try{input=JSON.parse(raw)}catch{}
+ if(input?.fpDirectory!==1||!Array.isArray(input.rows)){importNote('Format inconnu. Colle le résultat du raccourci Safari.');return true}
+ let count=0;
+ for(const row of input.rows.slice(0,25)){
+ const link=trustedDirectory(row?.url);if(!link||typeof row.name!=='string'||!row.name.trim()||typeof row.text!=='string')continue;
+ const rawText=row.text.slice(0,2400),fields=parseDirectoryBlock(rawText),meta=decodeSource(link.url);
+ const x={...link,name:meta?.name||row.name.trim().slice(0,120),phone:fields.phone,email:fields.email,address:fields.address,activity:fields.activity,city:meta?.city||fields.city,contact:fields.contact,website:fields.website};
+ if(shortlist.some(y=>y.url===x.url)||shortlist.length>=75)continue;
+ shortlist.push(x);count++;
+ }
+ if(!fromSearch)$('directoryText').value='';importNote(count+' fiche(s) ajoutée(s) à vérifier.');drawList();return true
+}
+function already(x){return Object.values(db.companies).find(c=>c.directoryURL===x.url||normStr(c.name)===normStr(x.name)||(x.phone&&[c.phone,c.contactPhone].some(p=>phoneKey(x.phone)===phoneKey(p)))||(x.email&&normStr(x.email)===normStr(c.email)))}
+function drawList(){
+ const box=$('pendingList');box.hidden=!shortlist.length;
+ $('pendingCount').textContent=shortlist.length+' fiche(s) à vérifier';
+ $('pendingRows').innerHTML=shortlist.map((x,i)=>{
+ const known=already(x);
+ return '<article class="gPlace">'+(known?'':'<label style="display:flex;gap:8px;align-items:center"><input style="width:22px" type="checkbox" value="'+i+'">Sélectionner</label>')+'<b>'+esc(x.name)+'</b><div class="hint">'+esc([x.source,x.activity,x.address,x.city,x.phone,x.email,x.website,x.contact].filter(Boolean).join(' · '))+'</div><button type="button" data-preview="'+i+'">'+(known?'Doublon possible · Voir la fiche':'Vérifier et enregistrer')+'</button></article>'
+ }).join('')
+}
+$('pendingRows').onclick=e=>{
+ const b=e.target.closest('[data-preview]');if(!b)return;
+ const x=shortlist[Number(b.dataset.preview)];if(!x)return;
+ const known=already(x);if(known&&known.directoryURL===x.url){openCompanyDialog(known.id);return}
+ previewDirectory({title:x.name,url:x.url,snippet:''});
+ for(const [key,id] of Object.entries({name:'cfName',phone:'cfPhone',email:'cfEmail',city:'cfCity',address:'cfAddress',activity:'cfActivity',contact:'cfContact',website:'cfWebsite'}))$(id).value=(x[key]||'').slice(0,$(id).maxLength>0?$(id).maxLength:150);
+ $('companyExtra').open=true;
+ if(known)$('fpImportHint').prepend('Doublon possible avec '+known.name+'. ');
+};
+$('forgetList').onclick=()=>{shortlist=[];drawList()};
+$('fpSafari').onclick=()=>{$('importFP').open=true;$('pasteImport').click()};
+
+$('saveChecked').onclick=()=>{
+ const selected=[...$('pendingRows').querySelectorAll('input:checked')].map(i=>shortlist[+i.value]).filter(Boolean);
+ if(!selected.length){flash('Sélectionne au moins une fiche.');importNote('Coche les fiches déjà vérifiées.');return}
+ if(!confirm('Enregistrer '+selected.length+' prospect(s) vérifié(s) ? Les doublons seront ignorés.'))return;
+ const done=[];
+ if(withRollback(()=>{
+ for(const x of selected){
+ if(already(x))continue;
+ const id=uid(),stamp=new Date().toISOString();
+ db.companies[id]={id,name:x.name,phone:x.phone||'',email:x.email||'',address:x.address||'',city:x.city||'',activity:x.activity||'',contactPerson:x.contact||'',website:x.website||'',createdAt:stamp,updatedAt:stamp,source:'directory',directoryURL:x.url,notes:'Source · '+x.source+'\n'+x.url,category:'Prospect',status:'non_qualifie',gps:'',contactPhone:'',contacts:[],segments:[],discovery:{},fleet:{},commercial:{},nextAction:{date:'',description:''}};
+ done.push(x)
+ }
+ })){shortlist=shortlist.filter(x=>!done.includes(x));drawList();importNote(done.length+' prospect(s) enregistré(s) · '+(selected.length-done.length)+' doublon(s) ignoré(s).');flash(done.length+' prospect(s) enregistré(s).')}
+};
+
+const cxKey='fp.engine.v1';
+function engine(){try{return localStorage.getItem(cxKey)||''}catch{return ''}}
+$('cxId').value=engine();
+$('cxSave').onclick=()=>{
+ const pasted=$('cxId').value.trim();const id=pasted.match(/[?&]cx=([\w:-]+)/)?.[1]||pasted;
+ if(id&&(!/^[\w:-]{5,90}$/.test(id)||id.startsWith('AIza'))){$('cxMsg').textContent='Utilise l’identifiant du moteur (cx), pas la clé Maps.';return}
+ try{localStorage.setItem(cxKey,id);$('cxMsg').textContent=id?'Moteur enregistré.':'Moteur retiré.'}catch{$('cxMsg').textContent='Stockage indisponible.';return}
+ showPage('map');$('dirState').textContent=id?'Moteur enregistré. Lance ta recherche.':'Moteur retiré.';
+};
+let resultFrame=null,dirTimer;
+function resetDir(){$('existing29').hidden=true;clearTimeout(dirTimer);resultFrame=null;$('dirBox').replaceChildren();$('dirState').textContent='';$('dirFallback').hidden=true}
+const sites={'telecontact.ma':'Télécontact','kerix.net':'Kerix','marocannuaire.org':'Maroc Annuaire'};
+function launchGoogle(near=false){
+ const q=googleQuery(near);if(!q)return;rememberSearch(q);clearGoogleTransient();
+ if(near){clearGoogleTransient();if(getDemoKey())return searchGooglePlaces(true);showPage('gmap');return}
+ const id=engine();
+ const matches=Object.values(db.companies).filter(c=>normStr([c.name,c.activity,c.address,c.city,c.contactPerson,c.phone,c.contactPhone].join(' ')).includes(normStr($('searchMap').value.trim())));
+ if(matches.length)$('existing29').innerHTML='<summary>Déjà dans mes fiches ('+matches.length+')</summary>'+matches.slice(0,30).map(c=>'<button class="wide" data-open-company="'+esc(c.id)+'">'+esc(c.name)+' · '+esc(c.city||c.phone||'Fiche')+'</button>').join('');
+ $('existing29').hidden=!matches.length;
+ $('dirFallback').href='https://www.google.com/search?q='+encodeURIComponent(q+' ('+Object.keys(sites).map(x=>'site:'+x).join(' OR ')+')');
+ $('dirFallback').hidden=false;
+ if(!id){$('dirState').textContent='Moteur non configuré. Utilise la recherche groupée ci-dessous ou active les résultats intégrés.';$('cxSetup').hidden=false;return}
+ $('cxSetup').hidden=true;
+ $('dirState').textContent='Recherche dans les trois annuaires…';
+ const f=document.createElement('iframe');resultFrame=f;
+ f.title='Résultats des annuaires';f.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms');
+ f.style.cssText='display:block;width:100%;height:65dvh;min-height:320px;border:0;border-radius:14px;background:white';
+ f.src='./annuaires.html?cx='+encodeURIComponent(id)+'&q='+encodeURIComponent(q);
+ $('dirBox').append(f);
+ dirTimer=setTimeout(()=>{if(resultFrame===f)$('dirState').textContent='Réponse tardive. Vérifie le moteur et ta connexion ou ouvre Google.'},18000);
+}
+function previewDirectory(data){
+ let u;try{u=new URL(data.url)}catch{return}
+ const site=Object.keys(sites).find(k=>u.hostname===k||u.hostname.endsWith('.'+k));
+ if(!site||!/^https?:$/.test(u.protocol)||u.username||u.password||u.href.length>1500)return;
+ const old=Object.values(db.companies).find(c=>c.directoryURL===trustedDirectory(u.href)?.url);
+ if(old){openCompanyDialog(old.id);return}
+ const decoded=decodeSource(u.href)||{}, snippet=String(data.snippet||'').slice(0,1200);
+ const fields=parseDirectoryBlock(snippet);if(!fields.address)fields.address=snippet.match(/(?:^|\s)(\d{1,5}[, ]+?(?:bd\.?|boulevard|rue|av\.?|avenue|route)\s+[^…|;]{3,120}?)(?=\.{3}|…|\s+(?:Tél|Tel|Contact)\b|$)/i)?.[1]||'';
+ const title=String(data.title||'').split(/\s+[|–—-]\s+/)[0].trim();
+ openCompanyDialog(null);
+ for(const [key,id] of Object.entries({name:'cfName',phone:'cfPhone',email:'cfEmail',address:'cfAddress',city:'cfCity',activity:'cfActivity',contact:'cfContact',website:'cfWebsite'})){
+ const v=key==='name'?decoded.name||title:decoded[key]||fields[key]||'';
+ $(id).value=String(v).slice(0,$(id).maxLength>0?$(id).maxLength:150);
+ }
+ $('companyTitle').textContent='Vérifier le prospect';
+ $('companyExtra').open=!!(fields.email||fields.website||decoded.city||fields.city);
+ pendingDirectory=trustedDirectory(u.href).url;
+ $('cfNotes').value=('Source · '+sites[site]+'\n'+pendingDirectory).slice(0,500);
+ const hint=$('fpImportHint');hint.hidden=false;hint.textContent='Vérifie les informations réutilisables avant de les enregistrer. ';
+ const link=document.createElement('a');link.href=u.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Consulter '+sites[site]+' ↗';hint.append(link);
+}
+window.addEventListener('message',e=>{
+ if(!resultFrame||e.source!==resultFrame.contentWindow||e.origin!=='null'||currentPage!=='map'||!e.data)return;
+ const d=e.data;
+ if(d.type==='queue'){
+ const link=trustedDirectory(d.url);
+ if(!link||typeof d.title!=='string'||typeof d.snippet!=='string')return;
+ const name=decodeSource(link.url)?.name||d.title.split(/\s+[|–—-]\s+/)[0];
+ readSafari(JSON.stringify({fpDirectory:1,rows:[{name,url:link.url,text:d.snippet}]}),true);
+ $('dirState').textContent=shortlist.length+' fiche(s) en attente sous les résultats.';
+ return}
+ if(d.type==='pick'){if(!$('dlgCompany').open)previewDirectory(d);return}
+ if(!['done','error'].includes(d.type))return;
+ clearTimeout(dirTimer);
+ $('dirState').textContent=d.type==='error'?'Moteur indisponible.':d.n?Number(d.n)+' résultat(s) à consulter sur cette page.':'Aucune fiche reconnue. Essaie un autre terme.';
+});
 $('searchMapBtn').onclick = ()=>launchGoogle();
 $('searchMap').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); launchGoogle(); } });
 $('googleArea').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); launchGoogle(); } });
@@ -2367,7 +2490,7 @@ $('pwForm').onsubmit = e => {
 };
 $('dlgBackup').addEventListener('cancel', () => { if (pwResolve) { pwResolve(null); pwResolve = null; } });
 
-// Modules personnels — Field Prospecting 2.7.0. Google Places en mode démonstration.
+// Modules personnels — Field Prospecting 2.9.0. Google Places en mode démonstration.
 function validCoords(lat,lon){return Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180;}
 function parseGPS(value){const parts=String(value||'').split(','); if(parts.length!==2||parts.some(v=>!v.trim()))return null;const [lat,lon]=parts.map(Number);return validCoords(lat,lon)?{lat,lon}:null;}
 function normalizeDb(d){
@@ -2657,7 +2780,7 @@ function financeCalc(price,down,annual,months){if(![price,down,annual,months].ev
 function renderFinance(){const ids=['fPrice','fDown','fRate','fMonths'];const values=ids.map(k=>$(k).value===''?NaN:+$(k).value);const f=financeCalc(...values);$('financeResult').innerHTML=f?'<div class="stats" style="margin-top:12px"><div class="stat"><b>'+fmtMAD(f.payment)+'</b><span>Mensualité théorique</span></div><div class="stat"><b>'+fmtMAD(f.interest)+'</b><span>Intérêts estimés</span></div><div class="stat"><b>'+fmtMAD(f.total)+'</b><span>Total avec apport</span></div></div>':'<p>Renseigne des valeurs valides.</p>';}
 ['fPrice','fDown','fRate','fMonths'].forEach(id=>$(id).oninput=renderFinance);
 function renderSaved(){ $('tSaved').innerHTML=(db.scenarios||[]).map(s=>'<div class="item"><div class="body"><b>'+esc(s.name)+'</b></div><button data-tload="'+s.id+'">Charger</button><button class="clear" data-tdel="'+s.id+'">Supprimer</button></div>').join(''); }
-$('tSave').onclick=()=>{const values=tcoValues();if(!tcoCalc(values,0)||!tcoCalc(values,1)){flash('Complète les données TCO.');return;}const name=prompt('Nom du scénario :',values.t_name0+' / '+values.t_name1);if(name?.trim()&&withRollback(()=>{(db.scenarios||=[]).push({id:uid(),name:name.trim(),values});}))renderSaved();};
+$('tSave').onclick=()=>{const values=tcoValues();if(!tcoCalc(values,0)||!tcoCalc(values,1)){flash('Complète les données TCO.');return;}const name=prompt('Nom du scénario :',values.t_name0+' / '+values.t_name1);if(name?.trim()&&withRollback(()=>{(db.scenarios=db.scenarios||[]).push({id:uid(),name:name.trim(),values});}))renderSaved();};
 $('tReset').onclick=()=>{for(const id of TCO_IDS)$(id).value=id==='tYears'?'5':id==='t_name0'?'Mon produit':id==='t_name1'?'Concurrent':'';renderTCO();};
 $('tPrint').onclick=()=>window.print();
 $('tSaved').onclick=e=>{const a=e.target.closest('[data-tload],[data-tdel]');if(!a)return;if(a.dataset.tload){const sc=db.scenarios.find(s=>s.id===a.dataset.tload);if(sc){TCO_IDS.forEach(k=>$(k).value=sc.values[k]??'');renderTCO();}}else if(confirm('Supprimer ce scénario ?')&&withRollback(()=>{db.scenarios=db.scenarios.filter(s=>s.id!==a.dataset.tdel);}))renderSaved();};
@@ -2665,9 +2788,9 @@ let catalogueEditing=null;
 const CAT_KEYS=['Brand','Model','Series','PTAC','Price','Body','Notes','Source'];
 function renderCatalogue(){$('catList').innerHTML=(db.catalogue||[]).map(c=>'<div class="item"><div class="body"><b>'+esc(c.brand)+' '+esc(c.model)+'</b><div class="meta">'+esc([c.series,c.body].filter(Boolean).join(' · '))+'</div><div class="meta">'+esc(c.price?fmtMAD(c.price):'Prix non renseigné')+'</div></div><button data-cat-edit="'+c.id+'">Modifier</button><button class="clear" data-cat-delete="'+c.id+'">Supprimer</button></div>').join('');}
 $('catCancel').onclick=()=>{catalogueEditing=null;$('catalogueForm').reset();};
-$('catalogueForm').onsubmit=e=>{e.preventDefault();const x=Object.fromEntries(CAT_KEYS.map(k=>[k.toLowerCase(),$('cat'+k).value.trim()]));if(!x.brand||!x.model)return;x.id=catalogueEditing||uid();if(withRollback(()=>{db.catalogue||=[];const index=db.catalogue.findIndex(c=>c.id===x.id);if(index<0)db.catalogue.push(x);else db.catalogue[index]=x;})){$('catCancel').click();renderCatalogue();flash('Fiche enregistrée.');}};
+$('catalogueForm').onsubmit=e=>{e.preventDefault();const x=Object.fromEntries(CAT_KEYS.map(k=>[k.toLowerCase(),$('cat'+k).value.trim()]));if(!x.brand||!x.model)return;x.id=catalogueEditing||uid();if(withRollback(()=>{db.catalogue=db.catalogue||[];const index=db.catalogue.findIndex(c=>c.id===x.id);if(index<0)db.catalogue.push(x);else db.catalogue[index]=x;})){$('catCancel').click();renderCatalogue();flash('Fiche enregistrée.');}};
 $('catList').onclick=e=>{const a=e.target.closest('[data-cat-edit],[data-cat-delete]');if(!a)return;if(a.dataset.catEdit){const c=db.catalogue.find(x=>x.id===a.dataset.catEdit);if(c){catalogueEditing=c.id;CAT_KEYS.forEach(k=>$('cat'+k).value=c[k.toLowerCase()]??'');}}else if(confirm('Supprimer cette fiche ?')&&withRollback(()=>{db.catalogue=db.catalogue.filter(x=>x.id!==a.dataset.catDelete);}))renderCatalogue();};
-function renderTools(){db.scenarios||=[];db.catalogue||=[];renderTCO();renderFinance();renderCatalogue();renderSaved();}
+function renderTools(){db.scenarios=db.scenarios||[];db.catalogue=db.catalogue||[];renderTCO();renderFinance();renderCatalogue();renderSaved();}
 
 
 // Google Places (New) : SDK officiel. Aucun résultat Google mis en cache.
@@ -2770,7 +2893,7 @@ async function searchGooglePlaces(near=false){
  }catch(e){if(generation===googleSearchGeneration)setGoogleStatus(googleError(e),true);}
  finally{googleBusy=false;$('searchMapBtn').disabled=false;$('btnGoogleSearch').disabled=false;}
 }
-function clearGoogleTransient(){
+function clearGoogleTransient(){resetDir();googleBusy=false;$('searchMapBtn').disabled=false;$('btnGoogleSearch').disabled=false;
  googleSearchGeneration++;googlePlaces=[];$('googleResultsList').innerHTML='';$('googleResultsBox').hidden=true;
  setGoogleStatus('');renderGoogleSaved();
 }
@@ -2793,7 +2916,7 @@ function openGooglePlace(id){if(validGoogleId(id))window.open('https://www.googl
 function retainGooglePlace(id){
  if(!validGoogleId(id))return false;
  if(findGoogleLead(id)||googleCompany(id))return true;
- const ok=withRollback(()=>{db.googleLeads||=[];db.googleLeads.push({id,added:today(),label:''});});
+ const ok=withRollback(()=>{db.googleLeads=db.googleLeads||[];db.googleLeads.push({id,added:today(),label:''});});
  if(ok){renderGoogleSaved();renderGoogleResults();$('googleSavedPanel').open=true;flash('Prospect retenu dans Clients.');}
  return ok;
 }
@@ -2857,32 +2980,7 @@ $('googleSavedList').onclick=e=>{
 
 
 // Field Prospecting: annuaires et carte Google, sans stockage de contenu Places.
-const directoryTabs=[
- ['srcMaps','Google',''],
- ['srcTel','Télécontact','https://www.telecontact.ma/'],
- ['srcKerix','Kerix','https://www.kerix.net/'],
- ['srcMaroc','Maroc Annuaire','https://www.marocannuaire.org/']
-];
-const directoryDrafts={};
-let sourceIndex=0;
-function chooseDirectory(i){
- directoryDrafts[sourceIndex]=$('directoryText').value;
- sourceIndex=i;
- directoryTabs.forEach(([id],j)=>$(id).setAttribute('aria-pressed',String(i===j)));
- $('mapsFP').hidden=false;
- $('directoryFP').hidden=i===0;
- $('importFP').open=i!==0;
- $('directoryText').value=directoryDrafts[i]||'';
- if(!readingImage)importNote('');
- if(i){
-  const [,name,url]=directoryTabs[i];
-  
-
-  $('openDir').href=url;
-  $('openDir').textContent='Ouvrir '+name+' ↗';
- }
-}
-directoryTabs.forEach(([id],i)=>$(id).onclick=()=>chooseDirectory(i));
+const directoryDrafts={},sourceIndex=0;let pendingDirectory='';
 function decodeSource(value){
  let u;
  try{u=new URL(/^www\./i.test(value)?'https://'+value:value)}catch{return null}
@@ -2926,7 +3024,7 @@ function parseDirectoryBlock(raw){
 let readingImage=false;
 function importNote(t){$('readStatus').textContent=t;}
 function prefillImport(){
- const raw=$('directoryText').value.trim();
+ const raw=$('directoryText').value.trim();if(readSafari(raw))return;
  if(!raw){importNote('Colle un lien, du texte ou choisis une capture.');return;}
  const d=parseDirectoryBlock(raw),urlOnly=/^(?:https?:\/\/|www\.)\S+$/i.test(raw);
  if(urlOnly&&!decodeSource(raw)){importNote('Lien invalide. Vérifie l’adresse ou colle le texte de la fiche.');return}
@@ -2934,7 +3032,7 @@ function prefillImport(){
  for(const [k,id] of Object.entries({name:'cfName',activity:'cfActivity',address:'cfAddress',city:'cfCity',phone:'cfPhone',email:'cfEmail',website:'cfWebsite',contact:'cfContact'})){
    const el=$(id);el.value=String(d[k]||'').slice(0,el.maxLength>0?el.maxLength:200);
  }
- const src=d.source||(sourceIndex?directoryTabs[sourceIndex][1]:'');
+ const src=d.source||'';
  $('cfNotes').value=src?'Source : '+src+(d.ref?'\n'+d.ref:''):'';
  $('companyExtra').open=!!(d.city||d.email||d.website);
  $('fpImportHint').hidden=false;
@@ -3193,4 +3291,4 @@ renderRecentFP();
   showPage('home');
 })();
 </script></body></html>
-<!-- FIN index.html 2.7.0 -->
+<!-- FIN index.html 2.9.0 -->
